@@ -20,14 +20,15 @@ import (
 	"github.com/Whealinghold/economy-sim/strategy"
 )
 
-// allLayers is the all-on pack of plan 2-24 D683: the warm `five` (base, lines,
-// five, warm-five), its edges, and one layer for each version 1 module, each module after
-// what it needs (the merchants need transport and information, the migration needs
-// information). The order is not the field order of `Modules` (estates and external come
-// later here than there). A
-// layer under all/ is a retarget of a module overlay to five; the others are the
-// overlays of the module plans as they are. A module added in Stage 3 appends a
-// layer here and moves testdata/golden/all/ once (testing.md 7.2).
+// allLayers is the all-on pack of plan 2-24 D683 with the Stage 3 modules of the re-record of
+// 2026-11-27: the warm `five` (base, lines, five, warm-five), its edges, one layer for each
+// version 1 module, each after what it needs (the merchants need transport and information,
+// the migration needs information), and then the layers of the Stage 3 modules in the order
+// of the Needs column of doc/roadmap-v1.md. The order is not the field order of `Modules`
+// (estates and external come later here than there). A layer under all/ is a retarget of a
+// module overlay to five; the others are the overlays of the module plans as they are. A
+// module added after Stage 3 appends a layer here and moves testdata/golden/all/ once
+// (testing.md 7.2).
 var allLayers = []string{
 	"base.toml", "lines.toml", "five.toml", "warm-five.toml",
 	"overlay/trade-five.toml",

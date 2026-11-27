@@ -38,7 +38,7 @@ is an integer.
    `ErrTooLarge`, a document whose key has more than `MaxNestingDepth` segments, whose
    values nest deeper than that, or that has more than `MaxTableKeys` keys in a table;
    it checks the size and line limits on the bytes first. The limits are
-   `MaxDocuments` 16, `MaxDocumentBytes` 4 MiB, `MaxMergedBytes` 16 MiB, `MaxLineBytes`
+   `MaxDocuments` 16 (64 since the Stage 3 all-on pack, `spec-config.md` 4.1), `MaxDocumentBytes` 4 MiB, `MaxMergedBytes` 16 MiB, `MaxLineBytes`
    256 KiB, `MaxNestingDepth` 16 and `MaxTableKeys` 10 000 (`spec-config.md` 4.1,
    6.3.1). The guard walks the expressions the library's parser yields one at a time
    and builds no tree.

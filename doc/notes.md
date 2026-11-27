@@ -2057,6 +2057,7 @@ PR description.
 - **Areas:** EXP, CFG, CLB
 - **Raised:** 2026-11-09, plan 2-20 D604.
 - **Note:** `config.Parse` takes at most `MaxDocuments` (16) documents, and `spec-experiments.md` 3.3.2 makes one document for each change and each `Docs` of every level, so a point that sets more than `16 - len(Base)` paths is refused by the loader. `Validate` returns `ErrOversize` for it (13.2). A screen of every knob (one factor per knob, `spec-calibration.md`) cannot run until `MaxDocuments`, the document rule or `MaxFactors` changes; plan 2-21 must not assume the screen of EXP 12.4.2 runs at 16 knobs.
+- **Update (2026-11-27, Stage 3 all-on pack):** applied in part: `MaxDocuments` is 64 (owner decision of 2026-11-27, `spec-config.md` 4.1), because the all-on pack is 34 documents; a point that sets more than `64 - len(Base)` paths is still refused, so a screen over a base of the all-on pack has 30 documents for its factors and a screen of every knob still does not fit. Left open for plan 2-21's screen.
 
 ### N-333 `DefaultStrategy.TradeWith` is the seam for a strategy that plans something other than a recipe
 
@@ -2087,6 +2088,7 @@ PR description.
 - **Areas:** REF, CODE
 - **Raised:** 2026-11-10, plan 2-24 D683 (proposal 5).
 - **Note:** `testdata/chains/all/` and `allLayers` (`all_pack_test.go`) are the composition of the version 1 modules on `five`: the overlays of `trade-five`, `faucet`, `population`, `transport-five`, `resources-five`, `information-five`, `external`, `migration` and `estates` as they are, and `all/demand.toml`, `all/subsistence.toml` and `all/merchants.toml` retargeted to five regions. A module added later appends a layer to `allLayers` (and to `allWarm` in `config/expected_test.go`, which `TestAllPack_LoadsAndValidates` ties to it by the hash) and moves `golden/all/`, `expected/all.toml` and `format-1-all.*` once. The warm start is that of the modules-off `five`: the roles the layers add (`treat_maker`, `comfort_maker`, `carrier`, `broker`) have no warm row.
+- **Update (2026-11-27, Stage 3 all-on pack):** applied: the fourteen Stage 3 modules are layered (skill, settlements, `all/storage.toml`, employment-hire, tenure, polity-governed, credit, `all/risk.toml`, risk-store, infrastructure, cover, cover-store, fiscal, `all/fiscal.toml`, institutions, policy, saving, technology: 18 layers after `overlay/estates.toml`, 34 documents), and `golden/all/`, `expected/all.toml` and `format-1-all.*` moved once (the commit that records them has the explanation of testing.md 7.2). The three retargets exist because the overlays were written for another pack: the grower room for `five`'s start stock, the route rows for an edge `five` has, a payout name that collided with the faucet's flow ID. Left open as a standing rule for a module added after Stage 3.
 
 ### N-337 Scenarios S35 and S73 to S76 are assigned and have no test
 
@@ -2124,6 +2126,7 @@ PR description.
 - **Areas:** REF, CODE
 - **Raised:** 2026-11-11, plan 2-24 Phase 3 (examples/realm).
 - **Note:** `examples/realm/pack/cold/` and `modules/` are the output of `pack/rename.sh` over `testdata/chains/` (`base`, `lines`, `five` and the all-on layers of `allLayers`). `TestExamples_PackCopiesAgree` guards the byte copies only (the warm document and the expected figures); a change to a root layer is not seen by the realm until someone runs the script, and a layer added to `allLayers` needs a line in the script. A root test that renames the layers in Go and compares bytes would close it (it would need the same drop of comments and the same schema-key rule as the script).
+- **Update (2026-11-27, Stage 3 all-on pack):** left open, and wider: the Stage 3 layers of `allLayers` (including `all/storage.toml`, `all/risk.toml` and `all/fiscal.toml`) have no line in `pack/rename.sh`, and the realm pack stays at the 16 layers of the version 1 modules.
 
 ### N-344 `expected/five.scenarios.txt` is written by the stable run of `five`, which is PR D
 
@@ -3070,4 +3073,4 @@ fresh random value in the same change (for example
 `od -An -N12 -tx1 /dev/urandom | tr -d ' \n'`). A stale tag in an agent's
 message means it read an older version, and may have missed a note.
 
-NOTES-TAG: 2d1ad7f7e4e72a3c5f4e89c8
+NOTES-TAG: e48756c13f392fef7d007415

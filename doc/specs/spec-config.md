@@ -717,7 +717,7 @@ simulation computes fit in `int64` (maximum `9 223 372 036 854 775 807`, about
 | `MaxTechBP` | `10 000 + MaxGainBP` | the largest `tech` factor (`spec-technology.md` 9.2) |
 | `MaxExperience` | 2^50 | the cumulative executions of a cell, unreachable (`spec-technology.md` 9.2, 4.2.4) |
 | `MaxDocumentBytes` | 4 MiB | one document: a limit of the loader, checked before anything is decoded (6.3.1; ADR 0009 has the measurements; it was 16 MiB before them) |
-| `MaxDocuments` | 16 | the documents of one `Parse` or `LoadFS` (6.3.1) |
+| `MaxDocuments` | 64 | the documents of one `Parse` or `LoadFS` (6.3.1); it was 16 until the all-on pack took the Stage 3 layers (34 documents, owner decision of 2026-11-27) |
 | `MaxMergedBytes` | 16 MiB | the sum of the sizes of the documents of one call (6.3.1) |
 | `MaxLineBytes` | 256 KiB | one line of a document: it bounds what the guard pass of 6.3.1 holds at once |
 | `MaxNestingDepth` | 16 | segments of a dotted key or a table header, and nesting of arrays and inline tables in a value (6.3.1); the deepest key of a pack has 8 segments (`modules.external.node.<r>.line.<c>.sell.margin_bp`) and a value adds 2 (`window = [ { ... } ]`) |
@@ -1172,7 +1172,7 @@ the measured value in its message:
 
 | Check | Constant | Value | What it bounds |
 |-------|----------|-------|----------------|
-| documents passed or named | `MaxDocuments` | 16 | the count of documents of one `Parse` or `LoadFS`, checked before any is read or opened |
+| documents passed or named | `MaxDocuments` | 64 | the count of documents of one `Parse` or `LoadFS`, checked before any is read or opened |
 | one document | `MaxDocumentBytes` | 4 MiB | the size of one document |
 | all documents | `MaxMergedBytes` | 16 MiB | the sum of the sizes of the documents of one call |
 | one line | `MaxLineBytes` | 256 KiB | the size of one line (up to a `\n`) of a document |

@@ -363,11 +363,14 @@ Each ships as a stage 2 module does. The checkpoint tag of each is appended
 (`spec-checkpoint.md` 4.2); `testdata/golden/all/` moves once per module, with
 the explanation testing.md 7.2 requires.
 
-The Stage 3 modules are not yet layered into the all-on pack: `allLayers` in
-`all_pack_test.go` holds only the version 1 layers (and `allPackNotYetOn` lists
-the built modules still without one). Appending the Stage 3 layers moves
-`testdata/golden/all/` and the all-modules checkpoint fixture once, which is a
-deliberate re-record that needs the owner's approval (testing.md 7.2).
+The Stage 3 modules are layered into the all-on pack: `allLayers` in `all_pack_test.go`
+holds the version 1 layers and, after them, 18 layers of the fourteen modules with a
+`Modules` pointer and of skills, in the order of the Needs column (three of them are
+retargets to `five` under `testdata/chains/all/`: storage, risk and fiscal). The pack is
+34 documents, which is why `MaxDocuments` is 64. The layers moved `testdata/golden/all/`,
+`testdata/chains/expected/all.toml` and the all-modules checkpoint fixture once, in one
+deliberate re-record approved by the owner (2026-11-27, testing.md 7.2); `allPackNotYetOn`
+is empty.
 
 Inherited from Stage 2, as input to Stage 3 planning and no commitment: the
 reference chain keeps the limitation above. Still open (N-352): the unfed share of

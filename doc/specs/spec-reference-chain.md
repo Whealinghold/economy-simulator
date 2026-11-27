@@ -742,7 +742,7 @@ payroll-aware solver (`spec-viability.md` 5.6) for the layered configuration wit
 use that region document. No existing pack, warm start, `expected/` file, golden or fixture
 changes for it: none of them turns the module on. The pack's `expected/payroll.toml` is a record;
 `bands/payroll.toml` declares its keys and sets no value (N-027), so the pack starts no stability claim
-of `bands/`. The pack is at most `MaxDocuments` (16) documents. Whether `five` and `all` follow is a
+of `bands/`. The pack is at most `MaxDocuments` documents (it has 5). Whether `five` and `all` follow is a
 separate decision of the owner (plan 2-29 D6). The claim it carries is the count claim of FR-REF-045,
 not "stable" (N-027, N-339). The census is the solver's static balance for the want data and the
 tool durability of the layer (no household count is cut by hand), and the cooks hold only 29% to 45%
