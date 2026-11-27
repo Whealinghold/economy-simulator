@@ -158,7 +158,7 @@ nested to a total depth of 16 are accepted, and one more is refused.
   writes over the tree is at most 16 deep, so none can overflow a stack. The values of
   the six limits are placeholders in the sense of note N-015: they come from the
   measurements above and not from a study of real packs, and a pack that needs more
-  splits into documents (at most 16, 16 MiB together).
+  splits into documents (at most 16, 16 MiB together; 64 documents since the Stage 3 all-on pack).
 - The `MaxDocumentBytes` of `spec-config.md` 4.1 falls from 16 MiB to 4 MiB: at 16 MiB
   the worst document of the guard's limits is about 19 s of parsing and 4 MiB is about 5 s.
 - The guard parses each document twice (once to count, once to decode). It costs a
