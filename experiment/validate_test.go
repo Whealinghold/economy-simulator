@@ -239,18 +239,18 @@ func TestValidate_ZeroValueInvalid(t *testing.T) {
 
 // TestValidate_DocumentCount verifies the document rule of D604: len(Base) plus,
 // for each factor, the most documents any level brings (one for each Change and
-// each Docs) must not pass MaxDocuments (16), and the boundary itself is valid.
+// each Docs) must not pass MaxDocuments, and the boundary itself is valid.
 //
-// The count: a base of 4 documents, one factor whose widest level has 3 changes
-// and 2 docs (5), one range factor (1) and one more factor of 6 changes: 4 + 5
-// + 1 + 6 = 16 is valid, one more document is not.
+// The count: a base of MaxDocuments - 12 documents, one factor whose widest level has 3
+// changes and 2 docs (5), one range factor (1) and one more factor of 6 changes: the
+// base + 5 + 1 + 6 = MaxDocuments is valid, one more document is not.
 //
 // Requirement: FR-EXP-004
 func TestValidate_DocumentCount(t *testing.T) {
 	t.Parallel()
 	build := func(extra int) experiment.Spec {
 		e := valid()
-		e.Base = make([][]byte, 4)
+		e.Base = make([][]byte, economysim.MaxDocuments-12)
 		wide := level("a.b", "a.c", "a.d")
 		wide.Docs = [][]byte{[]byte("x"), []byte("y")}
 		six := level("b.a", "b.b", "b.c", "b.d", "b.e", "b.f")
@@ -265,10 +265,10 @@ func TestValidate_DocumentCount(t *testing.T) {
 		return e
 	}
 	if err := build(0).Validate(); err != nil {
-		t.Errorf("16 documents: Validate() = %v, want nil", err)
+		t.Errorf("MaxDocuments documents: Validate() = %v, want nil", err)
 	}
 	if err := build(1).Validate(); !errors.Is(err, experiment.ErrOversize) {
-		t.Errorf("17 documents: Validate() = %v, want ErrOversize", err)
+		t.Errorf("MaxDocuments+1 documents: Validate() = %v, want ErrOversize", err)
 	}
 }
 

@@ -165,8 +165,9 @@ const (
 // measurements of the chosen TOML library (ADR 0009) and are placeholders in
 // the sense of N-015: a pack that needs more splits into documents.
 const (
-	// MaxDocuments is the most documents of one Parse or LoadFS call.
-	MaxDocuments = 16
+	// MaxDocuments is the most documents of one Parse or LoadFS call: 16 until the
+	// Stage 3 all-on pack (34 layers, testdata/chains/all), then 64.
+	MaxDocuments = 64
 	// MaxDocumentBytes is the largest document: 4 MiB.
 	MaxDocumentBytes = 4 << 20
 	// MaxMergedBytes is the largest sum of the sizes of the documents of one
