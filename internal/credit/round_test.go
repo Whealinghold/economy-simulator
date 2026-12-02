@@ -221,12 +221,12 @@ func TestMatch_Outcomes(t *testing.T) {
 	t.Parallel()
 	mk := func() ([]credit.Row, []credit.Row) {
 		return []credit.Row{
-				{Ref: 0, Agent: 1, Principal: 500, Term: 10, RateBP: 1_000},
-				{Ref: 1, Agent: 2, Principal: 500, Term: 10, RateBP: 900},
-			}, []credit.Row{
-				{Ref: 0, Agent: 10, Principal: 500, Term: 10, RateBP: 100},
-				{Ref: 1, Agent: 11, Principal: 500, Term: 10, RateBP: 200},
-			}
+			{Ref: 0, Agent: 1, Principal: 500, Term: 10, RateBP: 1_000},
+			{Ref: 1, Agent: 2, Principal: 500, Term: 10, RateBP: 900},
+		}, []credit.Row{
+			{Ref: 0, Agent: 10, Principal: 500, Term: 10, RateBP: 100},
+			{Ref: 1, Agent: 11, Principal: 500, Term: 10, RateBP: 200},
+		}
 	}
 	requests, offers := mk()
 	var calls int
