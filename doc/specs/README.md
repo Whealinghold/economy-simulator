@@ -68,7 +68,7 @@ Reading order: currency, goods, ledger, production, clearing, beliefs, agents, s
 The layer in brackets (core, module, extension) is defined in [../spec-roadmap.md](../spec-roadmap.md) and
 [ADR 0001](../adr/0001-macro-economy-as-replaceable-layers.md). A spec says which of its
 parts are core and which are optional.
-All the specs of the roadmap are written; the fourteen later-stage specs are drafts. The tier tables of [../spec-roadmap.md](../spec-roadmap.md) stay the home of the order of work, the area codes and what each spec needs.
+All the specs of the roadmap are written; the fourteen later-stage specs are implemented (Stage 3, merged). The tier tables of [../spec-roadmap.md](../spec-roadmap.md) stay the home of the order of work, the area codes and what each spec needs.
 
 ## Requirement IDs and area codes
 

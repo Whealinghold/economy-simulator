@@ -1,6 +1,6 @@
 # Spec: Institutions: bodies, exclusive rights and legal prices
 
-Status: draft; in development under `doc/plans/plan-3-org.md` (PR A: this spec's owed edits, `internal/institution` and the configuration surface; no behaviour yet). Part of the economy specs: see [README.md](README.md) for the
+Status: implemented in Stage 3 (plan 3-org, removed; see git history). Part of the economy specs: see [README.md](README.md) for the
 index, the shared conventions and who owns each parameter. This is a design
 reference. It does not override the rules in `doc/rules/` (architecture.md wins
 on any conflict). Its requirements carry IDs of the form `FR-ORG-NNN` and

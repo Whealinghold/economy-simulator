@@ -477,7 +477,7 @@ Each is a single testable statement (testing.md 4.1). Tests cite the IDs.
    up to 30 commodities costs more than the reference size of 8 (a merchant role), which
    the slice must measure. Still open: how often the consumer ticks. NFR-SCL-002 stays a
    placeholder until it is confirmed and measured.
-   Measured (plan 2-24 Phase 6f, 2026-11-10, i9-14900KF, GOMAXPROCS 4, a host under load
+   Measured before the Stage 3 modules were layered into the all-on pack (plan 2-24 Phase 6f, 2026-11-10, i9-14900KF, GOMAXPROCS 4, a host under load
    30 to 44, no quiet run; the record is in `cost_five_test.go`): `five` with every
    module off 50 ms a tick, the all-on `five` (5 339 agents) 107 ms in the first run and
    70 ms in a later one, `examples/realm` 69 ms; `five` is at the 53 ms budget, the all-on
