@@ -78,26 +78,61 @@ var declaredEvents = []economysim.Event{
 	economysim.OutsideEnded{},
 	economysim.OutsideShocked{},
 	economysim.YieldShocked{},
+	economysim.TraineeshipStarted{},
+	economysim.TraineeshipCompleted{},
+	economysim.TraineeshipEnded{},
+	economysim.StoreChanged{},
+	economysim.RoomLimited{},
+	economysim.LoanEnded{},
+	economysim.LoanPassed{},
+	economysim.CreditSettled{},
+	economysim.LoanFormed{},
+	economysim.CreditRound{},
+	economysim.CreditRateScaled{},
+	economysim.TechnologyAdvanced{},
+	economysim.TechnologyAdjusted{},
+	economysim.SettlementClassChanged{},
+	economysim.SettlementHeld{},
+	economysim.TitleTransferred{},
+	economysim.RentScaled{},
+	economysim.RentPaid{},
+	economysim.FacilityChanged{},
+	economysim.FacilityLimited{},
+	economysim.HireFormed{},
+	economysim.HireEnded{},
+	economysim.LabourRound{},
+	economysim.RouteRiskScaled{},
+	economysim.FiscalFlowApplied{},
+	economysim.TreasuryOrdered{},
+	economysim.StoreLoss{},
+	economysim.StoreRiskScaled{},
+	economysim.MembershipChanged{},
+	economysim.RightRefused{},
+	economysim.PriceControlled{},
+	economysim.LegalLevelSet{},
+	economysim.RightSuspensionSet{},
+	economysim.PolicyDecided{},
+	economysim.CoverFormed{},
+	economysim.CoverRound{},
+	economysim.CoverEnded{},
+	economysim.CoverSettled{},
+	economysim.SavingPlanned{},
+}
+
+// moduleGates are the gates of 4.1 (besides core and the two prefixes) whose events are
+// declared with their module.
+var moduleGates = []string{
+	"demand", "resources", "subsistence", "population", "transport", "information", "migration",
+	"merchant block", "merchants", "external", "employment", "storage", "credit", "technology",
+	"settlements", "tenure", "infrastructure", "risk", "fiscal", "institutions", "policy", "insurance",
+	"saving",
 }
 
 // notBuiltEvents names every row of the tables of spec-observability.md 4.1
 // that event.go does not declare yet: the events of the modules, of the
 // regions, checkpoint and skill stages. The change that
 // declares one deletes its entry; the catalogue test fails on a stale entry.
-var notBuiltEvents = []string{
-	"RoomLimited",
-	"TraineeshipStarted", "TraineeshipCompleted",
-	"TraineeshipEnded", "StoreChanged", "StoreLoss",
-	"RouteRiskScaled", "StoreRiskScaled",
-	"HireFormed", "HireEnded", "LabourRound", "LoanFormed", "LoanEnded",
-	"LoanPassed", "CreditRound", "CreditSettled", "CreditRateScaled",
-	"TechnologyAdvanced", "TechnologyAdjusted", "SettlementClassChanged",
-	"SettlementHeld", "RentPaid", "TitleTransferred", "RentScaled",
-	"FacilityChanged", "FacilityLimited", "FiscalFlowApplied",
-	"TreasuryOrdered", "MembershipChanged", "RightRefused", "PriceControlled",
-	"LegalLevelSet", "RightSuspensionSet", "SavingPlanned", "PolicyDecided",
-	"CoverFormed", "CoverEnded", "CoverRound", "CoverSettled",
-}
+var notBuiltEvents = []string{}
 
 // deferredCore names every event whose row of 4.1 has the gate core but that
 // event.go does not declare, with the stage and file that builds it. A core
@@ -109,15 +144,7 @@ var deferredCore = map[string]string{}
 // notBuiltFields names the Event.Field entries of a row of 4.1 whose module
 // has not appended the field to its declared event yet (D3 of the plan of
 // Stage 0). The change that appends one deletes its entry.
-var notBuiltFields = []string{
-	"WorldCreated.Jurisdictions",      // polity module, POL 10.7
-	"AgentSpawned.StoresLocked",       // storage module, STO 14.1
-	"EntryLimited.RoleCeiling",        // settlements module, SET 6.4
-	"PopulationChanged.BirthsCeiling", // settlements module, SET 6.4.2
-	"ShipmentDispatched.Toll",         // fiscal module, FIS 16.1
-	"ShipmentDispatched.LossBP",       // risk module, RSK 14.1
-	"ShipmentArrived.AccountLost",     // risk module, RSK 14.1
-}
+var notBuiltFields = []string{}
 
 // eventRow is one row of the tables of spec-observability.md 4.1.
 type eventRow struct {
@@ -383,7 +410,8 @@ func TestEvents_Shape(t *testing.T) {
 	byEventField := map[string]reflect.Type{
 		"RoleChanged.From": role, "RoleChanged.To": role,
 		"WeightChanged.From": reflect.TypeFor[int64](), "WeightChanged.To": reflect.TypeFor[int64](),
-		"EndowmentAdjusted.Kind": reflect.TypeFor[economysim.AdjustKind](),
+		"EndowmentAdjusted.Kind": reflect.TypeFor[economysim.AdjustKind](), "FacilityChanged.Kind": reflect.TypeFor[economysim.FacilityKind](),
+		"CoverFormed.Kind": reflect.TypeFor[economysim.CoverKind](), "CoverEnded.Kind": reflect.TypeFor[economysim.CoverKind](), "CoverEnded.Cause": reflect.TypeFor[economysim.CoverCause](),
 	}
 	for _, e := range declaredEvents {
 		typ := reflect.TypeOf(e)
@@ -454,7 +482,7 @@ func TestEvents_CatalogueStaged(t *testing.T) {
 			t.Errorf("declared event %s is not a row of 4.1", n)
 			continue
 		}
-		if !strings.HasPrefix(row.gate, "core") && row.gate != "demand" && row.gate != "resources" && row.gate != "subsistence" && row.gate != "population" && row.gate != "transport" && row.gate != "information" && row.gate != "migration" && row.gate != "merchant block" && row.gate != "merchants" && row.gate != "external" && row.gate != "employment" && !strings.HasPrefix(row.gate, "money supply") && !strings.HasPrefix(row.gate, "estates") {
+		if !strings.HasPrefix(row.gate, "core") && !slices.Contains(moduleGates, row.gate) && !strings.HasPrefix(row.gate, "money supply") && !strings.HasPrefix(row.gate, "estates") {
 			t.Errorf("declared event %s has gate %q in 4.1, want core: a module's event is declared with its module", n, row.gate)
 		}
 		if !rules[n] {
@@ -681,6 +709,22 @@ func TestConstants_Values(t *testing.T) {
 		{economysim.ReasonInCap, "in_cap"},
 		{economysim.ReasonEnded, "ended"},
 	}
+	// The reasons of the skill barriers (spec-skill-barriers.md 4.6.2, 8.1): the
+	// refusals of an Apply and of a switch into a training role, and the reasons
+	// of TraineeshipEnded.
+	skillReasons := []struct {
+		got  economysim.Reason
+		want string
+	}{
+		{economysim.ReasonInTraineeship, "in_traineeship"},
+		{economysim.ReasonNeedsWeightOne, "needs_weight_one"},
+		{economysim.ReasonNeedsTraineeship, "needs_traineeship"},
+		{economysim.ReasonAlreadyQueued, "already_queued"},
+		{economysim.ReasonTrainerLeft, "trainer_left"},
+		{economysim.ReasonAgentLeft, "agent_left"},
+		{economysim.ReasonRoleRemoved, "role_removed"},
+		{economysim.ReasonPrincipalLeft, "principal_left"},
+	}
 	spawnerReasons := []struct {
 		got  economysim.Reason
 		want string
@@ -703,6 +747,7 @@ func TestConstants_Values(t *testing.T) {
 		{economysim.CauseDistress, "distress"},
 		{economysim.CauseReview, "review"},
 		{economysim.CauseRenewal, "renewal"},
+		{economysim.CauseTraineeship, "traineeship"},
 	}
 	kinds := []struct {
 		got  economysim.Kind
@@ -733,6 +778,13 @@ func TestConstants_Values(t *testing.T) {
 		owner[string(r.got)] = "doc/specs/spec-production.md"
 	}
 	owner[string(economysim.ReasonNoEndowment)] = "doc/specs/spec-resources.md"
+	owner[string(economysim.ReasonNoTitle)] = "doc/specs/spec-land.md"
+	owner[string(economysim.ReasonNotPermitted)] = "doc/specs/spec-institutions.md"
+	owner[string(economysim.ReasonRentFunds)] = "doc/specs/spec-land.md"
+	for _, r := range []economysim.Reason{economysim.ReasonNoFacility, economysim.ReasonNotUnlocked, economysim.ReasonFacilityCap,
+		economysim.ReasonNoTarget, economysim.ReasonStoreRefused, economysim.ReasonNothingToRepair} {
+		owner[string(r)] = "doc/specs/spec-infrastructure.md"
+	}
 	for _, r := range agentReasons {
 		owner[string(r.got)] = "doc/specs/spec-agents.md"
 	}
@@ -741,6 +793,9 @@ func TestConstants_Values(t *testing.T) {
 	}
 	for _, r := range migrationReasons {
 		owner[string(r.got)] = "doc/specs/spec-migration.md"
+	}
+	for _, r := range skillReasons {
+		owner[string(r.got)] = "doc/specs/spec-skill-barriers.md"
 	}
 	// The two refusals the external module declares (D533): a relocation into an outside
 	// node (REG 6.1.3 row 5a, with the sentinel ErrOutsideNode) and a shipment request
@@ -772,7 +827,7 @@ func TestConstants_Values(t *testing.T) {
 	}
 	// Every rejection reason of the table of spec-clearing.md 3.2 is a
 	// constant, or is named here as built with its module.
-	deferredReasons := []string{"not_permitted", "no_room"}
+	deferredReasons := []string{"no_room"}
 	clearing := specText["doc/specs/spec-clearing.md"]
 	from := strings.Index(clearing, "### 3.2 Validation")
 	to := strings.Index(clearing, "Checks run in the order of the table")
@@ -834,7 +889,9 @@ func TestConstants_Values(t *testing.T) {
 	}
 	// A row marked no that a module has built is a constant of the root: the module's
 	// change names it here and the constant is checked below (no_endowment: RES 5.3).
-	builtByModule := []economysim.Reason{economysim.ReasonNoEndowment}
+	builtByModule := []economysim.Reason{economysim.ReasonNoEndowment, economysim.ReasonNoTitle, economysim.ReasonRentFunds, economysim.ReasonNotPermitted,
+		economysim.ReasonNoFacility, economysim.ReasonNotUnlocked, economysim.ReasonFacilityCap, economysim.ReasonNoTarget,
+		economysim.ReasonStoreRefused, economysim.ReasonNothingToRepair}
 	for _, d := range deferredProduction {
 		_, declared := owner[d]
 		if built := slices.Contains(builtByModule, economysim.Reason(d)); declared != built {
@@ -869,6 +926,9 @@ func TestConstants_Values(t *testing.T) {
 		check("Reason", string(r.got), r.want)
 	}
 	for _, r := range migrationReasons {
+		check("Reason", string(r.got), r.want)
+	}
+	for _, r := range skillReasons {
 		check("Reason", string(r.got), r.want)
 	}
 	for _, c := range causes {

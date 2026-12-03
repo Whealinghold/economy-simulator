@@ -1,6 +1,7 @@
 package economysim
 
 import (
+	"math"
 	"slices"
 
 	"github.com/Whealinghold/economy-sim/internal/checked"
@@ -26,6 +27,7 @@ const (
 	refusedNoTool
 	refusedNoInput
 	refusedNoEndowment
+	refusedNoRoom
 	refusedColumns
 )
 
@@ -61,6 +63,14 @@ func refusalColumn(reason Reason) int {
 		return refusedNoInput
 	case ReasonNoEndowment:
 		return refusedNoEndowment
+	case ReasonNoRoom:
+		return refusedNoRoom
+	case ReasonNoTitle, ReasonRentFunds:
+		return -1 // counted by the tenure module in RentPaid, not here (spec-land.md 13.1)
+	case ReasonNotPermitted, ReasonNoFacility, ReasonNotUnlocked, ReasonFacilityCap, ReasonNoTarget, ReasonStoreRefused, ReasonNothingToRepair:
+		// counted by the institutions module in RightRefused (spec-institutions.md 5.6.3) and by the
+		// infrastructure module in FacilityLimited (spec-infrastructure.md 14.1), not here
+		return -1
 	default:
 		panic("economysim: invariant violated: refusal of a start under the reason " + string(reason) + ", which the first slice does not count")
 	}
@@ -70,6 +80,9 @@ func refusalColumn(reason Reason) int {
 // count, or a pair outside the tables, is a programmer error.
 func (t *refusalTally) add(region RegionID, recipe RecipeID, reason Reason, weight int64) {
 	col := refusalColumn(reason)
+	if col < 0 {
+		return
+	}
 	i := (int(region)*t.recipes+int(recipe))*refusedColumns + col
 	if region < 0 || recipe < 0 || int(recipe) >= t.recipes || i >= len(t.counts) || weight < 1 {
 		panic("economysim: invariant violated: refusal outside the tables or not a positive count")
@@ -98,7 +111,7 @@ func (t *refusalTally) flush(tick int64, emit func(RecipeRefused)) {
 		emit(RecipeRefused{
 			Tick: tick, Region: RegionID(p / t.recipes), Recipe: RecipeID(p % t.recipes),
 			NotOnRole: c[refusedNotOnRole], ZeroYield: c[refusedZeroYield], NoSite: c[refusedNoSite],
-			NoTool: c[refusedNoTool], NoInput: c[refusedNoInput], NoEndowment: c[refusedNoEndowment],
+			NoTool: c[refusedNoTool], NoInput: c[refusedNoInput], NoEndowment: c[refusedNoEndowment], NoRoom: c[refusedNoRoom],
 		})
 		clear(c)
 	}
@@ -140,7 +153,31 @@ func (s *productionScratch) anchors(prices, wages []int64, runnable [][]RecipeID
 	nc := len(s.cfg.Commodities)
 	for g := range s.cfg.Regions {
 		s.markRunnable(g, runnable, yt, sh, season)
+		s.rentTerms(g)
 		production.Anchors(s.costs[g*nc:(g+1)*nc], s.anchor, rt.byOutput, prices[g*nc:(g+1)*nc], wages[g])
+	}
+}
+
+// rentTerms sets the rent term of every recipe of region g from the rents in force of
+// the tenure module (spec-land.md 5.7.1): the sum over the recipe's draws of the draw
+// times the rent of its endowment, 0 with no rents. A sum that does not fit is the
+// largest value, which makes the unit cost unknown.
+func (s *productionScratch) rentTerms(g int) {
+	for i := range s.anchor {
+		s.anchor[i].Rent = 0
+	}
+	if s.rents == nil {
+		return
+	}
+	for i := range s.anchor {
+		for _, d := range s.res.drawsOf[i] {
+			rent, ok := checked.Mul(d.quantity, s.rents[g*s.res.resources+int(d.resource)])
+			if sum, added := checked.Add(s.anchor[i].Rent, rent); ok && added {
+				s.anchor[i].Rent = sum
+			} else {
+				s.anchor[i].Rent = math.MaxInt64
+			}
+		}
 	}
 }
 
@@ -181,9 +218,10 @@ func (s *productionScratch) markRunnable(g int, runnable [][]RecipeID, yt *yield
 			}
 			r := &s.anchor[id]
 			ab := s.abundance(RegionID(g), id, true)
-			e, _, ok := yt.effectiveAt(sh, RegionID(g), id, season, s.cfg.Recipes[id].Sited, ab)
+			tech := s.techFactor(RegionID(g), id)
+			e, _, ok := yt.effectiveAt(sh, RegionID(g), id, season, s.cfg.Recipes[id].Sited, ab, tech)
 			if ok && e == 0 {
-				e = s.bestSeasonFactor(yt, sh, g, id, ab)
+				e = s.bestSeasonFactor(yt, sh, g, id, ab, tech)
 			}
 			if ok {
 				r.Runnable, r.YieldBP = true, e
@@ -197,9 +235,9 @@ func (s *productionScratch) markRunnable(g int, runnable [][]RecipeID, yt *yield
 // recipe with a factor of 0 only in this season is costed at the factor it has in
 // its open season, so a seasonal crop keeps its anchor all year. It is a function
 // of the table and the shocks, with no state.
-func (s *productionScratch) bestSeasonFactor(yt *yieldTable, sh *yieldShocks, g int, id RecipeID, abundance int64) (best int64) {
+func (s *productionScratch) bestSeasonFactor(yt *yieldTable, sh *yieldShocks, g int, id RecipeID, abundance, tech int64) (best int64) {
 	for season := range s.cfg.Calendar.Seasons {
-		if e, _, ok := yt.effectiveAt(sh, RegionID(g), id, season, s.cfg.Recipes[id].Sited, abundance); ok {
+		if e, _, ok := yt.effectiveAt(sh, RegionID(g), id, season, s.cfg.Recipes[id].Sited, abundance, tech); ok {
 			best = max(best, e)
 		}
 	}

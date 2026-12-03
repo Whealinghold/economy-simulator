@@ -63,6 +63,9 @@ func (w *World) setEdgeStatuses(changes []EdgeStatus, cause Cause) error {
 		w.geo.status = nil
 	}
 	w.geo.rebuilds++
+	if w.risk != nil {
+		w.risk.rebuild(g, len(w.cfg.Regions))
+	}
 	for _, i := range changed {
 		w.edgeStatusChanged(g.view(i), next[i], cause)
 	}
@@ -203,4 +206,126 @@ func (w *World) readEdgeStatus(r *codec.Reader, prev EdgeID) (EdgeID, edgeState)
 		r.Failf("edge status row for edge %d holds the default status", e.ID)
 	}
 	return e.ID, s
+}
+
+// Region returns the state of region g at the tick boundary: the rows of a
+// Snapshot that have the region (spec-integration.md 6.5). It returns ErrInStep
+// from inside a step, ErrWorldFailed on a failed world and ErrUnknownRegion. It
+// scans the agents of the region only, but derives the cost anchors of the
+// boundary as Snapshot does, which reads every agent (shortcut: the anchors are
+// not saved; keep them in the saved state to make this O(region)). It draws no
+// random number and changes no saved state.
+func (w *World) Region(g RegionID) (RegionState, error) {
+	if err := w.guard(); err != nil {
+		return RegionState{}, fmt.Errorf("Region: %w", err)
+	}
+	if g < 0 || int(g) >= len(w.cfg.Regions) {
+		return RegionState{}, fmt.Errorf("Region: region %d: %w", g, ErrUnknownRegion)
+	}
+	if _, err := w.prepareAnchors(); err != nil {
+		return RegionState{}, fmt.Errorf("Region: %w", err)
+	}
+	sh, err := w.newRegionShared()
+	if err != nil {
+		return RegionState{}, fmt.Errorf("Region: region %d: %w", g, err)
+	}
+	return w.regionStateOf(g, sh)
+}
+
+// regionShared is the part of a region's state that reads the whole world, not the region:
+// the journeys, the money in contracts and hires, the treasuries and the shipments. It is
+// built once and shared by the states of the regions of one pass (spec-policy.md 5.4, NFR-PLC-002)
+// instead of once per region. Its Snapshot holds only the additions the three snapshot parts
+// make to the rows of the regions and roles; it changes no saved state.
+type regionShared struct {
+	s     Snapshot
+	ships []ShipmentRow
+}
+
+// newRegionShared builds the whole-world parts of the state of the regions at the boundary.
+func (w *World) newRegionShared() (*regionShared, error) {
+	nr, n := len(w.cfg.Roles), len(w.cfg.Regions)
+	sh := &regionShared{s: Snapshot{Regions: make([]RegionRow, n), Roles: make([]RoleRow, n*nr)}}
+	w.snapshotMigration(&sh.s)
+	w.snapshotContracts(&sh.s)
+	if err := w.snapshotTreasuries(&sh.s); err != nil {
+		return nil, err
+	}
+	sh.ships = w.snapshotShipments()
+	return sh, nil
+}
+
+// addTo adds the whole-world parts to the row of region g and to its role rows of s, as the
+// snapshot's own passes add them after the region is read.
+func (sh *regionShared) addTo(s *Snapshot, g RegionID, nr int) {
+	row, add := &s.Regions[g], sh.s.Regions[g]
+	row.OnJourneyFrom += add.OnJourneyFrom
+	row.OnJourneyTo += add.OnJourneyTo
+	row.MoneyContract = satMoney(row.MoneyContract, add.MoneyContract, 0)
+	row.MoneyTreasury = satMoney(row.MoneyTreasury, add.MoneyTreasury, 0)
+	for r := range nr {
+		at := int(g)*nr + r
+		s.Roles[at].Employed += sh.s.Roles[at].Employed
+		s.Roles[at].Employing += sh.s.Roles[at].Employing
+	}
+}
+
+// regionStateOf is the body of Region after its guard, its region check and the
+// preparation of the cost anchors: the state of the known region g at the boundary, with the
+// whole-world parts sh. The policy actors' view calls it inside a step (P0.3a), where Region
+// would return ErrInStep, after one prepareAnchors and one newRegionShared for the pass
+// (spec-policy.md 5.4, plan 3-plc D6). It draws no random number and changes no saved state.
+func (w *World) regionStateOf(g RegionID, sh *regionShared) (RegionState, error) {
+	nr, nc, n := len(w.cfg.Roles), len(w.cfg.Commodities), len(w.cfg.Regions)
+	s := Snapshot{Regions: make([]RegionRow, n), Roles: make([]RoleRow, n*nr), Markets: make([]MarketRow, n*nc)}
+	acc := newSnapAcc(nc, len(w.cfg.Recipes))
+	// Excluded from coverage (testing.md 9.5): as in Snapshot, a ledger refusal of
+	// the world's own accounts that a valid configuration cannot cause.
+	if err := w.snapRegion(&s, g, &acc, w.makesTable()); err != nil {
+		return RegionState{}, fmt.Errorf("Region: region %d: %w", g, err)
+	}
+	sh.addTo(&s, g, nr)
+	out := RegionState{Region: s.Regions[g], Jobs: s.Jobs}
+	if !w.isOutsideNode(g) {
+		out.Roles = slices.Clone(s.Roles[int(g)*nr : (int(g)+1)*nr])
+		out.Markets = slices.Clone(s.Markets[int(g)*nc : (int(g)+1)*nc])
+	}
+	out.Endowments = w.regionEndowments(g)
+	out.Shipments = keepRows(sh.ships, func(r ShipmentRow) bool { return r.Region == g || r.To == g })
+	for i := range out.Shipments { // Lines is a slice: each state owns its own copy, as a fresh snapshot gave it
+		out.Shipments[i].Lines = slices.Clone(out.Shipments[i].Lines)
+	}
+	out.Journeys = keepRows(sh.s.Journeys, func(r JourneyRow) bool { return r.From == g || r.To == g })
+	return out, nil
+}
+
+// keepRows returns a new slice of the rows for which keep is true, so a state built from shared
+// rows owns its rows. It is nil when rows is nil and empty otherwise, as slices.DeleteFunc left
+// the result of Region.
+func keepRows[T any](rows []T, keep func(T) bool) []T {
+	out := rows[:0:0]
+	for _, r := range rows {
+		if keep(r) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// regionEndowments returns the endowment rows of region g, by resource; nil with
+// the resources module off.
+func (w *World) regionEndowments(g RegionID) []EndowmentRow {
+	r := w.res
+	if r == nil {
+		return nil
+	}
+	rows := make([]EndowmentRow, r.resources)
+	for res := range rows {
+		cell := r.cellOf(g, ResourceID(res))
+		rows[res] = r.row(cell)
+		if w.tenure != nil {
+			w.tenure.fillRow(&rows[res], cell)
+		}
+	}
+	return rows
 }

@@ -29,7 +29,11 @@ type workCell struct {
 type jobAsk struct {
 	recipe  RecipeID
 	maximum int64
-	set     bool
+	// k0 is the executions the request could start when it was admitted: the
+	// employment module counts it as committed to the principal's stock. It is 0
+	// outside the hire form, so the state hash of a world without it does not move.
+	k0  int64
+	set bool
 	// first and draws locate the records of the request on the endowments its
 	// recipe draws on (resources.go): draws is 0 for a recipe with no draw or while
 	// the module is off.
@@ -123,6 +127,7 @@ func (w *World) p21Complete() {
 			}
 			done, working := a.job.advance()
 			w.welfare.markWorking(int(a.id), working, w.sub.ownJob(w, a))
+			w.releaseWage(a)
 			if done {
 				w.finishJob(a, RegionID(g))
 			}
@@ -134,14 +139,22 @@ func (w *World) p21Complete() {
 // the output, RecipeExecuted is delivered under the flag and the overflow Warn
 // is considered.
 func (w *World) finishJob(a *agent, region RegionID) {
-	c := w.prod.complete(w.ledger, &a.job, a.account, MaxQuantity)
+	c := w.prod.complete(w.ledger, &a.job, w.jobAccount(a), MaxQuantity) // a trainee's or a hired output goes to its principal
+	if w.sto != nil {
+		w.syncJob(a)
+	}
 	if w.obs.supplied {
 		w.obs.deliver(w.prod.recipeExecuted(nil, nil, nil, w.Tick(), a.id, region, &c, w.cfg.Recipes[c.recipe].Duration))
 	}
+	w.infra.completed(region, &c)
 	if w.sub != nil {
 		w.sub.completed(w, a, int(region)*len(w.cfg.Roles)+int(a.role), &c)
 	}
+	if w.tec != nil {
+		w.tec.count(region, c.recipe, c.executions)
+	}
 	w.warnOverflow(&c)
+	w.hiredCompleted(a)
 }
 
 // warnOverflow logs the Warn "recipe output disposed" (spec-production.md
@@ -210,6 +223,9 @@ func (w *World) workAgent(a *agent, region RegionID) error {
 	if a.hasJob() || w.welfare.at(int(a.id)).jobSet || w.offStage(a) {
 		return nil
 	}
+	if w.skills != nil && w.skillsWork(a, region) {
+		return nil // a trainee asks for the trainer's eligible recipe, a teaching trainer for none
+	}
 	v := &w.tk.view
 	// Excluded from coverage (testing.md 9.5): the error is a ledger or overflow
 	// refusal of the world's own accounts, which a valid configuration cannot cause
@@ -224,7 +240,10 @@ func (w *World) workAgent(a *agent, region RegionID) error {
 	if workDraws(s) {
 		w.rnd.keyed(siteWork, w.Tick(), int64(a.id))
 	}
-	if req := s.Work(v, w.rnd.rnd); !req.NoJob {
+	req := s.Work(v, w.rnd.rnd)
+	w.noteLabour(a, region, &req)
+	w.saving.noteRequest(a, region, &req)
+	if !req.NoJob {
 		w.admitJob(a, region, req)
 	}
 	return nil
@@ -275,6 +294,9 @@ func (w *World) admitJob(a *agent, region RegionID, req JobRequest) {
 		w.refuse(a, region, req.Recipe, reason)
 		return
 	}
+	if w.org != nil && w.refuseStart(a, a, false, region, req.Recipe) {
+		return
+	}
 	q := w.startReq(a, region, req.Recipe, req.Executions)
 	k0, reason, err := w.prod.maxExecutions(w.ledger, &q)
 	if err != nil {
@@ -284,11 +306,11 @@ func (w *World) admitJob(a *agent, region RegionID, req JobRequest) {
 		invariant("the ledger refused the count of a request: " + err.Error())
 	}
 	if k0 < 1 {
-		w.refuse(a, region, req.Recipe, reason)
+		w.refuseFor(q.principal, a, region, req.Recipe, reason)
 		return
 	}
-	ask := jobAsk{recipe: req.Recipe, maximum: req.Executions, set: true}
-	ask.first, ask.draws = w.recordDraws(a, region, req.Recipe, k0)
+	ask := jobAsk{recipe: req.Recipe, maximum: req.Executions, k0: w.committedK0(k0), set: true}
+	ask.first, ask.draws = w.recordDraws(a, q.principal, region, req.Recipe, k0)
 	w.pr.asks[a.id] = ask
 }
 
@@ -298,20 +320,47 @@ func (w *World) admitJob(a *agent, region RegionID, req JobRequest) {
 // the weight of the agent.
 func (w *World) startReq(a *agent, region RegionID, recipe RecipeID, maximum int64) startReq {
 	e, has, ok := w.yields.effectiveAt(&w.shocks, region, recipe, w.tk.moment.Season, w.cfg.Recipes[recipe].Sited,
-		w.prod.abundance(region, recipe, false))
+		w.prod.abundance(region, recipe, false), w.prod.techFactor(region, recipe))
 	if !ok {
 		// Excluded from coverage (testing.md 9.5): the bounds of validation keep
 		// the effective yield in range.
 		invariant("the effective yield does not fit after validation")
 	}
-	return startReq{recipe: recipe, account: a.account, principal: a.id, weight: a.weight,
-		maximum: maximum, effective: e, hasProfile: has}
+	q := startReq{recipe: recipe, account: a.account, principal: a.id, weight: a.weight,
+		maximum: maximum, effective: e, hasProfile: has, exec: a, region: region}
+	if w.skills != nil {
+		w.traineeRequest(&q, a, region)
+	}
+	if w.employment != nil {
+		w.hiredRequest(&q, a, region)
+	}
+	return q
 }
 
 // refuse records a request that starts nothing: a Debug line "recipe not
 // started" behind Enabled and, under the flag, one count in the refusal tally. A
 // recipe outside the configuration has no row in the tally and is only logged.
 func (w *World) refuse(a *agent, region RegionID, recipe RecipeID, reason Reason) {
+	// No count of the capacity's cut: the last maxExecutions was for another request.
+	w.refuseCut(a.id, a, region, recipe, reason, 0)
+}
+
+// refuseFor is refuse for a request whose principal is not the executor (a hired start: the
+// employer's facilities are the ones that were full), so the module counts the refusal against
+// the principal's class.
+func (w *World) refuseFor(principal AgentID, a *agent, region RegionID, recipe RecipeID, reason Reason) {
+	w.refuseCut(principal, a, region, recipe, reason, w.prod.facCut)
+}
+
+// refuseCut is refuseFor with the executions the capacity took off the refused request.
+func (w *World) refuseCut(principal AgentID, a *agent, region RegionID, recipe RecipeID, reason Reason, cut int64) {
+	w.infra.refused(a.id, principal, region, recipe, reason, cut)
+	if w.sto != nil {
+		w.sto.refusedStart(w.cellOf(region, a), reason)
+		if reason == ReasonNoRoom {
+			w.logRefusedJob(a, recipe, reason)
+		}
+	}
 	ctx := context.Background()
 	if w.log.Enabled(ctx, slog.LevelDebug) {
 		w.log.LogAttrs(ctx, slog.LevelDebug, "recipe not started",
@@ -367,18 +416,22 @@ func (w *World) p27Start() error {
 			return err
 		}
 	}
+	if w.tenure != nil {
+		w.tenure.settle()
+	}
 	return nil
 }
 
 // startJob starts the job of an admitted request.
 func (w *World) startJob(a *agent, region RegionID, ask *jobAsk) error {
-	row := w.roles.row(a.role)
+	owner := w.residueOwner(a) // the agent whose residues the job carries: the principal's
+	row := w.roles.row(owner.role)
 	off, _ := residueOffset(row.jobs, &w.recipes, ask.recipe)
 	q := w.startReq(a, region, ask.recipe, ask.maximum)
 	if w.res != nil {
 		w.capDraws(&q, ask.first, ask.draws)
 	}
-	res, err := w.prod.start(w.ledger, &a.job, a.residues[off:off+len(w.recipes.row(ask.recipe).outputs)], &q)
+	res, err := w.prod.start(w.ledger, &a.job, owner.residues[off:off+len(w.recipes.row(ask.recipe).outputs)], &q)
 	// Excluded from coverage (testing.md 9.5): the error is a ledger or overflow
 	// refusal of the world's own accounts, which a valid configuration cannot cause
 	// and no test can inject from the root (D190); the branch only wraps and returns
@@ -388,27 +441,49 @@ func (w *World) startJob(a *agent, region RegionID, ask *jobAsk) error {
 	}
 	if res.k == 0 {
 		// Reached only when the cap of a draw is 0: the ration granted nothing, or the
-		// live stock is below one execution (reason no_endowment).
-		w.refuse(a, region, ask.recipe, res.reason)
+		// live stock is below one execution (reason no_endowment), or the tenure module
+		// closed it or priced it out (no_title, rent_funds).
+		if w.tenure != nil {
+			w.tenure.refused(res.reason)
+		}
+		w.hiredNotStarted(a)
+		w.refuseFor(q.principal, a, region, ask.recipe, res.reason)
 		if w.sub != nil {
 			w.sub.blockedStart(w, a, int(region)*len(w.cfg.Roles)+int(a.role), ask.recipe, res.reason)
 		}
 		return nil
 	}
+	w.noteStarted(a, region, ask, &q, res)
+	w.hiredStart(a, res.k)
+	done, _ := a.job.advance()
+	w.releaseWage(a)
+	if done {
+		w.finishJob(a, region)
+	}
+	return nil
+}
+
+// noteStarted is what the world records of a start that began: the draws on the
+// endowments, the own-use count, the wear of the tools, the working ticks and the
+// pledge of the storage module.
+func (w *World) noteStarted(a *agent, region RegionID, ask *jobAsk, q *startReq, res startResult) {
+	w.infra.started(region, q, res.k, w.prod.facCut)
 	if w.res != nil {
 		w.takeDraws(ask.first, ask.draws, res.k)
+	}
+	if w.tenure != nil {
+		w.tenure.started(a, q, ask.first, ask.draws, res.k)
 	}
 	if w.sub != nil {
 		w.sub.noteStart(w, a, int(region)*len(w.cfg.Roles)+int(a.role), ask.recipe, res.k)
 	}
 	for _, f := range w.prod.wear {
-		w.welfare.addWear(int(a.id), f.commodity, f.items, f.units)
+		w.welfare.addWear(int(w.employment.wearer(a)), f.commodity, f.items, f.units)
 	}
 	w.welfare.markWorking(int(a.id), res.k, w.sub.ownJob(w, a))
-	if done, _ := a.job.advance(); done {
-		w.finishJob(a, region)
+	if w.sto != nil {
+		w.startedStorage(a, region, res)
 	}
-	return nil
 }
 
 // p28aHalted is P2.8a: the aggregates of the work decision, only when an

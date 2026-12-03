@@ -1,0 +1,22 @@
+# The storage module on the variant five (plan 3-sto D14, spec-reference-chain.md 4.4; Stage 3 all-on pack): overlay/storage.toml
+# with the growers' base room raised to 5 000 mass and 5 000 bulk. A grower of five starts with 1 092 units of staple and a warm
+# job of 1 800 more (overlay/storage.toml sizes the room for pack one, where the stock is 714), and 3 000 does not hold the job's
+# output and the goods together (the world is refused at construction: "room is too small for the role"). The household base room
+# and the barn are those of the overlay. Layer it after the pack in place of overlay/storage.toml. A test double, not a design
+# (N-015, N-027).
+
+[modules.storage.base]
+mass = 200
+bulk = 200
+
+[modules.storage.role.grower]
+stores = [ "barn" ]
+
+[modules.storage.role.grower.base]
+mass = 5000
+bulk = 5000
+
+[modules.storage.class.barn]
+mass = 1000
+bulk = 1000
+label = "a grain barn"

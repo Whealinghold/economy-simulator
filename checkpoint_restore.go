@@ -105,6 +105,7 @@ func (w *World) restoreState(rs *restoreCtx, sections []byte) error {
 		return err
 	}
 	w.allocate()
+	w.wireSlots() // the slots of the settlements module, as construction wires them (N-462)
 	if err := w.loadSections(rs, bodies); err != nil {
 		return err
 	}
@@ -187,7 +188,7 @@ type extRecord struct {
 }
 
 // kindsOfExtension is the number of kinds an entry may have: the strategy, the
-// spawner, the clearing and the reserved policy (spec-checkpoint.md 4.2.4).
+// spawner, the clearing and the policy (spec-checkpoint.md 4.2.4).
 const kindsOfExtension = 4
 
 // readExtensions reads tag 34: the entries in strictly ascending (kind, name).
@@ -295,6 +296,41 @@ func loadExtensionState(have []extEntry, recs []extRecord) error {
 	return nil
 }
 
+// loadStores reads the block of tag 3 that follows the agent list when the storage
+// module is on (spec-storage.md 15.1, 15.3), for each live agent in ascending ID: the
+// class indexes strictly ascending and below the number of classes, each count at
+// least 1, at most MaxStoresPerAgent stores in all, and none for an agent of a role
+// with no base room. The room, the load and the pledge are derived, in rebuildStorage.
+func (w *World) loadStores(r *codec.Reader) {
+	s := w.sto
+	if len(w.agents) > 0 {
+		s.grow(AgentID(len(w.agents) - 1))
+	}
+	w.eachLive(func(a *agent) {
+		var prev uint64
+		total := int64(0)
+		for i := range r.Count(2) {
+			c := r.Strict(prev, i > 0)
+			k := r.Bounded("stores of a class", MaxStoresPerAgent)
+			switch {
+			case r.Err() != nil:
+				return
+			case c >= uint64(len(s.classes)):
+				r.Failf("agent %d owns stores of class index %d of %d classes", a.id, c, len(s.classes))
+				return
+			case k < 1 || !s.limited(a) || total+k > MaxStoresPerAgent:
+				r.Failf("agent %d has %d stores of class %d: none is saved, an unlimited role owns none and at most %d are owned", a.id, k, c, MaxStoresPerAgent)
+				return
+			}
+			if s.stores[a.id] == nil {
+				s.stores[a.id] = make([]uint8, len(s.classes))
+			}
+			s.stores[a.id][c] = uint8(k)
+			prev, total = c, total+k
+		}
+	})
+}
+
 // loadExtensions is the reader of tag 34 in the table. The entries were read and
 // checked whole at step 4, before any section, and their state is loaded last at
 // step 11 (spec-checkpoint.md 6.2.1); here the section is only consumed.
@@ -315,20 +351,11 @@ func (w *World) loadLedger(rs *restoreCtx, r *codec.Reader) error {
 	}
 	w.estates = e
 	if w.external != nil {
-		return w.external.attachAccounts(w.ledger, w.estates)
-	}
-	return nil
-}
-
-// loadSkills is tag 10, a zero-row skeleton: four counts that must be 0 until the
-// skills module is built (plan 2-2 D244).
-func (w *World) loadSkills(_ *restoreCtx, r *codec.Reader) error {
-	for range 4 {
-		if r.Count(1) != 0 {
-			r.Failf("rows in the skills section, whose module is not built")
+		if err := w.external.attachAccounts(w.ledger, w.estates); err != nil {
+			return err
 		}
 	}
-	return nil
+	return w.attachTreasuries()
 }
 
 // checkpointCross is step 7, the checks that need two sections. Modules append
@@ -355,6 +382,16 @@ func (w *World) checkpointCross() error {
 			return err
 		}
 	}
+	if w.skills != nil {
+		if err := w.skillsCross(); err != nil {
+			return err
+		}
+	}
+	if w.credit != nil {
+		if err := w.creditCross(); err != nil {
+			return err
+		}
+	}
 	if w.pop != nil {
 		if err := w.populationCross(); err != nil {
 			return err
@@ -362,6 +399,11 @@ func (w *World) checkpointCross() error {
 	}
 	if err := w.flightCross(); err != nil {
 		return err
+	}
+	if w.sto != nil {
+		if err := w.rebuildStorage(); err != nil {
+			return err
+		}
 	}
 	if w.money != nil {
 		return w.moneyCross()
@@ -385,9 +427,9 @@ func (w *World) flightCross() error {
 
 // inFlightAccount reports whether the account is one the modules in flight read: a
 // Transit account with the transport module on, an Escrow account with the merchants
-// module on (their cross-checks and the audit, transport_state.go, contract_settle.go).
+// module on (their cross-checks and the audit, transport_state.go, contract_settle.go), or with the hire form of the employment module.
 func (w *World) inFlightAccount(v ledger.View) bool {
-	return v.Kind == ledger.KindTransit && w.transport != nil || v.Kind == ledger.KindEscrow && w.mer != nil && w.mer.on
+	return v.Kind == ledger.KindTransit && w.transport != nil || v.Kind == ledger.KindEscrow && (w.mer != nil && w.mer.on || w.employment.isHire())
 }
 
 // coreCross is the checks of checkpointCross that the sections of the core need.

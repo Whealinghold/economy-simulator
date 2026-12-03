@@ -49,6 +49,7 @@ func (o *Observer) observeResources(e economysim.Event) bool {
 		o.endowmentChanged(ev)
 	case economysim.EndowmentAdjusted:
 		o.set(m2(iEndowmentStock, ix(ev.Resource), ix(ev.Region)), ev.StockAfter)
+		o.count(m2(iEndowmentLost, ix(ev.Resource), ix(ev.Region)), ev.Lost)
 	case economysim.OwnUseChanged:
 		o.set(m2(iHouseholdOwnUse, ix(ev.Role), ix(ev.Region)), ev.OnOwnUse)
 		o.count(m1(iOwnUseBlocked, ix(ev.Role)), ev.Blocked)
@@ -69,6 +70,7 @@ func (o *Observer) endowmentChanged(ev economysim.EndowmentChanged) {
 	o.count(m2(iEndowmentDrawn, res, reg), ev.Drawn)
 	o.count(m2(iEndowmentRegenerated, res, reg), ev.Regenerated)
 	o.count(m2(iEndowmentShort, res, reg), ev.Short)
+	o.count(m2(iEndowmentLost, res, reg), ev.Lost)
 	o.set(m2(iEndowmentStock, res, reg), ev.Stock)
 }
 
@@ -93,6 +95,9 @@ func (o *Observer) observeTransport(e economysim.Event) bool {
 	switch ev := e.(type) {
 	case economysim.ShipmentDispatched:
 		o.count(m1(iTransportShipments, ix(ev.Mode)), 1)
+		if ev.LossBP > 0 {
+			o.count(m1(iRiskStrikes, 0), 1)
+		}
 		for _, a := range ev.Lines {
 			o.count(m1(iTransportInTransit, ix(a.Commodity)), int64(a.Quantity))
 		}
@@ -101,6 +106,10 @@ func (o *Observer) observeTransport(e economysim.Event) bool {
 			o.count(m1(iTransportInTransit, ix(l.Commodity)), -int64(l.Shipped))
 			o.count(m1(iTransportCargoSpoiled, ix(l.Commodity)), int64(l.Spoiled))
 			o.count(m1(iTransportCargoDiverted, ix(l.Commodity)), int64(l.Diverted))
+			o.count(m1(iTransportCargoLost, ix(l.Commodity)), int64(l.Lost))
+		}
+		for _, a := range ev.AccountLost {
+			o.count(m1(iTransportCargoLost, ix(a.Commodity)), int64(a.Quantity))
 		}
 	case economysim.ShipmentRejected:
 		o.count(m2(iTransportRejected, ix(ev.Mode), o.reason(string(ev.Reason))), 1)

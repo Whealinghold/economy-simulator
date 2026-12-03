@@ -2,7 +2,6 @@ package economysim
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/Whealinghold/economy-sim/internal/beliefs"
 	"github.com/Whealinghold/economy-sim/internal/checked"
@@ -33,8 +32,8 @@ type Snapshot struct {
 	Modules []string
 	// Agents is the live agents and Households the sum of their weights.
 	Agents, Households int64
-	// Money is the money of the non-boundary accounts: the households and the
-	// estates (escrow and treasuries are 0 in the slice).
+	// Money is the money of the non-boundary accounts: the households, the
+	// estates and the treasuries (escrow is 0 in the slice).
 	Money Money
 	// Regions has one row per region, by RegionID.
 	Regions []RegionRow
@@ -84,9 +83,86 @@ type Snapshot struct {
 	// empty with the merchants module off (spec-merchants.md 15.4).
 	Contracts []ContractRow
 	Escrow    Money
+	// Hires are the hires in progress of the employment module's hire form, by hire
+	// ID; empty with the form off (spec-employment.md 15.4).
+	Hires []HireRow
 	// Outside is the state of the external module (spec-observability.md 5.3.9); the
 	// zero value with the module off.
 	Outside OutsideState
+	// Trainees are the traineeships in progress, by trainee agent ID; empty while
+	// no role trains or nobody is a trainee (spec-skill-barriers.md 8.2).
+	Trainees []TraineeRow
+	// Stores has one row per (region, store class) with at least one store, by region
+	// then class; empty with the storage module off (spec-storage.md 14.5).
+	Stores []StoreRow
+	// Jurisdictions has one row for each governed jurisdiction, in ascending
+	// JurisdictionID: its seat, its treasury pseudo-agent and the treasury's money
+	// (spec-polity.md 10.5). Empty with the polity module off or with no jurisdiction
+	// governed.
+	Jurisdictions []JurisdictionRow
+	// Claims are the open claims of the credit module, by claim ID, and Credit the
+	// seven cumulative totals of the claim list (spec-credit.md 16.4); both are the
+	// zero value with the module off.
+	Claims []ClaimRow
+	Credit CreditTotals
+	// Policies are the open route policies of the insurance module, by policy ID, and
+	// Insurance its cumulative totals (spec-insurance.md 15.4); a store policy is formed and
+	// ended inside one tick, so none is a row. Both are empty or zero with the module off.
+	Policies  []CoverPolicyRow
+	Insurance InsuranceTotals
+	// Tech has one row for each technology cell with experience or advance above 0,
+	// in ascending (Region, Field) order (spec-technology.md 11.4). Empty with the
+	// technology module off.
+	Tech []TechRow
+	// Facilities has one row for each (region, class) with a facility, in ascending
+	// (Region, Class) order (spec-infrastructure.md 14.5). Empty with the
+	// infrastructure module off.
+	Facilities []FacilityRow
+	// Bodies has one row for each (region, body) of the scope, in ascending (Region,
+	// Body) order (spec-institutions.md 11.5.1). Empty with the institutions module off.
+	Bodies []BodyRow
+	// LegalLevels has one row for each control or rate limit whose level differs from
+	// the configured one, by ControlID, and Suspended the suspended rights by RightID
+	// (spec-institutions.md 11.5.2). Both are empty with the module off or with nothing set.
+	LegalLevels []LegalRow
+	Suspended   []RightID
+	// Actors has one row per policy actor, by ActorID (spec-policy.md 12.3.1). Empty
+	// with the policy module off.
+	Actors []ActorRow
+}
+
+// BodyRow is the households of one body in one region of its scope (spec-institutions.md
+// 11.5.1), counted as the households are now: Members those that are members, Eligible
+// those of the body's roles, members or not, and Places the body's places, 0 for no
+// limit. The households waiting are Eligible less Members.
+type BodyRow struct {
+	Region                    RegionID
+	Body                      BodyID
+	Members, Eligible, Places int64
+}
+
+// LegalRow is the level of a control or a rate limit that a slot call set to a value
+// other than the configured one (spec-institutions.md 11.5.2): the cap and the floor in
+// basis points. A rate limit has a cap and no floor.
+type LegalRow struct {
+	Control        ControlID
+	CapBP, FloorBP int64
+}
+
+// TechRow is the state of one technology cell (spec-technology.md 11.4): the
+// executions counted, the advance and the gain, which is derived from the two and
+// the field's cap.
+type TechRow struct {
+	// Region is the ordinary region of the cell and Field its technology field.
+	Region RegionID
+	Field  TechFieldID
+	// Experience is the executions counted in the cell.
+	Experience int64
+	// AdvanceBP is the gain added by the trend, discoveries, contact and calls, in
+	// basis points.
+	AdvanceBP int64
+	// GainBP is the gain G of the cell in basis points over 10 000.
+	GainBP int64
 }
 
 // EndowmentRow is the state of one endowment (spec-observability.md 5.3.6).
@@ -100,6 +176,14 @@ type EndowmentRow struct {
 	ExhaustedRun int64
 	// CapacityScaleBP and RegenScaleBP are the shock scales, 10 000 when not shocked.
 	CapacityScaleBP, RegenScaleBP int64
+	// The tenure module's fields (spec-land.md 13.4), all 0 or false with it off:
+	// Holders is the number of titles, PoolBP the pool's share, CommonsBP the commons
+	// share, TopBP the largest share of an agent, Posted the posted rent, ScaleBP the
+	// rent scale, Closed whether the unused entitlement is not let, and NoTitleRun and
+	// RentFundsRun the consecutive ticks with requests refused for each reason.
+	Holders, PoolBP, CommonsBP, TopBP, Posted, ScaleBP int64
+	Closed                                             bool
+	NoTitleRun, RentFundsRun                           int64
 }
 
 // FlowRow is the state of one money flow: its cumulative total, its scale in
@@ -149,6 +233,21 @@ type RegionRow struct {
 	// MoneyContract is the money in the Escrow accounts of the region, the contracts'
 	// escrow; 0 with the merchants module off (spec-observability.md 5.3.2).
 	MoneyContract Money
+	// MoneyTreasury is the money of the treasuries seated in the region; 0 with none
+	// (spec-polity.md 10.5).
+	MoneyTreasury Money
+	// Class is the settlement class of the region as of its last review, and
+	// ClassSince the tick of its last change (0 at construction); both are 0 with the
+	// settlements module off, and Modules says whether it is on, because 0 is the
+	// first class (spec-settlements.md 10.5). Saved state.
+	Class      SettlementClassID
+	ClassSince int64
+	// ClassTarget is the class a review at the current Households would give,
+	// ignoring the dwell, and ClassAtFloor says that the class is the region's floor
+	// and the count alone would give a lower one. Both are derived (spec-settlements.md
+	// 4.3, 10.5).
+	ClassTarget  SettlementClassID
+	ClassAtFloor bool
 }
 
 // PopulationState is the figures of the population module in the snapshot: the
@@ -217,6 +316,10 @@ type RoleRow struct {
 	// ClampedHouseholds is the households whose welfare ring holds a field at
 	// the clamp; appended after the welfare fields.
 	ClampedHouseholds int64
+	// Employed is the households of the role on a hired job at the boundary and
+	// Employing the hired households working for agents of the role; both 0 while the
+	// hire form is off (spec-employment.md 15.4).
+	Employed, Employing int64
 	// OnOwnUse is the households in the own-use mode of the subsistence module, the
 	// sum of the weights of the agents with the flag at the boundary; 0 while the
 	// module is off (spec-subsistence.md 14.4).
@@ -227,6 +330,27 @@ type RoleRow struct {
 	// toward zero; BirthCarry is the role's birth carry. All 0 while the population
 	// module is off (spec-population.md 10.4).
 	BirthRateBP, DeathRateBP, NaturalIncreaseBP, BirthCarry int64
+	// Places is the places open to the queue of a role with training: the sum over
+	// its trainers of the most trainees each may take less the trainees it holds.
+	// PlacesTaken is the trainees in training for the role, Queue the applicants
+	// queued for it, Trainers the trainers that can take a trainee, and Held the
+	// trainees at TrainingTicks held for want of headroom. All 0 for a role with no
+	// training (spec-skill-barriers.md 8.2).
+	Places, PlacesTaken, Queue, Trainers, Held int64
+	// LimitedHouseholds is the households of the role's agents whose account has a
+	// room, RoomMass and RoomBulk their room (the weight folded in) and LoadMass and
+	// LoadBulk their load, summed over the role's limited agents in the region. All 0
+	// while the storage module is off (spec-storage.md 14.5).
+	LimitedHouseholds, RoomMass, RoomBulk, LoadMass, LoadBulk int64
+	// SavingHouseholds is the households of the role's agents with a goal above 0 in the
+	// region, GoalMoney the sum of their Goal, BufferMoney the sum over the agents of the
+	// excess of the precaution buffer over the reserve and IdleMoney the sum of their idle
+	// money, max(0, Money - S*). They are functions of saved state, computed for the agents
+	// of a role with a Saver block by the rules of the saving module whatever strategy they
+	// run, with the tier 2 spend of a plan read as 0; all 0 for a role with no block
+	// (spec-saving-and-investment.md 8.4.2).
+	SavingHouseholds                  int64
+	GoalMoney, BufferMoney, IdleMoney Money
 }
 
 // MarketState is the report of one market and its price window: the type the
@@ -257,7 +381,8 @@ type MarketRow struct {
 	// HeldByAgents and HeldByEstate are the stock in the households' and the
 	// estate's accounts.
 	HeldByAgents, HeldByEstate Quantity
-	// Lots is the lots of the commodity those accounts hold.
+	// Lots is the lots of the commodity the accounts of HeldByAgents, HeldByEstate and
+	// HeldByTreasury hold.
 	Lots int64
 	// Pending is the pending output of the jobs in progress in the region.
 	Pending Quantity
@@ -265,6 +390,10 @@ type MarketRow struct {
 	// resolution floor, where a markdown cannot lower them (spec-estates.md
 	// 2.7.3); at most HeldByEstate. Derived from the saved listings; appended last.
 	EstateAtFloor Quantity
+	// HeldByTreasury is the units of the commodity held by the treasuries seated in the
+	// region, beside HeldByAgents and HeldByEstate; their lots are in Lots. It is 0
+	// with the fiscal module off (spec-fiscal.md 16.3).
+	HeldByTreasury Quantity
 	// Beliefs is the beliefs of the region's agents for the commodity; the
 	// centres are the mean (half to even), lowest and highest; AtFloor and
 	// AtCeiling count the beliefs at the bounds of their range.
@@ -290,14 +419,14 @@ type beliefAcc struct {
 
 // snapAcc is what one region's agents add up, by commodity and by recipe.
 type snapAcc struct {
-	held, estate, atFloor, lots, pending []int64
-	jobs, execs, hh                      []int64
-	bel                                  []beliefAcc
+	held, estate, treasury, atFloor, lots, pending []int64
+	jobs, execs, hh                                []int64
+	bel                                            []beliefAcc
 }
 
 func newSnapAcc(commodities, recipes int) snapAcc {
 	return snapAcc{
-		held: make([]int64, commodities), estate: make([]int64, commodities), atFloor: make([]int64, commodities),
+		held: make([]int64, commodities), estate: make([]int64, commodities), treasury: make([]int64, commodities), atFloor: make([]int64, commodities),
 		lots: make([]int64, commodities), pending: make([]int64, commodities),
 		jobs: make([]int64, recipes), execs: make([]int64, recipes), hh: make([]int64, recipes),
 		bel: make([]beliefAcc, commodities),
@@ -307,6 +436,7 @@ func newSnapAcc(commodities, recipes int) snapAcc {
 func (a *snapAcc) reset() {
 	clear(a.held)
 	clear(a.estate)
+	clear(a.treasury)
 	clear(a.atFloor)
 	clear(a.lots)
 	clear(a.pending)
@@ -361,8 +491,18 @@ func (w *World) Snapshot() (Snapshot, error) {
 	}
 	w.snapshotMigration(&s)
 	w.snapshotContracts(&s)
+	w.snapshotTechnology(&s)
+	w.snapshotClaims(&s)
+	w.snapshotInsurance(&s)
+	w.snapshotFacilities(&s)
+	if err := w.snapshotTreasuries(&s); err != nil {
+		return Snapshot{}, fmt.Errorf("snapshot at tick %d: %w", w.Tick(), err)
+	}
 	w.snapshotOutside(&s)
 	w.dropOutsideRows(&s)
+	w.snapshotSkills(&s)
+	w.snapshotBodies(&s)
+	w.snapshotActors(&s)
 	return s, nil
 }
 
@@ -398,58 +538,6 @@ type RegionState struct {
 	Endowments []EndowmentRow
 	Shipments  []ShipmentRow
 	Journeys   []JourneyRow
-}
-
-// Region returns the state of region g at the tick boundary: the rows of a
-// Snapshot that have the region (spec-integration.md 6.5). It returns ErrInStep
-// from inside a step, ErrWorldFailed on a failed world and ErrUnknownRegion. It
-// scans the agents of the region only, but derives the cost anchors of the
-// boundary as Snapshot does, which reads every agent (shortcut: the anchors are
-// not saved; keep them in the saved state to make this O(region)). It draws no
-// random number and changes no saved state.
-func (w *World) Region(g RegionID) (RegionState, error) {
-	if err := w.guard(); err != nil {
-		return RegionState{}, fmt.Errorf("Region: %w", err)
-	}
-	if g < 0 || int(g) >= len(w.cfg.Regions) {
-		return RegionState{}, fmt.Errorf("Region: region %d: %w", g, ErrUnknownRegion)
-	}
-	if _, err := w.prepareAnchors(); err != nil {
-		return RegionState{}, fmt.Errorf("Region: %w", err)
-	}
-	nr, nc, n := len(w.cfg.Roles), len(w.cfg.Commodities), len(w.cfg.Regions)
-	s := Snapshot{Regions: make([]RegionRow, n), Roles: make([]RoleRow, n*nr), Markets: make([]MarketRow, n*nc)}
-	acc := newSnapAcc(nc, len(w.cfg.Recipes))
-	// Excluded from coverage (testing.md 9.5): as in Snapshot, a ledger refusal of
-	// the world's own accounts that a valid configuration cannot cause.
-	if err := w.snapRegion(&s, g, &acc, w.makesTable()); err != nil {
-		return RegionState{}, fmt.Errorf("Region: region %d: %w", g, err)
-	}
-	w.snapshotMigration(&s)
-	w.snapshotContracts(&s)
-	out := RegionState{Region: s.Regions[g], Jobs: s.Jobs}
-	if !w.isOutsideNode(g) {
-		out.Roles = slices.Clone(s.Roles[int(g)*nr : (int(g)+1)*nr])
-		out.Markets = slices.Clone(s.Markets[int(g)*nc : (int(g)+1)*nc])
-	}
-	out.Endowments = w.regionEndowments(g)
-	out.Shipments = slices.DeleteFunc(w.snapshotShipments(), func(r ShipmentRow) bool { return r.Region != g && r.To != g })
-	out.Journeys = slices.DeleteFunc(s.Journeys, func(r JourneyRow) bool { return r.From != g && r.To != g })
-	return out, nil
-}
-
-// regionEndowments returns the endowment rows of region g, by resource; nil with
-// the resources module off.
-func (w *World) regionEndowments(g RegionID) []EndowmentRow {
-	r := w.res
-	if r == nil {
-		return nil
-	}
-	rows := make([]EndowmentRow, r.resources)
-	for res := range rows {
-		rows[res] = r.row(r.cellOf(g, ResourceID(res)))
-	}
-	return rows
 }
 
 // satMoney adds two amounts to m, saturating.
@@ -544,18 +632,14 @@ func (w *World) snapRegion(s *Snapshot, g RegionID, acc *snapAcc, makes [][]bool
 	for r := range nr {
 		w.roleRow(&s.Roles[int(g)*nr+r], g, v, r)
 	}
-	for i := range v.Agents {
-		ra := &v.Agents[i]
-		rr.Households = satAdd(rr.Households, ra.Weight)
-		rr.MoneyHouseholds = Money(satAdd(int64(rr.MoneyHouseholds), int64(ra.Money)))
-		addRoleAgent(&s.Roles[int(g)*nr+int(ra.Role)], ra)
-		// Excluded from coverage (testing.md 9.5): the error is a ledger or overflow
-		// refusal of the world's own accounts, which a valid configuration cannot cause
-		// and no test can inject from the root (D190); the branch only wraps and returns
-		// it.
-		if err := w.snapAgent(g, &w.agents[ra.Agent], acc, makes); err != nil {
-			return err
-		}
+	if w.skills != nil {
+		w.skillsRoleRows(s.Roles[int(g)*nr:int(g+1)*nr], g)
+	}
+	if err := w.snapAgents(s, g, v, acc, makes); err != nil {
+		return err
+	}
+	if err := w.saving.fillRoleRows(s.Roles[int(g)*nr:int(g+1)*nr], v); err != nil {
+		return err
 	}
 	floor, _ := resolutionFloor(w.cfg.World)
 	for _, l := range w.estates.heldLots(w.ledger, g) {
@@ -568,8 +652,34 @@ func (w *World) snapRegion(s *Snapshot, g RegionID, acc *snapAcc, makes [][]bool
 	if w.pop != nil {
 		w.popSnapshotRegion(s, g, v)
 	}
-	w.marketRows(s, g, acc)
+	s.Stores = w.storeRows(s.Stores, g, v)
+	w.fillRegionClass(rr, g)
 	s.Jobs = appendJobs(s.Jobs, g, acc)
+	return w.marketRows(s, g, acc)
+}
+
+// snapAgents adds every agent of the view of region g to the region row, to the row of
+// its role and to the market accumulators (a pure move out of snapRegion, which was at the
+// Lizard complexity limit).
+func (w *World) snapAgents(s *Snapshot, g RegionID, v *RegionView, acc *snapAcc, makes [][]bool) error {
+	nr := len(w.cfg.Roles)
+	rr := &s.Regions[g]
+	for i := range v.Agents {
+		ra := &v.Agents[i]
+		rr.Households = satAdd(rr.Households, ra.Weight)
+		rr.MoneyHouseholds = Money(satAdd(int64(rr.MoneyHouseholds), int64(ra.Money)))
+		addRoleAgent(&s.Roles[int(g)*nr+int(ra.Role)], ra)
+		if w.sto != nil {
+			w.addRoomRow(&s.Roles[int(g)*nr+int(ra.Role)], &w.agents[ra.Agent])
+		}
+		// Excluded from coverage (testing.md 9.5): the error is a ledger or overflow
+		// refusal of the world's own accounts, which a valid configuration cannot cause
+		// and no test can inject from the root (D190); the branch only wraps and returns
+		// it.
+		if err := w.snapAgent(g, &w.agents[ra.Agent], acc, makes); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -655,8 +765,13 @@ func (b *beliefAcc) add(centre int64, bd beliefs.Bounds) {
 }
 
 // marketRows fills the market rows of region g from its markets and acc.
-func (w *World) marketRows(s *Snapshot, g RegionID, acc *snapAcc) {
+func (w *World) marketRows(s *Snapshot, g RegionID, acc *snapAcc) error {
 	nc := len(w.cfg.Commodities)
+	if w.fiscal != nil {
+		if err := w.fiscal.snapHeld(w, g, acc); err != nil { // the goods of the treasuries seated in g, beside the estate's
+			return err
+		}
+	}
 	for c := range nc {
 		i := w.markets.index(g, CommodityID(c))
 		row, b := &s.Markets[i], &acc.bel[c]
@@ -664,11 +779,13 @@ func (w *World) marketRows(s *Snapshot, g RegionID, acc *snapAcc) {
 		row.HeldByAgents, row.HeldByEstate = Quantity(acc.held[c]), Quantity(acc.estate[c])
 		row.Lots, row.Pending = acc.lots[c], Quantity(acc.pending[c])
 		row.EstateAtFloor = Quantity(acc.atFloor[c])
+		row.HeldByTreasury = Quantity(acc.treasury[c])
 		row.Beliefs, row.LowCentre, row.HighCentre = b.n, Price(b.low), Price(b.high)
 		row.AtFloor, row.AtCeiling = b.atFloor, b.atCeiling
 		mean, _ := b.sum.DivHalfEven(b.n)
 		row.MeanCentre = Price(mean)
 	}
+	return nil
 }
 
 // marketState is the state of market i: its report and its window.

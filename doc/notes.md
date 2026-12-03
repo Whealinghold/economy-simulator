@@ -46,55 +46,56 @@ PR description.
 | Area | Open notes |
 |------|-----------|
 | ALL | N-016, N-017, N-027, N-103, N-126, N-128, N-163, N-217, N-315, N-335, N-340, N-345, N-351, N-353 |
-| AGT | N-043, N-067, N-087, N-101, N-111, N-137, N-139, N-142, N-144, N-153, N-156, N-164, N-188, N-196, N-214, N-228, N-236, N-237, N-244, N-245, N-247 |
+| AGT | N-043, N-067, N-087, N-101, N-111, N-137, N-139, N-142, N-144, N-153, N-156, N-164, N-188, N-214, N-228, N-236, N-237, N-244, N-245, N-247, N-358, N-381, N-424, N-474, N-512, N-521, N-478 |
 | BEL | N-042, N-043, N-230, N-245 |
-| CAL | N-030 |
-| CAP | N-140, N-155, N-156, N-170, N-171, N-172, N-173, N-174, N-175, N-191, N-194, N-196, N-197, N-200, N-205 |
-| CFG | N-016, N-061, N-075, N-093, N-123, N-132, N-165, N-182, N-218, N-221, N-276, N-324, N-329, N-331, N-345, N-349 |
-| CHK | N-125, N-128, N-129, N-202, N-204, N-214, N-215, N-225, N-237, N-254, N-256, N-288, N-294, N-265, N-244, N-247, N-309, N-316, N-317, N-318, N-319 |
-| CLB | N-015, N-124, N-134, N-135, N-158, N-162, N-169, N-199, N-207, N-208, N-214, N-220, N-318, N-328, N-331, N-334, N-339 |
-| CLR | N-113, N-137, N-241 |
-| CODE | N-333, N-019, N-089, N-127, N-198, N-214, N-215, N-216, N-217, N-218, N-222, N-224, N-228, N-243, N-276, N-277, N-294, N-295, N-300, N-244, N-245, N-247, N-254, N-290, N-309, N-310, N-311, N-312, N-315, N-316, N-320, N-325, N-328, N-335, N-336, N-337, N-341, N-342, N-347, N-351, N-353, N-354 |
-| CRD | N-107, N-152, N-156, N-164, N-165, N-166, N-167, N-168, N-169, N-187, N-195, N-205, N-209, N-212, N-227, N-319 |
-| DEM | N-080, N-089, N-145, N-226, N-228, N-277, N-314, N-325, N-352 |
-| EMP | N-144, N-147, N-187, N-190, N-191, N-194, N-327, N-352, N-355, N-356 |
+| CAL | N-030, N-479, N-527 |
+| CAP | N-555 |
+| CFG | N-476, N-400, N-016, N-061, N-075, N-093, N-123, N-132, N-165, N-182, N-218, N-276, N-324, N-329, N-331, N-345, N-349, N-371, N-428, N-431, N-433, N-494, N-483, N-461, N-522 |
+| CHK | N-402, N-429, N-125, N-128, N-129, N-204, N-214, N-215, N-225, N-237, N-254, N-256, N-288, N-294, N-265, N-244, N-247, N-309, N-316, N-318, N-319, N-360, N-370, N-368, N-435, N-444, N-471, N-480, N-500, N-502 |
+| CLB | N-015, N-124, N-134, N-135, N-158, N-162, N-169, N-199, N-207, N-208, N-214, N-220, N-318, N-328, N-331, N-334, N-339, N-364, N-498 |
+| CLR | N-541, N-544, N-113, N-137, N-241, N-457 |
+| CODE | N-555, N-402, N-403, N-357, N-333, N-019, N-089, N-127, N-198, N-214, N-215, N-216, N-217, N-218, N-222, N-224, N-228, N-243, N-276, N-277, N-294, N-295, N-300, N-244, N-245, N-247, N-254, N-290, N-309, N-310, N-311, N-312, N-315, N-316, N-320, N-325, N-328, N-335, N-336, N-337, N-341, N-342, N-347, N-351, N-353, N-354, N-384, N-430, N-390, N-427, N-457, N-493, N-494, N-438, N-481, N-502, N-499 |
+| CRD | N-556, N-555, N-107, N-152, N-156, N-164, N-165, N-166, N-167, N-168, N-169, N-187, N-195, N-205, N-209, N-212, N-227, N-319, N-362, N-367, N-368, N-398, N-472, N-484, N-503 |
+| DEM | N-080, N-089, N-145, N-226, N-228, N-277, N-314, N-325, N-352, N-425 |
+| EMP | N-555, N-144, N-147, N-187, N-190, N-191, N-194, N-327, N-352, N-355, N-356, N-369, N-370, N-371, N-372, N-397, N-381, N-428, N-429, N-430, N-431, N-432, N-424, N-425, N-442, N-443, N-500, N-501, N-502, N-503, N-510, N-511, N-512, N-513, N-514, N-515, N-516, N-517, N-518, N-521 |
 | EST | N-082, N-096, N-119, N-167, N-254, N-256, N-309, N-310, N-345, N-346 |
 | EVD | N-018, N-133 |
-| EXP | N-015, N-124, N-127, N-129, N-134, N-162, N-179, N-203, N-206, N-207, N-211, N-220, N-328, N-331, N-334, N-350 |
+| EXP | N-015, N-124, N-127, N-129, N-134, N-162, N-179, N-203, N-206, N-207, N-211, N-220, N-328, N-331, N-334, N-350, N-361, N-485 |
 | EXT | N-108, N-112, N-113, N-214 |
-| FIS | N-107, N-131, N-140, N-159, N-160, N-161, N-163, N-172, N-173, N-174, N-183, N-184, N-185, N-186, N-187, N-188, N-189, N-190, N-204 |
+| FIS | N-555, N-509, N-507, N-508, N-505, N-506, N-504, N-131, N-140, N-159, N-160, N-161, N-163, N-172, N-173, N-174, N-187, N-188, N-190, N-204, N-389, N-391, N-392, N-433, N-434, N-435, N-436, N-437, N-475, N-483 |
 | GDS | N-039 |
-| IND | N-130, N-159, N-178, N-201, N-206, N-208, N-327, N-328, N-350 |
-| INF | N-110, N-112, N-156, N-170, N-214 |
-| INS | N-176, N-179, N-213, N-227 |
-| INT | N-090, N-129, N-130, N-131, N-136, N-143, N-161, N-164, N-177, N-194, N-204, N-205, N-290, N-354 |
-| LED | N-021, N-125, N-130, N-159, N-225, N-226, N-290, N-319, N-320, N-323 |
-| LND | N-140, N-156, N-160, N-166, N-187, N-190, N-191, N-205 |
-| MER | N-333, N-332, N-120, N-122, N-136, N-173, N-176, N-180, N-189, N-190, N-210, N-214 |
-| MIG | N-121, N-122, N-136, N-143, N-150, N-170, N-171, N-181, N-214, N-268, N-244, N-322, N-329, N-330 |
-| MON | N-096, N-107, N-122, N-163, N-181, N-183, N-204, N-314 |
-| OBS | N-125, N-127, N-130, N-159, N-288, N-294, N-300, N-309, N-310, N-324, N-349 |
-| ORG | N-140, N-152, N-155, N-160, N-161, N-172, N-173, N-205, N-244 |
-| PLC | N-131, N-140, N-160, N-177, N-190, N-194, N-214 |
-| POP | N-096, N-109, N-132, N-153, N-192, N-268, N-244, N-290, N-347, N-348 |
-| PRO | N-030, N-039, N-043, N-090, N-118, N-130, N-137, N-142, N-191, N-200, N-237, N-243 |
-| REF | N-027, N-030, N-089, N-092, N-114, N-123, N-135, N-145, N-146, N-168, N-294, N-295, N-306, N-312, N-314, N-318, N-321, N-325, N-336, N-337, N-338, N-341, N-342, N-344, N-352, N-356 |
+| IND | N-130, N-159, N-178, N-201, N-206, N-208, N-327, N-328, N-350, N-359, N-376, N-380, N-473, N-515 |
+| INF | N-110, N-112, N-156, N-170, N-214, N-363 |
+| INS | N-556, N-555, N-179, N-213, N-227, N-470, N-471, N-472, N-473, N-474, N-475, N-476, N-494, N-478, N-479, N-550, N-551, N-552, N-553, N-554 |
+| INT | N-090, N-129, N-130, N-131, N-136, N-143, N-161, N-164, N-177, N-194, N-204, N-205, N-290, N-354, N-484, N-530, N-553 |
+| LED | N-021, N-125, N-130, N-159, N-225, N-226, N-290, N-319, N-320, N-323, N-370, N-429, N-391, N-435, N-436, N-471 |
+| LND | N-556, N-555, N-504, N-140, N-156, N-160, N-166, N-187, N-190, N-191, N-205, N-357, N-366, N-384, N-424, N-425, N-426, N-427, N-438, N-475, N-484, N-513 |
+| MER | N-333, N-332, N-120, N-122, N-136, N-173, N-180, N-189, N-190, N-210, N-214, N-370, N-478 |
+| MIG | N-121, N-122, N-136, N-143, N-150, N-170, N-171, N-181, N-214, N-268, N-244, N-322, N-329, N-330, N-363, N-426 |
+| MON | N-096, N-107, N-122, N-163, N-181, N-183, N-204, N-314, N-389 |
+| OBS | N-556, N-543, N-465, N-405, N-125, N-127, N-130, N-159, N-288, N-294, N-300, N-309, N-310, N-324, N-349, N-372, N-432, N-385, N-386, N-427, N-377, N-437, N-455, N-456, N-482, N-510, N-520, N-553 |
+| ORG | N-541, N-542, N-543, N-544, N-540, N-400, N-403, N-404, N-405, N-140, N-152, N-155, N-160, N-161, N-172, N-173, N-205, N-244, N-397, N-398, N-399, N-433, N-454, N-455, N-456, N-457, N-463, N-464, N-465, N-492, N-483, N-484 |
+| PLC | N-556, N-555, N-131, N-140, N-160, N-177, N-190, N-194, N-214, N-392, N-433, N-480, N-481, N-482, N-483, N-484, N-485, N-530 |
+| POL | N-556 |
+| POP | N-096, N-109, N-132, N-153, N-192, N-268, N-244, N-290, N-347, N-348, N-527 |
+| PRO | N-542, N-430, N-030, N-039, N-043, N-090, N-118, N-130, N-137, N-142, N-191, N-200, N-237, N-243, N-358, N-454, N-501 |
+| REF | N-508, N-027, N-030, N-089, N-092, N-114, N-123, N-135, N-145, N-146, N-168, N-294, N-295, N-306, N-312, N-314, N-318, N-321, N-325, N-336, N-337, N-338, N-341, N-342, N-344, N-352, N-356, N-399, N-425, N-426, N-460, N-525, N-540, N-516, N-517, N-499 |
 | REG | N-150, N-175, N-204, N-320, N-321, N-322, N-323, N-324 |
-| RSK | N-140, N-155, N-161, N-176, N-205, N-211, N-213, N-214, N-226, N-327 |
-| SAV | N-145, N-156, N-195, N-197 |
-| SCL | N-030, N-198, N-222, N-300 |
-| SET | N-140, N-192, N-268, N-348 |
-| SKL | N-039, N-071, N-090, N-110, N-138, N-149, N-193, N-264, N-268, N-244, N-305, N-317 |
-| SPN | N-330, N-043, N-089, N-096, N-118, N-122, N-138, N-148, N-153, N-172, N-192, N-193, N-264, N-265, N-267, N-268, N-305, N-352 |
+| RSK | N-555, N-140, N-155, N-161, N-205, N-211, N-213, N-327, N-373, N-374, N-375, N-376, N-385, N-377, N-378, N-379, N-380, N-470, N-458, N-459, N-460, N-461 |
+| SAV | N-555, N-145, N-156, N-195, N-362, N-475, N-492, N-493, N-497, N-498 |
+| SCL | N-030, N-198, N-222, N-300, N-493 |
+| SET | N-556, N-404, N-140, N-192, N-268, N-348, N-365 |
+| SKL | N-556, N-542, N-540, N-464, N-039, N-071, N-090, N-110, N-138, N-149, N-193, N-268, N-244, N-365 |
+| SPN | N-463, N-330, N-043, N-089, N-096, N-118, N-122, N-138, N-148, N-153, N-172, N-192, N-193, N-265, N-267, N-268, N-352 |
 | STB | N-028, N-032, N-039, N-042, N-043, N-045, N-067, N-086, N-087, N-092, N-099, N-113, N-122, N-124, N-151, N-162, N-169, N-179, N-210, N-211, N-214, N-267, N-312, N-314, N-325, N-352 |
-| STO | N-155, N-160, N-166, N-181, N-186, N-191, N-194, N-205, N-221, N-244, N-327 |
-| STY | N-015, N-027, N-030, N-085, N-086, N-092, N-113, N-123, N-132, N-133, N-135, N-145, N-151, N-162, N-168, N-177, N-178, N-199, N-201, N-203, N-206, N-207, N-325, N-338, N-339, N-340, N-344, N-352, N-356 |
-| SUB | N-121, N-228, N-268, N-244 |
-| TEC | N-214 |
-| TRN | N-333, N-120, N-130, N-136, N-137, N-142, N-143, N-155, N-170, N-174, N-175, N-176, N-180, N-184, N-189, N-194, N-204, N-226, N-321, N-322 |
-| VIA | N-015, N-061, N-071, N-080, N-085, N-093, N-109, N-114, N-123, N-134, N-146, N-158, N-165, N-180, N-276, N-277, N-306, N-311, N-325, N-356 |
-| WEL | N-016, N-028, N-099, N-118, N-119, N-130, N-147, N-148, N-171, N-183, N-214, N-346 |
-| WLD | N-332, N-330, N-124, N-125, N-144, N-204, N-214, N-216, N-226, N-230, N-276, N-288, N-265, N-309, N-310, N-322, N-337 |
+| STO | N-556, N-555, N-155, N-160, N-166, N-181, N-186, N-191, N-194, N-205, N-244, N-327, N-357, N-375, N-388, N-513, N-524, N-526 |
+| STY | N-015, N-027, N-030, N-085, N-086, N-092, N-113, N-123, N-132, N-133, N-135, N-145, N-151, N-162, N-168, N-177, N-178, N-199, N-201, N-203, N-206, N-207, N-325, N-338, N-339, N-340, N-344, N-352, N-356, N-359, N-361, N-399, N-485, N-458, N-517, N-518, N-498 |
+| SUB | N-121, N-228, N-268, N-244, N-426 |
+| TEC | N-556, N-358, N-359, N-360, N-361, N-384 |
+| TRN | N-333, N-120, N-130, N-136, N-137, N-142, N-143, N-155, N-170, N-174, N-175, N-180, N-184, N-189, N-194, N-204, N-226, N-321, N-322, N-374, N-434, N-459, N-505 |
+| VIA | N-015, N-061, N-071, N-080, N-085, N-093, N-109, N-114, N-123, N-134, N-146, N-158, N-165, N-180, N-276, N-277, N-306, N-311, N-325, N-356, N-364, N-369, N-383, N-522, N-523, N-516, N-505 |
+| WEL | N-016, N-028, N-099, N-118, N-119, N-130, N-147, N-148, N-171, N-183, N-214, N-346, N-472, N-514 |
+| WLD | N-332, N-330, N-124, N-125, N-144, N-204, N-214, N-216, N-226, N-230, N-276, N-288, N-265, N-309, N-310, N-322, N-337, N-360, N-372, N-384, N-373, N-390, N-438, N-475, N-480 |
 
 ## Open notes
 
@@ -429,6 +430,7 @@ PR description.
 - **Update (2026-10-10, RES):** with RES the abundance is a factor of the effective yield, so a thin stock raises `UnitCost` (`spec-production.md` 9.1 divides by `E`) and with it the cost band of beliefs (`spec-resources.md` 4.7.5, RES-A6, L91). A cost floor above what buyers pay can freeze a market whose stock is thin; scenario RES-S3 (S43) with perishables is the test.
 - **Update (2026-10-16, plan 1-5 Phase 1):** read for the production row; left open. The cost floor is BEL's rule and STB's scenario S07. The row makes `UnitCost` count labour (9.1), which is what moves the floor, and passes `abundance` 10 000 until RES.
 - **Update (2026-10-21, anchor fix):** learned: the floor is only as hard as the anchor it reads, and the anchor was 0 (so the floor fell to the reference band's 10%) for a seasonal crop outside its season and fell with the observed wage in a price crash. Both are fixed (`spec-production.md` 9.3, FR-PRO-054, FR-PRO-055): on `one` the staple floor now holds at about 40 instead of 10 and the fuel floor at about 65 instead of 16. The perishables-glut scenario S07 has not been re-run with the hold on. Left open.
+- **Update (2026-11-13, plan 3-skl Phase 1):** read; left open. The cost floor is BEL's rule; `spec-skill-barriers.md` 2.4 is already reworded.
 
 ### N-042 The evidence rule may offset the price
 
@@ -512,6 +514,7 @@ PR description.
 - **Raised:** 2026-10-10, `spec-viability.md` open question 12.
 - **Note:** One wage per region costs a skilled recipe at the common wage. Decide whether the solver reports a wage per recipe class.
 - **Update (2026-10-18, plan 1-10 Phase 1):** left open for SKL. The solver reports one wage per region (`spec-viability.md` 8.2.5); no per-class wage is built. Learned: `Report` appends a per-class field if SKL decides.
+- **Update (2026-11-13, plan 3-skl Phase 1):** read; left open for VIA. The premium uses each role's own observed wage, so no per-class wage is needed by SKL.
 
 ### N-075 Mapping the ledger's sentinels
 
@@ -605,6 +608,8 @@ PR description.
 - **Update (2026-10-16, plan 1-5 Phase 1):** read for the production row; left open. The abandon function takes a reason and `region_changed` is appended with MIG, never inserted. A job of a self-carried trip cannot start (TRN).
 - **Update (2026-10-16, plan 1-5 Phase 8):** nothing further applied. the reason is an argument of `recipeAbandoned`, the value builder of the event, and not of `job.abandon`, so MIG's `region_changed` is appended to the reasons with MIG and changes no function of the row. Still open for MIG (the call at departure), SKL (`in_traineeship`) and INT.
 - **Update (2026-10-25, plan 2-3, REG):** the registry of obligations is built here (D270): a table `w.bounds` made at construction by the modules that are on, one `*RegionBoundError` per name, so the refusal path allocates nothing; Stage 2 registers none (`relocationRefusal` is an empty fixed-order sequence). Each module appends its name in its own plan: TRN `open_shipment`, MIG `on_journey`, MER `open_contract`. `has_store`, `open_hire` and `in_traineeship` belong to Stage 3. The textual form of an instance key in `skip` is `<obligation>:<number>`; a bare name matches every instance (`spec-regions.md` 6.1.6). Left open.
+- **Update (2026-11-13, plan 3-skl Phase 1):** applied for SKL: the `in_traineeship` obligation is registered with the surface (plan 3-skl Phase 3), only when some role has `TrainingTicks` above 0. Remove the SKL leg at the gate.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG registers no `region_bound` refusal (`spec-institutions.md` 3.6); a membership is a status that lapses on a move. ORG is added to the list of modules that registered none.
 
 ### N-092 Overlays and scenarios that the wave 2 specs hand to REF
 
@@ -700,7 +705,7 @@ PR description.
 
 ### N-107 New money faucets and sinks start from MON
 
-- **Areas:** FIS, CRD, MON
+- **Areas:** CRD, MON
 - **Raised:** 2026-10-10, `spec-money-supply.md` 4.5, 9.5 and 10.1.
 - **Note:** Start from MON's mechanism: a grant or a levy on a class, a declared reason equal to the flow ID, closed for a run, with its boundary account created at construction, reported in `BoundaryFlow` and checked by the audit. Add a built-in ledger reason only for a mechanism that is not a grant or a levy (an interest flow, a trade with an external counterparty). MON's positions bind the later specs: no faucet reads an aggregate or grows with a balance (only a sink may be proportional to a balance), and a counterparty whose balance is created or destroyed outside conservation is a Boundary account. Tax, credit and the external sector are the likely first uses. A policy that changes a rate over time is PLC's, through the flow-scale slot (N-091).
 - **Update (2026-10-10, RES):** RES adds no faucet, no sink and no ledger reason: a draw and a regeneration are not transfers and an endowment is in no account (`spec-resources.md` 6.2.1). Depletion is made visible by events and an exact per-endowment identity (6.4), which a test and the audit check.
@@ -710,6 +715,7 @@ PR description.
 - **Update (2026-10-10, MER):** the delivery contract moves money between non-boundary accounts and adds no faucet, no sink and no reason (`spec-merchants.md` 9.6.1); the three escrow reasons already in the registry change owner to MER.
 - **Update (2026-10-13, Phase 1 of the ledger row):** applied for LED: the registry says which rows are built in and that every module row is declared with its module and has no boundary account while it is off (`spec-ledger.md` 3.4.1, 7.2.2, FR-LED-052). LED removed from the areas.
 - **Update (2026-10-13, STO, EMP, LND, CRD, CAP, RSK, FIS, SAV, TEC, PLC, INS):** each starts from MON's mechanism and adds a built-in internal reason only where the counterparty is not a grant or a levy, as the second sentence allows: EMP (three wage reasons), LND (a rent is not a grant or a levy: two reasons, a tax on rent is a MON levy on the holder role or FIS's), CRD (a loan moves existing money and interest is a transfer: three reasons; a creating lender is a MON grant with its own reason and a `Limit`), FIS (the carry, the declared reason, the scale and no aggregate; a ruler's creating or destroying flow is a MON target kind `treasury`), INS (a premium and a payout). STO's levy for a store is a MON flow (`spec-storage.md` 7.1); PLC changes a rate over time through the flow-scale slot (MON 10.4) and adds no flow. POL's `StartMoney` is `initial` into a Treasury account (`spec-polity.md` 5.4.1) and the reserved MON target name for a treasury is `treasury`, which FIS adds. CAP, RSK, SAV and TEC add no flow.
+- **Update (2026-11-18, plan 3-fis Phase 1):** applied for FIS: the module starts from MON's mechanism and declares each tax, duty, toll and payout as an internal reason (`spec-fiscal.md` 3.4, 22.1). FIS leaves the areas.
 
 ### N-108 What the resources module leaves to land, subsistence, infrastructure, the outside and migration
 
@@ -739,6 +745,7 @@ PR description.
 - **Raised:** 2026-10-10, `spec-information.md` 17 (open question 4).
 - **Note:** MIG's rumoured welfare ratio (`spec-welfare-and-wages.md` 5.1) and SKL's rumoured premium (`spec-skill-barriers.md` 2.5) have no source: they are regional aggregates, so whether an agent may react to one is a question for "macro is measured, never set" (roadmap). Decide in `spec-migration.md`.
 - **Update (2026-10-10, MIG):** decided for MIG in `spec-migration.md` 4: a household does not react to a regional mean welfare ratio (an indicator, a controller input in disguise); it reads its own state, the structure of the world (graph, recipes, yield table, upkeep lists) and rumoured PRICES, from which it derives a destination's income (6.3). INF 17.4 is answered. The same decision applies to SKL's rumoured premium (`spec-skill-barriers.md` 2.5), which stays open for SKL.
+- **Update (2026-11-13, plan 3-skl Phase 1):** applied for SKL: version 1 builds no rumoured premium (plan 3-skl SK10); the entry rule uses the region's own observed values. Remove the SKL leg at the gate.
 
 ### N-111 A view takes draws
 
@@ -909,6 +916,7 @@ PR description.
 - **Update (2026-10-23, plan 2-2 Phase 1):** applied in its lesson: the hosted fields are written once, in the agent record, always (plan 2-2 D247), and the row adds none. A standing rule; left open.
 - **Update (2026-11-11, plan 2-11):** POP keeps the death carry in the module's slice by `AgentID`; the checkpoint writes it in the agent record (plan 2-11 D423); R10 of CHK needs O1. Left open.
 - **Update (2026-11-12, plan 2-28 review):** read: the payroll form hosts no per-agent field and has no checkpoint section (`spec-employment.md` 24.1.7). Left open.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG's membership is the one hosted per-agent field of the module, saved once in tag 3's agent tail (`agentTails`), and tag 31 holds the slot state only. Left open as a standing rule.
 
 ### N-129 A stateful extension is one instance per world
 
@@ -939,6 +947,7 @@ PR description.
 - **Raised:** 2026-10-11, `spec-integration.md` 3.6 and 19.
 - **Note:** INT is minimal (ADR 0003 decision 2) and does not offer: an act-now operation (an action inside a step), a timer on a shock, a bundle of slots applied as one, goods injected into a region, a capacity multiplier of an outside line (a partial embargo), a public cancel of a migration journey, or the removal of a household of the configuration by the consumer. A consumer's controller that reads measures and sets slots is outside the engine (L121): the engine guarantees conservation and determinism, not its stability. FIS and PLC are where a rule that sets taxes or rates belongs.
 - **Update (2026-10-13, SET, POL, CRD, FIS, SAV, TEC, PLC, ORG, RSK, INS):** not offered in version 1, by the later stage: SET a slot that sets a class; POL a transfer of a region between jurisdictions (N-161) and a law that forbids a move across a border; CRD a loan between named agents, early repayment, a change of a claim's terms and the cancel of one claim by ID (`spec-credit.md` 13.3); FIS a rate slot, a timer, a per-region scale, a tax on a reason, a treasury that hires or buys services, a public debt and a toll by value (`spec-fiscal.md` 24); SAV a call that sets a goal, a savings account and a call that makes a household build now; TEC setting experience directly, a duration or decay of an advance and a call that teaches a region a recipe it does not run (`spec-technology.md` 7.1.6); PLC a timer, a condition, a bundle of levers across actors, a policy that reads another jurisdiction's regions, a treasury that bids under a strategy, an actor that changes a cadence and a proportional built-in rule (`spec-policy.md` 17.1, 19); ORG a charter over carriage, a store or a facility, a wage control, a named holder and a call that admits or expels (N-194); RSK and INS a controller that sets risk scales, loadings or blocks from a measure, which is outside the engine (N-177). The rule that sets taxes and rates is `spec-policy.md` (a lever of kind `flow`).
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: FIS offers no rate slot, timer, per-region scale, tax on a reason, treasury that hires or public debt (`spec-fiscal.md` 24); the flow scale is the existing slot. Left open for INT and PLC.
 
 ### N-132 A population with no demand module and no faucet has no healthy start
 
@@ -992,6 +1001,7 @@ PR description.
 - **Update (2026-10-17, plan 1-6 Phase 1):** read: the SPN 4.2 edit is the welfare-history clause only and leaves the `estate_goods` rule as written; the ring resize and the move of goods are independent steps of the same role change, in either order. Left open for STO.
 - **Update (2026-10-17, spawner edits):** read; the role-change goods rule is as before. Left open.
 - **Update (2026-10-18, plan 1-9 Phase 1):** Leave open. Waits for STO; the estate_goods rule of SPN 4.2 is the executor's.
+- **Update (2026-11-13, plan 3-skl Phase 1):** read; left open for STO.
 
 ### N-139 The default strategy discards, for upkeep only, when the module is on
 
@@ -1004,7 +1014,11 @@ PR description.
 
 - **Areas:** RSK, CAP, SET, FIS, PLC, LND, ORG
 - **Raised:** 2026-10-13, `spec-storage.md` 3.2.3, 3.6.3, 8.3, 10.
-- **Note:** RSK reads the stored load and the stores by class (8.3). CAP calls `addStore` and `removeStore` (3.6.3), and the away test of `ErrAgentAway` is in `addStore`, so the completion of a store facility meets it and keeps the facility until the arrival. SET gates a store class by `StoreClass.Needs` and `ErrStoreLocked` (3.2.3, 10.3). A buffer store over a treasury's goods (a pack's word for it is flagged in STO's header) is FIS's (`spec-fiscal.md` 9.6.1; N-186): STO may accept a treasury as a holder later (FIS open question 8), and the release is PLC's lever or FIS's standing order. A keeper and a lease are a contract over the same room (LND, ORG; 10.4).
+- **Note:** RSK reads the stored load and the stores by class (8.3). CAP calls `addStore` and `removeStore` (3.6.3), and the away test of `ErrAgentAway` is in `addStore`, so the completion of a store facility meets it and keeps the facility until the arrival. SET gates a store class by `StoreClass.Needs` and `ErrStoreLocked` (3.2.3, 10.3). A buffer store over a treasury's goods (a pack's word for it is flagged in STO's header) is FIS's (`spec-fiscal.md` 9.6.1, settled in `spec-storage.md` 3.3.3): STO may accept a treasury as a holder later (FIS open question 8), and the release is PLC's lever or FIS's standing order. A keeper and a lease are a contract over the same room (LND, ORG; 10.4).
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: LND builds no keeper and no lease over a room (`spec-land.md` 7.4); a title is a share of an endowment, not of a room. Left open for ORG.
+- **Update (2026-11-14, plan 3-set Phase 1):** read; left open. SET PR A turns the validator rule `needs_module_off` into the real rule (a flag some class carries, the module on); the runtime gate is `regionHas`, wired in SET PR C (H-11).
+- **Update (2026-11-18, plan 3-rsk Phase 1):** read: RSK reads the stored load and the stores by class in-package (`w.sto.stores`, `w.sto.classes`, `storedLoad`), with no edit of `storage.go` (N-375). The other legs stay. Left open.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG reserves a right over a store and a keeper or a lease (`spec-institutions.md` 5.8, N-194) and offers none. Left open.
 
 ### N-142 A job start and a dispatch leave the upkeep room free
 
@@ -1029,12 +1043,15 @@ PR description.
 - **Update (2026-10-17, plan 1-7 Phase 1):** read: `JobRequest` has no `Offer` or `Hire` in the slice. Left open for EMP.
 - **Update (2026-10-20, plan 1-11 Phase 1):** Leave open (EMP, Stage 3). `Work` is called only for a free agent at P2.5, as written.
 - **Update (2026-11-12, plan 2-28 Phase 1):** the payroll form (`spec-employment.md` 24) posts no vacancy and calls no `Work`, so it neither needs nor settles this. Left open for the hire form.
+- **Update (2026-11-18, plan 3-emp Phase 1):** applied for the hire form: an employer with a job in progress posts no vacancy, because `Work` is called only for a free agent (`spec-employment.md` 4.1.3, `spec-agents.md` 7.1.10); the employer's own labour is the fallback and the establishment (`MaxHires`) is added to it. WLD 6.4 and AGT 6.2 do not change. Left open until the default strategy of PR 5 is built, then close.
 
 ### N-145 Profit with no outlet limits hired employment
 
 - **Areas:** DEM, STY, REF, SAV
 - **Raised:** 2026-10-13, `spec-employment.md` 11.2 and `models/emp/circuit.py`.
 - **Note:** With midpoint wages and employers who spend only their upkeep, hired households settle at `E u_e / ((1 - phi) a)`. REF's overlay with an employer role needs wants on the employer side; STY may state a report fact; SAV is the investment outlet and its default builds nothing for a role with no block.
+- **Update (2026-11-19, plan 3-sav PR 1):** read: the outlet exists once the saving module is built (a `Saver` block on the employer role and a `Worth` row for its workshop class, `spec-employment.md` 11.3); the REF overlay with an employer's wants is STY's. Left open.
+- **Update (2026-11-25, plan 3-sav PR 5):** read: `overlay/saving.toml` has no employer block (an employer needs the payroll pack `one-demand`); S146 gives the growers a `Worth` row as the outlet and found the sampled idle money no lower with it (184.0 against 187.0 million minor units, seeds 1 to 5). The employer's wants and its outlet stay STY's. Left open.
 
 ### N-146 A steady state with employers is not a zero-profit state
 
@@ -1050,6 +1067,7 @@ PR description.
 - **Note:** `spec-welfare-and-wages.md` 6 defines `InKind` and a mechanism for the trainee's board only. The rule that would work for a wage is in `spec-employment.md` 22 item 1; the reason `wage_in_kind` is reserved.
 - **Update (2026-10-17, plan 1-6 Phase 1):** read: `InKind` is validated and unused; no mover and no position, so pay in kind is not built. Left open.
 - **Update (2026-11-12, plan 2-28 Phase 1):** the payroll form pays money only (`wage_pay`); pay in kind stays unbuilt. Left open for the hire form.
+- **Update (2026-11-18, plan 3-emp Phase 1):** read: the hire form pays money only (`wage_pay`, `wage_escrow`, `wage_refund`); `wage_in_kind` stays reserved, `InKind` above 0 on a `Hireable` role raises the warning `inkind_wage_ignored` (`spec-employment.md` 14.2). Left open.
 
 ### N-148 The employer role's observed wage includes its profit on hands
 
@@ -1065,6 +1083,7 @@ PR description.
 - **Areas:** SKL
 - **Raised:** 2026-10-13, `spec-employment.md` 3.3.1 and open question 9.
 - **Note:** One `HireYieldBP` per employer block, not a function of the worker's skill.
+- **Update (2026-11-13, plan 3-skl Phase 1):** read; left open for EMP.
 
 ### N-150 A hire is within one region
 
@@ -1083,6 +1102,7 @@ PR description.
 - **Areas:** CRD, ORG
 - **Raised:** 2026-10-13, `spec-employment.md` open question 3.
 - **Note:** A hire is one job. A service contract with a term and a bond would reuse its record.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: not ORG's to settle (a body has no account, no dues and no service contract). Left open.
 
 ### N-153 Gates by settlement class: `Role.Needs` and `Role.Ceiling`
 
@@ -1092,12 +1112,15 @@ PR description.
 - **Update (2026-10-17, spawner edits):** read; not settled by them. Left open.
 - **Update (2026-10-17, plan 1-7 Phase 1):** read: no view carries a settlement class (`spec-agents.md` 6.4.1). Left open for SPN and POP.
 - **Update (2026-10-18, plan 1-9 Phase 1):** Leave open. Waits for SET. The view's Closed is Role.Closed in the slice; headroom and NoLimit are appended with SET (D112).
+- **Update (2026-11-14, plan 3-set Phase 1):** read; left open until SET PR C builds the readers (`Closed` by `Needs`, `Headroom`, `RoleCeiling`, `BirthsCeiling`).
 
 ### N-155 Reserved hooks of the settlement class
 
 - **Areas:** STO, ORG, RSK, CAP, TRN
 - **Raised:** 2026-10-13, `spec-settlements.md` 6.5, 6.2 (R1 to R7).
 - **Note:** A later spec that wants a size reads the class by a flag or a limit named in its own configuration, at a position before P7.2a, with `ErrModuleDependency` when the module is off, its own refusal counter and its own register entry, and adds its row to 6.3. STO's `StoreClass.Needs` and ORG's places do. TRN may want `Mode.Needs` (a terminal). A market per commodity and a recipe condition are not offered, with reasons (6.6).
+- **Update (2026-11-18, plan 3-rsk Phase 1):** read: RSK declines H7 and adds no row to the settlement table (`spec-risk.md` 10.3, open question 5). Left open for the other owners.
+- **Update (2026-11-18, plan 3-org Phase 1):** applied for ORG in the spec (a body's `Needs` and its places read the class and the count at P1.9a and at the entry step, both before P7.2a, with `Barred` and `Waiting` counters and the register entries of `spec-institutions.md` 14); kept open for TRN and until ORG's reader is built (plan 3-org PR B).
 
 ### N-156 A title or a facility bought for a price needs an observable return and a seller
 
@@ -1105,6 +1128,8 @@ PR description.
 - **Raised:** 2026-10-13, `spec-land.md` 6.2 and `spec-saving-and-investment.md` 6.3, 19 (one decision, two sources).
 - **Note:** The decision to acquire a title is SAV's, with CRD's credit; it calls `TransferTitles` and needs a field in the plan a `Strategy` returns. It cannot be made until a holder's receipt is something a household can see: today a holder's receipts depend on others' draws and the attribution of `spec-land.md` 4.4.2, and the view carries the rent in force and no draws, and there is no seller (the pool holds and lets). The shape, if a consumer asks, is a plan field `TitleBids` matched in a round (SAV 6.3, open question 2). A facility bought for a price has the same two gaps (CAP 5.3.4: a ground facility is valued only by a `Worth` row).
 - **Update (2026-10-17, plan 1-7 Phase 1):** read: `TradePlan` has `Intents` and `Discards` only and no `TitleBids`; the plan type is built so that a field is appended (architecture.md 2.10.5). Left open.
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: LND builds `TransferTitles` and the queries `Titles`, `Holders`, `Rent` (PR 3 of plan 3-lnd); the view carries `Posted`, `ShareBP`, `Entitled` and `Closed` and no other holder's share (`spec-land.md` 4.6.1); `TradePlan` still has no `TitleBids`. Left open for SAV, CRD and AGT (see N-362).
+- **Update (2026-11-19, plan 3-sav PR 1):** read: no title or facility is bought for a price in the saving module (`spec-saving-and-investment.md` 6.3 stands); `TradePlan` has no `TitleBids` and the plan type is built so that a field is appended. Left open.
 
 ### N-158 The steady-state programme has one row per endowment; the warm start has no rent column
 
@@ -1122,18 +1147,24 @@ PR description.
 - **Update (2026-10-16, plan 1-5 Phase 2):** read for the ledger additions; left open (not this row's). No treasury is involved. `Discard`'s two flows are attributed to the account's region like every other goods flow (FR-LED-053, `spec-ledger.md` 8.2.3), so a reader of the regional identity needs no extra term for them.
 - **Update (2026-10-17, plan 1-6 Phase 1):** read: the new snapshot field is a count of households and not a money flow, so it takes no part in the regional money identity. Left open for FIS and IND.
 - **Update (2026-10-20, plan 1-11 Phase 1):** Leave open (FIS, IND). The world reports `Pending` and `Construction` as the ledger gives them.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: the rebuild of the regional identity (`FiscalIn_r`, `FiscalOut_r` from `FiscalFlowApplied`) is tested in plan 3-fis PR 6 (`TestFiscal_RegionalIdentity`, `TestFiscal_MoneyRebuild`). Left open for IND and OBS until the presets are asked.
 
 ### N-160 Readers keyed by jurisdiction use one combining rule
 
 - **Areas:** FIS, ORG, PLC, LND, STO
 - **Raised:** 2026-10-13, `spec-polity.md` 6.1, 6.2, 6.3.
 - **Note:** A table keyed by (jurisdiction, subject) has one row per key, absence is the default, canonical order, resolved once into a dense array by `RegionID`, and one of three modes (innermost, added, scaled with one rounding) over `Chain(region)`; a crossing is applied in the order `Exit` then `Enter`. A reader never reads a count of households or a money supply of a jurisdiction to change a rate of decision (`spec-world.md` 9.4.1); it adds its row to the table of hooks in 6.3.
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: tenure terms and holdings are keyed by region (`spec-land.md` 3.3.1), not by jurisdiction, so LND reads no table of this note's rule. Left open for FIS, ORG and PLC.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: FIS keys a flow by one authority and reads the chain of a region for the classes only, so it uses the combining rule of POL 6.1 for no table (plan 3-fis D4). Left open for ORG and PLC.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG reads the chain at construction only and resolves each table once, innermost, into a dense array by `RegionID` (`internal/institution.Resolve`); no crossing is offered. Left open for FIS and PLC.
 
 ### N-161 A transfer of a region between jurisdictions is reserved
 
 - **Areas:** INT, RSK, FIS, ORG
 - **Raised:** 2026-10-13, `spec-polity.md` 7.4 and question 1.
 - **Note:** Its shape is fixed (a plural setter, at the call, a sparse saved list, the event `RegionTransferred`, a seat cannot leave); every reader that caches by jurisdiction must say what a transfer does to its state before it is offered.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: FIS caches no class by jurisdiction (the class of a flow is resolved per tick from the ledger, plan 3-fis D4), so a transfer of a region, when offered, changes no FIS state. Left open for INT, RSK and ORG.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: no transfer of a region is offered by ORG, so its tables cache nothing that a transfer would stale. Left open.
 
 ### N-162 A paired comparison with a module on, off or binding is not aligned
 
@@ -1158,6 +1189,7 @@ PR description.
 - **Update (2026-10-20, plan 1-11 Phase 1):** Leave open. The row says "pool" for the estate account and never "treasury".
 - **Update (2026-10-23, plan 2-2 Phase 1):** read: the checkpoint row does not use the word "treasury" except as the account kind of the format (4.2.4). Left open.
 - **Update (2026-11-12, plan 2-28 review):** read: the payroll form says "pool" only for the sum of the payers' budgets, never for an estate account, and does not use "treasury". Left open.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: FIS code and comments say "treasury" for the account kind and "pool" for the estate account; `spec-fiscal.md` 4.4 and 8.6 keep the two. Left open for the other owners.
 
 ### N-164 Credit requests and offers are plan fields
 
@@ -1178,6 +1210,7 @@ PR description.
 - **Areas:** CRD, LND, STO
 - **Raised:** 2026-10-13, `spec-credit.md` 3.5 and open question 3.
 - **Note:** The candidates are goods in custody, a title of LND and a pledge of room of STO. A title is the cheapest: a `TransferTitles` at default and a `Security` field of the claim.
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: LND builds `TransferTitles`, which a later CRD default could call; no claim has a `Security` field and no title is pledged. Left open for CRD.
 
 ### N-167 The goods of a removed debtor do not pay its creditors
 
@@ -1217,30 +1250,29 @@ PR description.
 - **Raised:** 2026-10-13, `spec-infrastructure.md` 7.1, CAP-A6 (L171).
 - **Note:** A site passes to the estate and idles; a successor needs a call (`TransferFacilities`) or, later, a lease or a fee (CAP open question 2 sketches the contract form).
 - **Update (2026-10-18, plan 1-9 Phase 1):** Leave open. Not this row's.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: FIS offers no fee for the use of a facility (`spec-fiscal.md` 24); a toll is on a border crossing only. Left open.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: not ORG's (a right over a facility is reserved, N-194). Left open.
 
 ### N-173 Use of a facility by others is not in version 1
 
 - **Areas:** ORG, FIS, MER, CAP
 - **Raised:** 2026-10-13, `spec-infrastructure.md` 5.1.5 and open question 2.
 - **Note:** A fee, a lease, a charter and an open-use ration are later specs' and need a hook at P2.5 and a ration like RES 5.3. ORG's reserved charter over a facility is the same gap (N-194); the two notes are kept apart on purpose, the facility side here and the right side there.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: same as N-174: FIS 7.6 says what a toll is not, and a fee on use is not built. Left open.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: not ORG's (the charter over a facility is reserved, N-194). Left open.
 
 ### N-174 Edge limit, traffic wear and toll
 
 - **Areas:** TRN, FIS, CAP
 - **Raised:** 2026-10-13, `spec-infrastructure.md` open question 4.
-- **Note:** TRN has no edge limit; a bridge with a capacity, a wear by traffic and a toll each need a hook at dispatch. The toll part is FIS's (N-184, N-189); the three notes are kept apart on purpose.
+- **Note:** TRN has no edge limit; a bridge with a capacity, a wear by traffic and a toll each need a hook at dispatch. The toll part is FIS's (`spec-fiscal.md` 7, settled); the notes N-172, N-173 and this one are kept apart on purpose.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: the toll part is built by plan 3-fis (dispatch, row 22a, step 3a, `Routes.Toll`); an edge limit and a wear by traffic stay with CAP and TRN. Left open.
 
 ### N-175 A route layer applies to a direct shortest edge only
 
 - **Areas:** TRN, REG, CAP
 - **Raised:** 2026-10-13, `spec-infrastructure.md` 5.2.5 and open question 12.
 - **Note:** Transport keys its factor by the pair and takes REG's shortest distance; CAP's layer is that of the pair's own direct edge and only where it is the shortest path, so a road never speeds a multi-hop shipment. A path rule (composition over REG's `Path`) wants a run with a road network.
-
-### N-176 A shipment's fate is fixed at dispatch and is the world's fact; insurance never reads it
-
-- **Areas:** INS, MER, TRN, RSK
-- **Raised:** 2026-10-13, `spec-risk.md` 4, 10.2.2 and `spec-insurance.md` 6.1.2.
-- **Note:** `LossBP` is in the record and in `ShipmentDispatched` for an observer, and no view carries it. Insurance reads `RouteLoss` and the arrival's lost units and never `LossBP`, a draw or a scale; it would insure only what is lost. FR-INS-025 is the test: two worlds that differ only in a lane's strikes form the same policies.
 
 ### N-177 No endogenous risk in version 1
 
@@ -1259,6 +1291,8 @@ PR description.
 - **Areas:** INS, STB, EXP
 - **Raised:** 2026-10-13, `spec-risk.md` 3.3, 10.2.3, RSK-A3.
 - **Note:** A sweep through a scale of 0 is a different stream from there (the row takes no word at 0); a sweep above 0 stays aligned (`spec-risk.md` 11.4).
+- **Update (2026-11-19, plan 3-ins Phase 1):** read: the sweep is the readers' (STB, EXP), not INS's. Left open.
+- **Update (2026-11-26, plan 3-ins PR F):** read: the route and store packs of `golden/insurance` and `TestDeterminism_Insurance` run one common row per pack, not a sweep of its scale; the sweep stays the readers'. Left open.
 
 ### N-180 The expected loss is in the shipper's margin and in the lanes
 
@@ -1280,38 +1314,15 @@ PR description.
 - **Note:** A route row names a mode (TRN) and an edge (REG), a store row a class (STO): validation must run after the owners' tables exist and report `ErrModuleDependency` when an owner is off.
 - **Update (2026-10-18, plan 1-10 Phase 1):** read, not touched by this row. Left open.
 
-### N-183 A tax is netted from income; a MON levy is not
-
-- **Areas:** WEL, MON, FIS
-- **Raised:** 2026-10-13, `spec-fiscal.md` 12.2.
-- **Note:** `income_t` gains `+P_t - T_t` for a payout and for a tax, duty or toll to a treasury, stored in the record's `G_t`, so the observed wage is gross; `spec-money-supply.md` 7.2 leaves a levy (a sink) un-netted. WEL assigns the letters and the rule (the plan's ruling F7): one rule per flow, the reason written once.
-- **Update (2026-10-17, plan 1-6 Phase 1):** read: left open for FIS (Stage 3). WEL 2.1.9 already assigns the letters, and `unearned` is the one signed field, so no field is added when FIS lands.
-
-### N-184 Transport's "never moves money" is excepted by a toll
-
-- **Areas:** TRN, FIS
-- **Raised:** 2026-10-13, `spec-fiscal.md` 7.4.
-- **Note:** `spec-transport.md` 3.3 and position 3 are edited; with the module off the position is true as it was. A toll is a fiscal flow paid at the dispatch (P3.2(c)); see N-174 and N-189.
-
-### N-185 One order per agent, commodity, named lot and side
-
-- **Areas:** FIS
-- **Raised:** 2026-10-13, `spec-fiscal.md` 9.4.1.
-- **Note:** The rule of `spec-clearing.md` 3.1.1 becomes one order per agent, commodity, named lot and side. A treasury may place a bid and an ask for one commodity with `limit(Purchase) < limit(Release)` on the integer limit prices (9.2, not on the basis points), so they never cross and a treasury never matches itself.
-- **Update (2026-10-15, plan 1-3 Phase 1):** applied for CLR, which leaves the areas: the duplicate key of the book is (agent, commodity, named lot, side) (FR-CLR-004), and the one-bid-one-ask treasury case is tested with the two sides of one agent. FIS keeps the validation (`ErrFiscalShape`).
-
-### N-186 A treasury's goods have no room limit
-
-- **Areas:** STO, FIS
-- **Raised:** 2026-10-13, `spec-fiscal.md` 9.6.1.
-- **Note:** `spec-storage.md` 3.3.3 lists a treasury among the pseudo-agents that are never limited; H9 of `spec-polity.md` 6.3 (a jurisdiction as a limited holder) stays reserved.
-
 ### N-187 A tax on a reason (rent, a wage, interest) needs a hook at the transfer
 
 - **Areas:** LND, EMP, CRD, FIS
 - **Raised:** 2026-10-13, `spec-fiscal.md` 24 item 3.
 - **Note:** In version 1 a tax on a reason is a tax on the holder role; a hook at the transfer would let a flow tax one ledger reason whoever pays it.
 - **Update (2026-11-12, plan 2-28 Phase 1):** the payroll form's `wage_pay` is one more reason a hook at the transfer could tax. Not built; left open.
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: the charge of rent is one function over (payer, payee, units, rent) in the plan (plan 3-lnd D5), so a hook that taxes a reason is one call in it later; not built here. Left open for FIS.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: FIS builds the charge of a tax as one function apart from the class walk (plan 3-fis, Cross-plan contract), so a tax on a reason is one call later. Left open.
+- **Update (2026-11-18, plan 3-emp Phase 1):** read: the transfer of `wage_pay` of the hire form is one function in `employment_hire.go` (plan 3-emp D5), so a hook that taxes a reason is one call in it later; not built here. Left open for FIS.
 
 ### N-188 Incidence is statutory; a duty is not in any limit price
 
@@ -1319,12 +1330,7 @@ PR description.
 - **Raised:** 2026-10-13, `spec-fiscal.md` 6.6 and 24 item 4.
 - **Note:** A view field would let the default strategy price a duty in; it is not adopted.
 - **Update (2026-10-17, plan 1-7 Phase 1):** read: no view field for a duty. Left open.
-
-### N-189 A merchant's margin subtracts the toll
-
-- **Areas:** MER, TRN, FIS
-- **Raised:** 2026-10-13, `spec-fiscal.md` 7.5.
-- **Note:** `Routes.Toll` (money per carrying unit on the shortest path at the tick) is read by MER's margin; see N-174.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: no view field for a duty is added (`spec-fiscal.md` 6.6); the toll reaches a strategy only through `RouteRow.Toll` for a merchant's margin. Left open for AGT.
 
 ### N-190 A legal price is a clamp of one side's limit
 
@@ -1332,6 +1338,9 @@ PR description.
 - **Raised:** 2026-10-13, `spec-institutions.md` 6.3, 6.6 to 6.8.
 - **Note:** In the admission of a market (and of the contract and credit rounds) a bid is capped and an ask floored; any later spec that forms a price from two limits (a rent, a wage, a fee, a tariff) applies the same clamp at its own admission. Never a rejection and never a rule of the strategy.
 - **Update (2026-11-12, plan 2-28 Phase 1):** the payroll form has no price formed from two limits, so no wage control applies to it. Left open for the hire form.
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: LND applies no legal clamp to the rent in force (`spec-land.md` 5.2.2: posted rent times scale); a legal clamp of rent is ORG's. Left open for ORG and EMP.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: FIS forms no price from two limits; a toll and a duty have no legal clamp, which is ORG's. Left open.
+- **Update (2026-11-18, plan 3-emp Phase 1):** read: the hire form forms a wage from two limits (the reservation and the bid, `spec-employment.md` 5.4) and applies no legal clamp; a wage control is ORG's, a named slot beside check 2 of 5.5 (plan 3-emp D7). Left open for ORG.
 
 ### N-191 A right is read at a start, an order and a place
 
@@ -1339,6 +1348,8 @@ PR description.
 - **Raised:** 2026-10-13, `spec-institutions.md` 5.5.1.
 - **Note:** Never at a continuation, a completion, a holding, a consumption or a shipment; a job in progress runs to its end.
 - **Update (2026-10-16, plan 1-5 Phase 1):** read for the production row; left open for ORG. `not_permitted` is a pair appended after `not_on_role` and before `zero_yield` (`spec-production.md` 4.2.1, position 2); a continuation, a completion and a holding read no right.
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: LND reads no right at a start in version 1; `no_title` and `rent_funds` come after `no_endowment` and before CAP's build reasons (`spec-land.md` 4.5.1). Left open for ORG.
+- **Update (2026-11-18, plan 3-emp Phase 1):** read: the hire form reads a right at the formation of a hire only, as check 2 `not_permitted` of 5.5 (a start of the worker's job); a continuation, a completion or a wage release reads none. The check is a named slot built with ORG. Left open for ORG.
 
 ### N-192 A body's places are a second limit into the headroom
 
@@ -1346,6 +1357,8 @@ PR description.
 - **Raised:** 2026-10-13, `spec-institutions.md` 3.4.3 (cross-reference N-153).
 - **Note:** The headroom of a role is the least of its class limit's (`spec-settlements.md` 6.4.2) and its body's; the spawner's view and POP's births read it.
 - **Update (2026-10-18, plan 1-9 Phase 1):** Leave open. Not this row's.
+- **Update (2026-11-14, plan 3-set Phase 1):** read; left open. SET ships the class half of the headroom and the slot `roleHeadroom`; ORG supplies the body's half.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG supplies the body's half through `orgHeadroom` (the least of two, wrapping SET's `roleHeadroom`), plan 3-org D9, Phase 9; SET's file is not touched. Left open until Phase 9.
 
 ### N-193 A completion of a traineeship is held without headroom
 
@@ -1353,6 +1366,9 @@ PR description.
 - **Raised:** 2026-10-13, `spec-institutions.md` 4.5.2.
 - **Note:** A trainee stays a trainee, and holds its trainer's place, until the target role has headroom of 1; counted `Held`.
 - **Update (2026-10-18, plan 1-9 Phase 1):** Leave open. Waits for SKL; no traineeship exists in the slice (D111).
+- **Update (2026-11-13, plan 3-skl Phase 1):** read; left open until SET supplies headroom. The held path is built with a no-limit hook and unit-tested (plan 3-skl SK9).
+- **Update (2026-11-14, plan 3-set Phase 1):** read; left open until SET PR C assigns `skills.headroom` (H-10) and adds the live count (H-14).
+- **Update (2026-11-18, plan 3-org Phase 1):** read: SKL has `completeReady` and the held path (`completionHeadroom` through the slot); ORG adds one notification, `noteHeld`, so that `MembershipChanged.Held` counts it (Phase 9, hook H-13). Left open until Phase 9.
 
 ### N-194 Reserved, not offered: a charter over carriage, a store or a facility; a wage control; a named holder; a call that admits or expels
 
@@ -1360,25 +1376,14 @@ PR description.
 - **Raised:** 2026-10-13, `spec-institutions.md` 5.8, 6.8, 7.1.3.
 - **Note:** A charter over carriage (`ship`), over a store or over a facility, a wage control, a holder that is a named household and a call that admits or expels a member are reserved with their shapes. The facility clause overlaps N-173, kept apart on purpose.
 - **Update (2026-11-12, plan 2-28 Phase 1):** a wage control is not offered by the payroll form either. Left open.
+- **Update (2026-11-18, plan 3-emp Phase 1):** read: the hire form offers no wage control either (`spec-employment.md` 5.6). Left open.
 
 ### N-195 Instalment claims for a credit-financed project
 
 - **Areas:** SAV, CRD
 - **Raised:** 2026-10-13, `spec-saving-and-investment.md` 6.2.2, 19 (1).
 - **Note:** A bullet loan that falls due at the end of a build is the debt squeeze of CRD-A1; the default asks for no loan for a project; a claim with a schedule is the safe form.
-
-### N-196 A `Facilities` group in the `Trade` view
-
-- **Areas:** AGT, CAP
-- **Raised:** 2026-10-13, `spec-saving-and-investment.md` (the plan and the view) and `spec-infrastructure.md` 9.1.
-- **Note:** CAP 9.1 leaves the `Trade` view without facilities; SAV's goal and planned recipe are decided in `Trade`, and the clauses go in the per-recipe group.
-- **Update (2026-10-17, plan 1-7 Phase 1):** read: no `Facilities` group in the slice view. Left open for CAP and SAV.
-
-### N-197 FR-CAP-018 and CAP 4.5 carry a carve-out for a role with a `Saver` block
-
-- **Areas:** CAP, SAV
-- **Raised:** 2026-10-13, `spec-saving-and-investment.md` (the edits owed to `spec-infrastructure.md`).
-- **Note:** The default builds and repairs nothing for a role with no block; with a block it is SAV's plan that starts a build. Redundant if the edit owed to CAP is applied.
+- **Update (2026-11-19, plan 3-sav PR 1):** read: the saving module builds no loan for a project (a funded household finds no gap, `spec-credit.md` 10.2.5); a consumer's strategy may append its own `CreditRequest`. Left open for CRD.
 
 ### N-198 The drawdown is `O(T)` per agent and tick
 
@@ -1393,6 +1398,7 @@ PR description.
 - **Areas:** CLB, STY
 - **Raised:** 2026-10-13, `spec-saving-and-investment.md` (the default of `HurdleSpreadBP`) and `models/sav/invest.py`.
 - **Note:** A spread of 5 000 does nothing and 40 000 staggers entry in the model; a calibration should find the real range.
+- **Update (2026-11-25, plan 3-sav PR 5):** S144 on pack one (seeds 1 to 10, 200 ticks) built a median of 159 to 161 facilities at spreads of 0, 5 000 and 40 000, so the spread does not change the count on this pack; the timing is not measured. The overlay uses 40 000 (the model's figure) and `spread_below_margin` fires on it for the cook. Left open for CLB and STY.
 
 ### N-200 A gain is not a recipe
 
@@ -1407,16 +1413,6 @@ PR description.
 - **Raised:** 2026-10-13, `spec-technology.md` 8.8, 13.6.
 - **Note:** Growth lowers the price index and raises the units traded, so R9 (deflation with distress) stays silent only while its second conjunct is a clause on units (`Turnover.Volume`, `SumV`), not on value. STY should keep the clause and run TEC-S2 (S149) with R9 and F4.
 - **Update (2026-10-16, plan 1-5 Phase 1):** read for the production row; left open. `Outputs` and `Disposed` of `RecipeExecuted` are units of quantity; the sentence added to `spec-indicators.md` 7.2.4 changes no clause on value or volume.
-
-### N-202 A module that keeps a key re-derives it at a reseed
-
-- **Areas:** CHK
-- **Raised:** 2026-10-13, `spec-technology.md` 4.4.6.
-- **Note:** TEC's rule is `Key' = finalise(Key xor finalise(salt))`; a later module with a keyed hash does the same.
-- **Answer (2026-10-12, ADR 0008):** generalised to the seed itself: a reseed sets `seed' = finalise(seed xor finalise(salt))` and every keyed stream and module key derives from the effective seed, so no module re-derives anything of its own. TEC 4.4.1 and 4.4.6 and CHK 6.8 are rewritten under N-214; close then.
-- **Update (2026-10-12, Phase 1):** CHK 6.8.2 now states `seed' = finalise(seed xor finalise(salt))` and that no module re-derives a key at a reseed (the technology key derives from the effective seed). Close when TEC 4.4.1 and 4.4.6 are rewritten.
-- **Update (2026-10-17, plan 1-6 Phase 1):** read: the welfare record keeps no key and draws nothing at a reseed (the target is a creation word); the stale-marked passages of CHK are not edited here. Left open.
-- **Update (2026-10-23, plan 2-2 Phase 1):** read: no module keeps a key in the slice, so the checkpoint row has nothing to re-derive at a reseed. Close when TEC 4.4.1 and 4.4.6 are rewritten. Left open.
 
 ### N-203 A stability claim is made with the module off
 
@@ -1434,12 +1430,16 @@ PR description.
 - **Update (2026-10-20, plan 1-11 Phase 1):** Leave open. The slots are Stage 2 and P0.3a is a module position; `beginStep` leaves the place.
 - **Update (2026-10-23, plan 2-2 Phase 1):** read: the slot setters are INT's; the checkpoint of the slice saves no slot. Left open.
 - **Update (2026-10-25, plan 2-3 Phase 7):** REG's internal form is `setEdgeStatuses(changes, cause)` (`regions_status.go`). It validates the batch and applies it all or none, and checks no world state: the `ErrInStep` and failed-world guards of the public call belong to INT's `SetEdgeStatuses`, and PLC's call at P0.3a runs inside the step by design. The edge slot is saved in tag 11, so a restored world answers as the original does. Left open.
+- **Update (2026-11-18, plan 3-fis Phase 1):** read: plan 3-fis D6 resolves a fiscal flow ID in the same internal form as `SetFlowScales`, so PLC's lever of kind `flow` can call it at P0.3a (note N-392). Left open.
 
 ### N-205 A new slot is a candidate lever kind; the kinds `rate`, `rent` and `legal` are reserved
 
 - **Areas:** INT, ORG, CRD, LND, CAP, RSK, STO
 - **Raised:** 2026-10-13, `spec-policy.md` 6.3, 6.3.2, 6.3.3.
 - **Note:** A later spec that adds a rate or a scale an authority would hold adds a row to PLC 6.3 (kind, key, reach rule, bound, default, read position) in the change that adds the slot to INT; a shock of the story is not a lever. `SetRateScales` (CRD), `SetRentScales` (LND) and `SetLegalLevels` (ORG) are integrated, and PLC keeps the three kinds reserved. When a kind goes live, its event (`CreditRateScaled`, `RentScaled`, `LegalLevelSet`) needs a `Cause` field like `MoneyFlowScaled`.
+- **Update (2026-11-14, plan 3-lnd Phase 1):** read: `SetRentScales` is built in PR 3 of plan 3-lnd; `RentScaled` has no `Cause` field (owner question Q8: left to PLC, an append when the `rent` kind goes live). Left open.
+- **Update (2026-11-18, plan 3-rsk Phase 1):** read: `SetRouteRiskScales` and `SetStoreRiskScales` are not lever kinds (a hazard is a story shock, `spec-policy.md` 6.3.3), so RSK adds no row to PLC 6.3. Left open.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: `SetLegalLevels` and `SetRightSuspensions` are integrated in plan 3-org PR D; PLC keeps the kind `legal` reserved and `LegalLevelSet` gets a `Cause` field when it goes live. Left open until PLC.
 
 ### N-206 The engine cannot call an indicator
 
@@ -1467,6 +1467,8 @@ PR description.
 - **Raised:** 2026-10-13, `spec-insurance.md` 9.2.
 - **Note:** The credit list holds claims of two origins, `loan` and `payout`. The credit instruments and `Warn`s, `ForgiveClaims` and `CreditSettled` count loans only; the payments of a payout claim are INS's, in `CoverSettled` (`Stage` `claim`, fields `ClaimEnded`, `ClaimPaid`, `ClaimReceived`); the welfare record counts the principal of a payout claim as income and cost, and the identity of CRD 3.6 reads `Lent + Awarded`. INS counts its own outstanding payout claims in `economysim.insurance.claims`.
 - **Update (2026-10-13, Phase 1 of the ledger row):** applied for LED: the ledger's section 10 and FR-LED-063 carry the origin, `Awarded` and `Obligate` (`spec-ledger.md` 10, FR-LED-064); the first build keeps both origins in one list and checks the principal identity with `Awarded`. LED removed from the areas.
+- **Update (2026-11-19, plan 3-ins Phase 1):** the INS half is built by plan 3-ins (the stage-`claim` counts of `CoverSettled`, the welfare principal of a payout claim, N-472).
+- **Update (2026-11-25, plan 3-ins PR D):** the INS half is in the code (`coverClaimPaid`, `coverClaimEnded`, `reportCoverClaims`); left open for the instruments of `otelobserver` (plan 3-ins Q7).
 
 ### N-210 The premium is not in the merchant's margin
 
@@ -1479,29 +1481,35 @@ PR description.
 - **Areas:** STB, RSK, EXP
 - **Raised:** 2026-10-13, `spec-insurance.md` 17 (head).
 - **Note:** With no private information about a strike and an exogenous probability, neither exists in its full form; the quasi forms are INS-A1, A2 and A4. Experience rating (INS open question 3) is what closes the reinforcing chain and it needs a rate from an aggregate.
+- **Update (2026-11-18, plan 3-rsk Phase 1):** read: left open for EXP and STB.
 
 ### N-212 A premium from borrowed money
 
 - **Areas:** CRD
 - **Raised:** 2026-10-13, `spec-insurance.md` 7.1.2, INS-A6 (a case of L11 and L45).
 - **Note:** The cover round is after the credit round, so a household can pay a premium from this tick's loan.
+- **Update (2026-11-19, plan 3-ins Phase 1):** a premium paid from a loan formed at P3.3b is a test of scenario S161. Left open until PR F.
+- **Update (2026-11-26, plan 3-ins PR F):** S161 reports the loans formed but does not assert a premium paid from one; see N-554 item 5. Left open.
+- **Update (2026-11-26, plan 3-ins PR F testing stage):** `TestCoverRound_PremiumPaidFromALoanOfTheSameTick` asserts it at integration level (the loan is formed at P3.3b, the premium is paid from it at P3.3c, the insured holds the principal less the premium). S161 still only reports it. Applied; closes with the roadmap close.
 
 ### N-213 A store has no expected-loss read
 
 - **Areas:** RSK, INS
 - **Raised:** 2026-10-13, `spec-insurance.md` 6.4.2 and open question 4.
 - **Note:** A store premium is the underwriter's posted rate, a pack's data; a read like `RouteLoss` for a store is the ask.
+- **Update (2026-11-18, plan 3-rsk Phase 1):** read: a store expected-loss read is INS's ask and is not built here (plan 3-rsk, leaves out). Left open for INS.
+- **Update (2026-11-19, plan 3-ins Phase 1):** read: a store expected-loss read is an ask of RSK and is not built in version 1 (plan 3-ins, leaves out). Left open.
+- **Update (2026-11-26, plan 3-ins PR F):** the store pack (`overlay/cover-store.toml`, scenario S164) prices from the underwriter's posted rate only, as designed; S164 reports that the value cap binds without a strike spike, which a store read of an expected loss could replace. Left open.
 
 ### N-214 Keyed random streams (ADR 0008): the edits owed
 
-- **Areas:** WLD, CHK, CLB, STB, TEC, PLC, AGT, EXT, INF, MER, MIG, RSK, WEL, CODE
+- **Areas:** WLD, CHK, CLB, STB, PLC, AGT, EXT, INF, MER, MIG, WEL, CODE
 - **Raised:** 2026-10-12, `adr/0008-random-draws-are-keyed-streams.md`; `rules/architecture.md` 7.3 is already changed.
 - **Note:** Randomness is a function of (seed, site, tick, entity): the one PCG is reseeded by a SplitMix64 key at every draw site, no draw depends on how many others were taken, a checkpoint holds the seed and no stream state, and `WithReseed(salt)` gives `finalise(seed xor finalise(salt))`. The specs still describe one positional stream; apply the ADR in the next change that touches each:
   - WLD 7 (one seed; the keying rule with the exact constants and the test vectors, `models/wld/seed.py` regenerated; the draw table 7.3 gains a `site` constant and an `id` per row; 7.4.2 and 7.4.3 narrow to one stream; 7.4.4 reads the seed, not the PCG state; 7.6 is no longer a hazard between runs), 12 (no PCG state), 13 (the CHK row), 16.5, 17 (WLD-A5), 22 (questions 4 and 7: answered; P4.1 may clear markets concurrently once architecture.md 12.2 has an owner), 23 (`random.go` holds the seed, the PCG, the `Rand` and the site table).
   - CHK 4.2 tag 1 (the seed is in the header; nothing else), 6.2 step 8 (no install), 6.8 (the reseed rule above), 8.4 (no positional state), FR-CHK-051 (a restore takes no word: still true, trivially), the worked example of 17 and the size table.
   - EXP 7.3 and FR-EXP-062 (the stream fingerprint has nothing to read: runs of one seed are aligned by construction and diverge through state only; `Pair` keeps measuring the gain); CLB 4.2.1, 7.2.3 and FR-CLB-024 (the flag `d` goes).
   - STB L120 (WLD-A5 becomes "a count change moves the later draws of its own stream only"), L124, D88 (draw anyway is an owner's choice inside a stream, not an alignment damper); the case PLC-A7.
-  - TEC 4.4.1 and 4.4.6 (the technology key is derived from the effective seed; D16 takes no construction word; N-202 is answered by the general rule).
   - The owner of each draw row adds its `id`: AGT (D3, D5, D10, D12: the agent), BEL (D8: the agent and the order), CLR (D7: the market; whether the per-order key becomes a stateless `K` is ADR 0008 open point 2), EXT (D2: the line), INF (D4: the agent), MER (D6: the offer or take), MIG (D11: the agent), RSK (D13, D14, D15: the row, the shipment, the agent and store), WEL (D1: the agent), PLC (D17: the actor).
   - CODE: `random.go` and `internal/ordering` (the keying helper beside the finaliser); the allocation test of NFR-WLD-001 covers the reseed.
 - **Update (2026-10-12, Phase 1 of the Stage 0 plan):** applied now: WLD 7 (7.1.2 to 7.1.7, 7.2 to 7.6), 4.1, 4.4, 5.1, 5.7, 6.9.1, 6.12 C22, 8.1.1, 10.1.1, 12, 14, 18, 19, 22 (questions 4 and 7), 23, FR-WLD-049, 060, 062, 065, 066, 067, 068, 069, 071, 076, 091 and 100; CHK 6.8, 17.5, FR-CHK-070 and 071; the models `wld/seed.py`, `stream.py`, `worked.py` and `chk/worked.py` regenerated; ADR 0008 open points 1 and 2 answered (WLD 7.1 and 7.3); architecture.md 7.3 gains the optional second ID of a pair (D7 and D8). Marked stale in place ("stale under ADR 0008, see N-214"): WLD 13, 16.5, 17 (WLD-A5) and the S63 row of 22; CHK's header paragraph, 3.1 `Stream`, 4.2 tag 1, 5.4, R4, 6.2 step 8, 6.4 `WithSeed`, 6.6.3, 6.7.1, 8.1 item 4, 8.4, 9.3, 11 (EXP row), 15 (CHK-A2), 16, 17.2, FR-CHK-006, 025, 051 and the edits-owed rows of 20; CHK 4.2 tag 1, 5.4, 6.2 step 8, 8.4 and 17.2 must be rewritten before `checkpoint.go` (Stage 2), and the code of Stages 0 and 1 must not implement `Checkpoint.Stream` or a PCG-state section. **Still owed:** EXP 7.3, FR-EXP-062 and the use of `0x243F6A8885A308D3` in `DesignSalt`; CLB 4.2.1, 7.2.3, FR-CLB-024; STB L120, L124, D88 and the D90 row (it states the old reseed constant); TEC 4.4.1 and 4.4.6 (D16 takes no word); the site constants and IDs of D2, D4, D6, D11, D12, D13, D14, D15 and D17, each appended by its module with its change (ADR 0008 open point 3, the key of a site with no natural entity, stays open for D2's line and D13's route row); CODE `random.go` and `internal/ordering` (N-019); the rows of `doc/specs/models/README.md` for `wld/` and `chk/`, which still describe the old seeding rule.
@@ -1524,6 +1532,9 @@ PR description.
 - **Update (2026-11-09, plan 2-14 Phase 1):** MIG: `siteMigration` `0x53C434C7EFE6D523` (the first eight bytes of SHA-256 of `economy-sim/site/siteMigration`, checked) is in `spec-world.md` 7.1.4 and the D11 row of 7.3, `id` the agent, keyed once per evaluated pushed agent whose role has a recipe, only when `RumourErrorBP` is above 0 (as `siteInform` is). The constant is appended to `random.go` in Phase 5. Left open for the other owners.
 - **Update (2026-11-09, plan 2-15 Phase 1):** MER: `siteContract` `0xF0FF7DEE8E50504B` (the first eight bytes of SHA-256 of `economy-sim/site/siteContract`, checked) is in `spec-world.md` 7.1.4 and the D6 row of 7.3, `id` the agent and `sub` `2*i` for the `i`-th submitted offer and `2*i+1` for the `i`-th submitted take (the plan index, ADR 0008 open point 3 answered for D6); `spec-merchants.md` 9.4.2 and FR-MER-033 say the key is the first word of that stream. The constant is appended to `random.go` in Phase 6. MER leaves the areas of this note; left open for the other owners.
 - **Update (2026-11-11, plan 2-13):** `siteInform = 0x7B15D7AD592D7D8F` is appended (WLD 7.1.4, row D4); D11 (MIG) keeps no constant until plan 2-14 (see its update above).
+- **Update (2026-11-14, plan 3-tec Phase 1):** applied for TEC, which leaves the areas: `spec-technology.md` 4.4.1, 4.4.6, 6.3, 12.1, 12.2, FR-TEC-011 and FR-TEC-012 say the technology key is derived from the effective seed (the high word of the stream key of `siteTechnology`, tick 0, entity 0), takes no word and is not saved; D16 is retired; `spec-checkpoint.md` 4.2 tag 33 has no `Key`; N-202 is settled by the same rule and removed.
+- **Update (2026-11-19, plan 3-plc Phase 1):** applied for PLC (see N-480): D17 is keyed once per due actor by (`sitePolicy`, tick, `ActorID`); `spec-policy.md` 4.1, 7.3, 15 (PLC-A7) and FR-PLC-053 and `spec-world.md` 7.1.4 and 7.3 say so. The constant is appended to `random.go` in PR C. Left open for the other owners.
+- **Update (2026-11-18, plan 3-rsk Phase 1):** applied for RSK, which leaves the areas: D13, D14 and D15 have their sites and keys in `spec-world.md` 7.1.4 and 7.3 and `spec-risk.md` 3.4, 4.1, 4.2, 6.2, 11.2, 11.4, 18.1 and 18.4: `siteRiskCommon` `0x7BECBB022BE68D1A` (D13: tick, the `From` region, `sub` = `To * MaxModes + Mode`), `siteRiskDispatch` `0x7E59E8F556FE1651` (D14: tick, the shipment, one word per unit row with `P > 0` in path order), `siteRiskStoreCommon` `0x22650FB6363BD5BC` (D15 (i): tick, the region, `sub` the store class) and `siteRiskStore` `0x85E20986FA93C736` (D15 (ii): tick, the agent, `sub` the store class); the constants are the first eight bytes of SHA-256 of `economy-sim/site/` and the name, checked in `models/rsk/loss.py`; open question 9 is moot. The four constants are appended to `random.go` in PR B of plan 3-rsk (N-373). Left open for the other areas.
 
 ### N-215 The reseed rule is the identity for seed 0 and salt 0
 
@@ -1565,6 +1576,7 @@ PR description.
 - **Update (2026-10-21, anchor fix):** applied to a core field: `World.AnchorHold` defaults to 0 and is written to the hash only when not zero (field 46), so a configuration that never sets it hashes as before; `TestHashConfig_AnchorHoldOffLeavesNoTrace` keeps the old pin. The reference chain (`base.toml`) sets `anchor_hold = 5000`, which is a pack edit: the pins of pack `one` (`TestHashConfig_ReferencePinned`, `TestPacks_LoadValidateAndHash`, `expected/one.toml`) and `testdata/golden/off/` moved once, explained in the change under testing.md 7.2. Pack `second` is unchanged. Standing; left open.
 - **Update (2026-10-23, plan 2-2 Phase 1):** applied: the checkpoint row appends no configuration field and no field to an event or a snapshot row (`WorldRestored` is a new event); the pinned hash does not move, `events-one.txt` and `one.positions.txt` do not move, and `testdata/golden/off/one.txt` gains the one digest line of N-294 (plan 2-2 D257), which is not a module's append. A standing rule; left open.
 - **Update (2026-11-12, plan 2-28 review):** read: the payroll form leaves no trace while off (`PayrollBP`, `Hireable` and the module hashed only when on; `PayrollPaid` is a count-and-money event never emitted off; the all-off hash and `golden/off` are unchanged, FR-EMP-079). Left open.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG's appended fields leave no trace while it is off (`AgentState.Membership` is a `{Member bool; Body BodyID}` group whose zero value is no membership; every event field appended is a count). Left open as a standing rule.
 
 ### N-218 The Stage 0 field set and the hash rule that goes with it
 
@@ -1581,13 +1593,6 @@ PR description.
 - **Note:** `spec-calibration.md`'s registry needs rows or groups for the new owner-table rows (`Scale` of `World` against `Scale` of `Group`, `Upkeep` of `Role`, `Yields`, the element-type rows) and a group for `Modules.Estates` (S-CFG01 lists 24 names). `doc/specs/models/clb/registry.py` still holds the old path spellings (`resources.*`, `demand.*`, `module.external.*`, `modules.transport.modes.*`) and is owed a respelling by the models' owner.
 - **Update (2026-10-13, minor gaps of the Stage 0 audit):** applied in part. `models/clb/registry.py` is respelled (`modules.resources.*`, `modules.demand.*`, `modules.transport.mode.*`, `modules.external.node.*`, `modules.tenure.term.*`) and re-run in Docker; the path and flag checks pass. `spec-calibration.md` S-CFG01 and 6.3 now list `Estates` as the last pointer (23 names: the owner table has no pointer row for `Demand` and `MoneySupply`, which are scopes of S-DEM01 and S-MON01), and FR-CLB-002 reads `RegionTaste` and `Taste.Role` as owner rows. **Still owed:** four coverage checks of the registry fail against the live owner table (`registry.out` records FAILED): the element-type, `Config.Edges`, `RegionPrices`, `WarmStart`, `Yields`, `World.Scale`, `JobSpec`, `Month`, `Season` rows each need a class, a stage, the flags `in` and `chk` and an owner section, which is a classification decision per field and not a respelling; the groups still use the old scope tokens; the CFG 3.7 names `Days` and `InProgressBP` and the nested `Scale` have no scope. Run the script as `docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v $PWD/doc:/d:ro -w /d/specs/models/clb python:3-slim python registry.py`.
 - **Update (2026-11-09, plan 2-21 Phase 1):** applied, to be confirmed by the supervisor: the owner pairs without a key or group field are classified (groups S-CAL02, S-CAL03, S-PRO03 to S-PRO09, S-RES01, S-RES07, S-SCL03, S-VIA04 to S-VIA08, S-POP03 and the rescoped S-REG01, S-PRO05, S-VIA01, S-DEM01 to S-DEM03, S-MON01, S-CFG01), the registry-only scope tokens now spell the owner table's (`Output`, `Tool`, `WantItem`, `YieldProfile`, `Config`, `MoneySupply`), and `models/clb/registry.py` prints no FAIL (`registry.out` regenerated). The owner table now says `WorldParams` where the registry says `World` (N-329). Close when the supervisor confirms the classes.
-
-### N-221 STO confirms the file layout of its base room and role rows
-
-- **Areas:** STO, CFG
-- **Raised:** 2026-10-12, `spec-config.md` 6.2.1 (N-102, closed).
-- **Note:** `spec-storage.md` states only `[modules.storage.class.<id>]` (7.3). Rule 6.2.1 of CFG derives `[modules.storage.base]` (mass, bulk) and `[modules.storage.role.<id>]` (stores, base). STO confirms or restates them in its own section.
-- **Update (2026-10-18, plan 1-10 Phase 1):** read, not touched by this row. Left open.
 
 ### N-222 The cost of a reseed at every draw site is measured on paper only
 
@@ -1630,18 +1635,20 @@ PR description.
 
 ### N-226 The creation position of the boundary accounts of the other module reasons
 
-- **Areas:** WLD, LED, DEM, TRN, RSK
+- **Areas:** WLD, LED, DEM, TRN
 - **Raised:** 2026-10-13, `spec-ledger.md` 3.4.2 and `spec-world.md` 5.2 (Phase 1 of the ledger row).
 - **Note:** `spec-world.md` 5.2 had rows for the built-in reasons (1), the declared flows (2) and the `outside_*` reasons (3), and none for the other faucet and sink reasons that a module owns: `want_consumption` (DEM), `haul_use` and `transit_use` (TRN) and `loss` (RSK). Row 3a is added: after the `outside_*` accounts and before the estates, in the order of the `Modules` pointers, and within a module as the built-in group is ordered (money reasons first, then goods commodity-major). This is a proposal of the ledger row, because the account IDs of a world with such a module on depend on it and no module is built yet. Each of the three module specs confirms it, or says another place, in the change that builds its file (architecture.md 2.10.5: appended, never inserted); until then the position is not saved by any checkpoint. A reason that a module has in the goods form only creates one account per commodity, as the built-in group does.
 - **Update (2026-10-16, plan 1-5 Phase 2):** read for the ledger additions; left open (not this row's). `Discard` uses only boundary accounts of the built-in group (`recipe_output` and `disposal`, created at construction in the order of `spec-ledger.md` 3.4.2); it adds no account and no module reason.
 - **Update (2026-10-20, plan 1-11 Phase 1):** Leave open. The slice has no module reason: the world creates the accounts in the order of WLD 5.2 rows 1, 4 and 6 and leaves rows 2, 3, 3a, 5 and 5a to the modules.
 - **Update (2026-11-09, plan 2-12 Phase 1):** Applied for the transport module (D444): with the module on, the boundary accounts of `haul_use` and `transit_use` are opened at construction at row 3a, goods commodity-major, in `Modules` pointer order (Demand before Transport). The note stays open for RSK's `loss`.
+- **Update (2026-11-18, plan 3-rsk Phase 1):** applied for RSK, which leaves the areas: the boundary accounts of `loss` are opened at row 3a after the credit module's reasons, goods commodity-major, in the order of the `Modules` pointers; the reason is a goods sink with code 36 in the ledger registry (`spec-ledger.md` 7.2, `spec-world.md` 5.2 row 3a).
 
 ### N-227 Edits to CRD from the ledger row: `MarkOverdue` and a `Settle` of 0
 
 - **Areas:** CRD, INS
 - **Raised:** 2026-10-13, `plan-phase-1-1.md` (git history, `2abbe62^`) D9 and Phase 1 deliverable 1b.
 - **Note:** The owner accepted two recommendations and `spec-credit.md` is amended in this change: (i) CRD 8.5 had the settlement set `Overdue` and none of the five operations of 3.2 did, so a sixth ledger operation `MarkOverdue(claim, tick)` sets it (atomic, refused with `ErrUnknownClaim`, and, beyond the plan, with `ErrClaimShape` for a `tick` below the claim's `Due`, so that `Overdue` is -1 or in `[Due, tick)` by construction, CRD 17.5; an `Overdue` already set is left as it is); (ii) a `Settle` with one part 0 skips that transfer, because a transfer of 0 is refused by `spec-ledger.md` 4.2, and both parts 0 is `ErrInvalidAmount`. Edited: CRD 3.2 and 3.2.1, 8.5 (item 2), FR-CRD-003, 032 and 034 (the rows that count the operations or set `Overdue`), the edits table and the home table; LED 10, FR-LED-063 and 16. Still owed: the models of CRD were not re-run (in Docker only): `doc/specs/models/crd/loans.py` sets `over` as a field write (line 83, which is `MarkOverdue` in the library) and `doc/specs/models/crd/alloc.py` draws random operations on a mini ledger (`Lend`, `Settle`, ...) with no `MarkOverdue` and, to check, a `Settle` that may be given a part of 0 (legal now, and both parts 0 is not); `spec-insurance.md` 9.2 and FR-INS-004 name `Obligate` only and need no edit; `spec-integration.md` 13.2 (`ForgiveClaims` uses `WriteOff`) is unchanged. The ledger code of the six operations is Phase 5 of the plan.
+- **Update (2026-11-19, plan 3-ins Phase 1):** read: INS owes nothing here; `MarkOverdue` is CRD's and `Obligate` needs no edit. Left open.
 
 ### N-228 A module's items in the tradable set have no touch point
 
@@ -1726,6 +1733,9 @@ PR description.
 - **Update (2026-10-20, plan 1-11 Phase 1):** Read. The world holds no per-agent field of a module; row 7 builds the unexported agent with the fields no module owns, and the checkpoint writes the rest (Stage 2). Left open.
 - **Update (2026-10-23, plan 2-2 Phase 1):** read: the checkpoint row writes the hosted fields in the agent record and adds none to the agent type. Left open as a standing rule.
 - **Update (2026-11-11, plan 2-11, plan 2-14 audit):** POP keeps the death carry in the module's slice (plan 2-11 D423). The frozen own-use flag of an agent on a journey now has a behavioural test, `TestJourney_SkippedByOwnUseFlagStep` (FR-SUB-010); plan 2-24 need not build it. Left open.
+- **Update (2026-11-13, plan 3-skl Phase 1):** read: the traineeship state is in the module's slices (`w.skills`), the agent type gets no field. Left open as a standing rule.
+- **Update (2026-11-18, plan 3-org Phase 1):** applied for ORG: the membership is a pair of slices of the module (`member`, `memberRegion`, indexed by agent slot) saved in the agent tail of tag 3; the agent type gets no field. Removed with the code (plan 3-org PR B).
+- **Update (2026-11-18, plan 3-org PR B):** built: the membership is `member` and `memberRegion` in `institutions.go`, saved in the agent record of tag 3 by `institutions_report.go` and read back by the restore; `agent.go` gained no field. Kept open as the standing rule for the modules still to come (the earlier line said to remove it with the code; it is not removed because it binds each module's PR).
 
 ### N-245 A tunable a module's default rule reads joins the view's Tunables group
 
@@ -1840,16 +1850,6 @@ PR description.
 - **Note:** With the demand module the goods rows are `>= lambda * D + W` and the right-hand side is negative, so the slice's simplex (every right-hand side non-negative) has no basic feasible start. `internal/steady` takes the fixed term per goods row and rejects a non-zero one until the demand row adds the first phase in its own PR. `one-demand` is DEM's pack.
 - **Update (2026-10-17, viability edits):** read; unchanged. Left open for the demand row.
 
-
-
-### N-264 Stage 3 `skills.go` appends the queue rule and the `Apply` emission
-
-- **Areas:** SPN, SKL
-- **Raised:** 2026-10-17, `plan-phase-1-9.md` (git history, `2abbe62^`) (D111, coordinator ruling Q2).
-- **Note:** The slice builds only the tool half of SKL: the inequality of `spec-skill-barriers.md` 2.5 (`ToolPrice`, `CapitalReturn` in the view) is in `internal/occupation`. `DecideApply` is not declared in the slice (SPN 3.3, plan 1-9 O10); a role with `TrainingTicks` above 0 is never entered by review, rung 1 or replacement, which is what SPN 6.2 says when no queue exists. `skills.go` (Stage 3) appends the queue-discounted rule of SKL 4.5 (`C_train`, `q_w`), the view fields `Surplus`, `QueueAhead`, `Trainers`, `MaxTrainees`, `InTraineeship`, the `Apply` emission for a weight-1 agent, the refusals `in_traineeship` and `needs_weight_one`, and the cause `traineeship`, all appended in module order.
-- **Update (2026-10-17, spawner edits):** the tool half is written in `spec-spawner.md` and `spec-skill-barriers.md`; `DecideApply` is not declared in the slice, and SKL appends it with the `Apply` emission (O10, ruled (a)). Left open for Stage 3 `skills.go`.
-- **Update (2026-10-18, plan 1-9 exit gate):** built as planned: `internal/occupation.CapitalOK` is the tool half, `DecideApply` is not declared, a role with `TrainingTicks` above 0 is never entered. Left open for Stage 3 `skills.go`.
-
 ### N-265 The renewal carry and the three runs are the world's state
 
 - **Areas:** SPN, WLD, CHK
@@ -1871,16 +1871,13 @@ PR description.
 
 - **Areas:** SPN, SET, SUB, POP, MIG, SKL
 - **Raised:** 2026-10-17, `plan-phase-1-9.md` (git history, `2abbe62^`) (D112).
-- **Note:** The slice view and decision hold only what the slice uses. Appended by their module, in module order: SET `Role.Needs` (folded into `Closed`), `Headroom`, `NoLimit` and `EntryLimited.RoleCeiling`; SUB `OwnUse` (read-only) and the reset of `OwnUseJobs`; POP `PopBirths`, `PopDeaths`, the births and deaths entries and the effective `Renewal` of 0; MIG the refusal `on_journey` and the `RoleSince` of an arrival; SKL as N-264. The `Cause` constants `population`, `births` and `traineeship` are appended after the existing six in `event.go`, and the reasons `in_traineeship`, `on_journey`, `needs_weight_one` after the six of the slice; nothing is inserted (architecture.md 2.10.5).
+- **Note:** The slice view and decision hold only what the slice uses. Appended by their module, in module order: SET `Role.Needs` (folded into `Closed`), `Headroom`, `NoLimit` and `EntryLimited.RoleCeiling`; SUB `OwnUse` (read-only) and the reset of `OwnUseJobs`; POP `PopBirths`, `PopDeaths`, the births and deaths entries and the effective `Renewal` of 0; MIG the refusal `on_journey` and the `RoleSince` of an arrival; SKL as built in plan 3-skl (N-264, settled). The `Cause` constants `population`, `births` and `traineeship` are appended after the existing six in `event.go`, and the reasons `in_traineeship`, `on_journey`, `needs_weight_one` after the six of the slice; nothing is inserted (architecture.md 2.10.5).
 - **Update (2026-10-18, plan 1-9 exit gate):** the slice view, decision, `Refusal` and `Facts` carry only slice fields; module fields are appended with their module. Left open.
 - **Update (2026-11-09, plan 2-14 Phase 1):** MIG: `on_journey` (a `Refusal` after the existing values, a `region_bound` obligation) and the `RoleSince` of an arrival are built in plan 2-14 Phase 5; the tree has `offStage`, `regionBounds.add` and `reseedAtArrival` for it. Left open for SET, SUB, POP, SKL.
 - **Update (2026-11-11, plan 2-11):** POP fields `PopBirths`, `PopDeaths` and the effective `Renewal` 0 are appended in plan 2-11. Left open.
-
-### N-305 When SKL appends `DecideApply`, SPN 6.2 and 6.3.0 must be re-read
-
-- **Areas:** SPN, SKL
-- **Raised:** 2026-10-17, WP5 report of the owed-edits job.
-- **Note:** `spec-spawner.md` 6.2's training rule (a role with `TrainingTicks` above 0 is never entered) and the counts of 6.3.0 hold only while no queue exists. The change that appends `DecideApply` (N-264) re-reads both and edits them in the same change.
+- **Update (2026-11-13, plan 3-skl Phase 1):** applied for SKL (the refusals `in_traineeship`, `needs_weight_one`, `needs_traineeship`, `already_queued` and the cause `traineeship`, appended in module order, plan 3-skl); keep for SET.
+- **Update (2026-11-14, plan 3-set Phase 1):** read; left open for SET until PR C appends `RoleView.Headroom`, `NoLimit` and `EntryLimited.RoleCeiling`.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG adds a second source of the limit and no field (`Headroom`, `NoLimit`, `EntryLimited.RoleCeiling` and `PopulationChanged.BirthsCeiling` are SET's). Left open for SET.
 
 ### N-306 The census formula is pinned against `one`: the work share cancels
 
@@ -1954,19 +1951,13 @@ PR description.
 - **Raised:** 2026-10-23, plan 2-1 Phase 2.
 - **Note:** Under `-race` the scenario tests run `scenarioSeedCount()` seeds (`raceSeeds`, now 1), `TestInvariants_Packs` runs `invariantSeeds(tc.seeds)` and `TestDeterminism_SameBytes` runs `detCases(true)`; the full set runs without `-race`; `-update` is refused under `-race`; the gate is two runs, R (`go test -race -timeout 60m ./...`, reduced seeds) and F (the non-race atomic-coverage run, all seeds; `testing.md` 9.1). A row that adds a long scenario uses `scenarioSeedCount()`, a row of `invariantTable` calls `invariantSeeds`, and a test that skips under `raceEnabled` starts with a prefix of `gateFPrefixes`. **Settled (owner, 2026-10-23, D231):** with atomic coverage under `-race` gate R took 48 min (one seed) to 58 min (two) against the 30 min budget, because fixed-cost tests dominate; R was split from the coverage run: R is 160 s, F 15 min. The allocation test runs under `-race` alone (70 allocations per `Step` with or without coverage; the constant 113 is loose). Close this note when a row has used `scenarioSeedCount()` and `invariantSeeds`.
 - **Update (2026-10-23, plan 2-2 Phase 1):** read: the fork matrix and the two-architecture test of plan 2-2 use `scenarioSeedCount()` and the `gateFPrefixes` names. Left open.
+- **Update (2026-11-18, plan 3-org Phase 1):** read: ORG's multi-seed tests skip under `raceEnabled` and carry `gateFPrefixes` prefixes (`TestScenarioORG*`, `TestDeterminism_Institutions*`, `TestGolden_Institutions*`, `TestCheckpoint_Institutions*`, `TestFork_Institutions`, `TestEmptyModule_*`). Left open as a standing rule.
 
 ### N-316 A module's checkpoint section is appended by a fixed protocol
 
 - **Areas:** CHK, CODE
 - **Raised:** 2026-10-23, plan 2-2 D243.
 - **Note:** A module's checkpoint section is appended to `checkpointSections` (`checkpoint_sections.go`) at its tag, with its `saveX` and `loadX` in its own root file over `internal/codec`; its tag is deleted from `notBuiltSections`; its cross-checks are appended to `checkpointCross` in the order of step 7 of CHK 6.2; its fork-at-N test calls `forkAtN` (D258) with its overlay; its restore-failure cases are added to the restore tests. Nothing already in the table is renumbered or moved, and the layout follows CHK 4.1.4 (sparse) and R10 (one spelling). A test compares the table with the tags, names and "Present when" cells of CHK 4.2.
-
-### N-317 Tags 10 and 11 are written as zero-row skeletons
-
-- **Areas:** CHK, SKL
-- **Raised:** 2026-10-23, plan 2-2 D244.
-- **Note:** The checkpoint change writes tag 10 as four counts of 0 (trainees, trainers, queued rows, warn-run rows) and tag 11 as one count of 0 (CHK 4.2.8, applied). The owner (SKL, REG) replaces the writer and the reader and keeps the skeleton as the prefix of its layout, so a world with no row keeps its bytes and the digest does not move when the owner lands.
-- **Update (2026-10-25, plan 2-3 Phase 8):** REG's half is done and settled: `saveRegions` and `loadRegions` (`regions_status.go`) replace the tag 11 skeleton with the real layout (count, then `From`, `To`, `Closed`, `FactorBP` in ascending `EdgeID`), the count 0 being its prefix, so no fixture and no digest moved. The decoder refuses an unknown edge, a row not above the one before, a default row and a factor outside `[1, MaxEdgeFactorBP]`. Tag 10 (SKL) stays open.
 
 ### N-318 The golden digest moves with every rebalance of a pack
 
@@ -2035,13 +2026,15 @@ PR description.
 - **Reading of D367 and what resumes the ladder:** "equal with the median households at least 10% of the start higher" was read as higher by 10% of the start (60 households). Under the relative reading R1 improves, the counter is 2 after R4, and the ladder resumes at R5 on R1: data as in the R1 row above, then `world.upkeep` staple 3 with every `reference_price` and `reference_basket` re-derived so FR-CUR-020 holds. D369 says it is not re-run without an owner ruling that names it; the harness was a scratch test (not kept). R1 needs E0 (the spring-only crop leaves the pack for `overlay/seasonal.toml`).
 - **Also open from the stop:** `expected/one.scenarios.txt` is stale (Stage 1 sign-off exception, `roadmap-v1.md`); the Stage 2 criterion "passes the version 1 bands of STY on `five.toml`" has no rebalanced `five` behind it (`five` collapses, `expected/five.toml` records it); plans 9 onward run on the unchanged packs. N-312 points (1) and (2) and N-314 stay open and point here.
 
-
 ### N-327 Presets 22 to 25 of the indicators are built with EMP and RSK/STO
 
 - **Areas:** IND, EMP, RSK, STO
 - **Raised:** 2026-11-09, plan 2-18 D560.
 - **Note:** `Unemployment`, `WageBill`, `Employment` and `Losses` (rows 22 to 25 of `spec-indicators.md` 9.1, FR-IND-056 to FR-IND-059) need events and a reason that do not exist before Stage 3 (`LabourRound`, `StoreLoss`, the `Lost` fields, the reason `loss`). The plan of EMP and the plan of RSK/STO each add, in the same change, their `Observe` case in `indicator/tally_observe.go`, the tally rows, the preset and its tests; the roadmap rows name them.
 - **Update (2026-11-12, plan 2-28 Phase 1):** the payroll form emits `PayrollPaid`, not `LabourRound`, so presets 22 to 25 stay with the hire form and Stage 3. Left open.
+- **Update (2026-11-18, plan 3-emp Phase 1):** read: the three presets of the hire form (`Unemployment`, `WageBill`, `Employment`) are built in PR 6 of plan 3-emp, with the `LabourRound` case of `indicator/tally_observe.go`; `Losses` stays with RSK and STO. Left open.
+- **Update (2026-11-18, plan 3-rsk Phase 1):** the `Losses` leg (row 25, FR-IND-059) is built in plan 3-rsk PR C, in new files of `indicator/` (N-376); the EMP leg (rows 22 to 24) stays. Left open.
+- **Update (2026-11-19, plan 3-rsk PR C):** the `Losses` leg is built (`indicator/loss.go`, `indicator/tally_loss.go`, FR-IND-059); rows 22 to 24 stay with EMP. Left open (see N-380).
 
 ### N-328 `internal/measure` imports `internal/checked`
 
@@ -2066,6 +2059,7 @@ PR description.
 - **Areas:** EXP, CFG, CLB
 - **Raised:** 2026-11-09, plan 2-20 D604.
 - **Note:** `config.Parse` takes at most `MaxDocuments` (16) documents, and `spec-experiments.md` 3.3.2 makes one document for each change and each `Docs` of every level, so a point that sets more than `16 - len(Base)` paths is refused by the loader. `Validate` returns `ErrOversize` for it (13.2). A screen of every knob (one factor per knob, `spec-calibration.md`) cannot run until `MaxDocuments`, the document rule or `MaxFactors` changes; plan 2-21 must not assume the screen of EXP 12.4.2 runs at 16 knobs.
+- **Update (2026-11-27, Stage 3 all-on pack):** applied in part: `MaxDocuments` is 64 (owner decision of 2026-11-27, `spec-config.md` 4.1), because the all-on pack is 34 documents; a point that sets more than `64 - len(Base)` paths is still refused, so a screen over a base of the all-on pack has 30 documents for its factors and a screen of every knob still does not fit. Left open for plan 2-21's screen.
 
 ### N-333 `DefaultStrategy.TradeWith` is the seam for a strategy that plans something other than a recipe
 
@@ -2096,6 +2090,7 @@ PR description.
 - **Areas:** REF, CODE
 - **Raised:** 2026-11-10, plan 2-24 D683 (proposal 5).
 - **Note:** `testdata/chains/all/` and `allLayers` (`all_pack_test.go`) are the composition of the version 1 modules on `five`: the overlays of `trade-five`, `faucet`, `population`, `transport-five`, `resources-five`, `information-five`, `external`, `migration` and `estates` as they are, and `all/demand.toml`, `all/subsistence.toml` and `all/merchants.toml` retargeted to five regions. A module added later appends a layer to `allLayers` (and to `allWarm` in `config/expected_test.go`, which `TestAllPack_LoadsAndValidates` ties to it by the hash) and moves `golden/all/`, `expected/all.toml` and `format-1-all.*` once. The warm start is that of the modules-off `five`: the roles the layers add (`treat_maker`, `comfort_maker`, `carrier`, `broker`) have no warm row.
+- **Update (2026-11-27, Stage 3 all-on pack):** applied: the fourteen Stage 3 modules are layered (skill, settlements, `all/storage.toml`, employment-hire, tenure, polity-governed, credit, `all/risk.toml`, risk-store, infrastructure, cover, cover-store, fiscal, `all/fiscal.toml`, institutions, policy, saving, technology: 18 layers after `overlay/estates.toml`, 34 documents), and `golden/all/`, `expected/all.toml` and `format-1-all.*` moved once (the commit that records them has the explanation of testing.md 7.2). The three retargets exist because the overlays were written for another pack: the grower room for `five`'s start stock, the route rows for an edge `five` has, a payout name that collided with the faucet's flow ID. Left open as a standing rule for a module added after Stage 3.
 
 ### N-337 Scenarios S35 and S73 to S76 are assigned and have no test
 
@@ -2133,6 +2128,7 @@ PR description.
 - **Areas:** REF, CODE
 - **Raised:** 2026-11-11, plan 2-24 Phase 3 (examples/realm).
 - **Note:** `examples/realm/pack/cold/` and `modules/` are the output of `pack/rename.sh` over `testdata/chains/` (`base`, `lines`, `five` and the all-on layers of `allLayers`). `TestExamples_PackCopiesAgree` guards the byte copies only (the warm document and the expected figures); a change to a root layer is not seen by the realm until someone runs the script, and a layer added to `allLayers` needs a line in the script. A root test that renames the layers in Go and compares bytes would close it (it would need the same drop of comments and the same schema-key rule as the script).
+- **Update (2026-11-27, Stage 3 all-on pack):** left open, and wider: the Stage 3 layers of `allLayers` (including `all/storage.toml`, `all/risk.toml` and `all/fiscal.toml`) have no line in `pack/rename.sh`, and the realm pack stays at the 16 layers of the version 1 modules.
 
 ### N-344 `expected/five.scenarios.txt` is written by the stable run of `five`, which is PR D
 
@@ -2166,6 +2162,7 @@ PR description.
 - **Areas:** POP, SET
 - **Raised:** 2026-11-11, plan 2-11.
 - **Note:** `PopulationChanged.BirthsCeiling` and the `Needs` half of FR-POP-007 are tested when SET lands.
+- **Update (2026-11-14, plan 3-set Phase 1):** read; left open until SET PR C tests `BirthsCeiling` and the `Needs` half of FR-POP-007.
 
 ### N-349 A warning that counts needs a count and a log key
 
@@ -2253,6 +2250,8 @@ PR description.
 - **Areas:** EMP
 - **Raised:** 2026-11-12, plan 2-28 Phase 1 (`spec-employment.md` 24); narrowed 2026-11-12, plan 2-28 Phase 3.
 - **Note:** The payroll form owed the position, the catalogue rows (`PayrollPaid`, `economysim.payroll.paid`), the reason `wage_pay` and the pooled-wage hook; Phase 3 built them (`p41bPayroll`, `internal/ledger.WagePay` with the row agent to agent, rank and code 23). What stays owed: the hire form appends `MaxOpen` to `Employment` and the hire block to `Employer` with the next free ids, adds the pairing escrow to agent to the `wage_pay` row of `internal/ledger` (the spec row already names both), and does not reuse `PayrollBP` for `WorkerShareBP`.
+- **Update (2026-11-18, plan 3-emp Phase 1):** applied in the spec, not yet in code: `spec-employment.md` 13, 24.3 and `spec-config.md` 8.2.2 take the next free ids (`Employment.Hire` 1, `MaxOpen` 2; `Employer.Recipes` 2, `MaxHires` 3, `WorkerShareBP` 4, `HireYieldBP` 5) and `PayrollBP` is written only when non-zero (N-371). The `wage_pay` row takes the second pairing in PR 3. Left open until PR 3.
+- **Update (2026-11-18, plan 3-emp PR 2):** the ids are in code (`hash.go`, `pairsEmployment`, `pairsEmployer`) and pinned by `TestHash_EmploymentHireEncodingPinned`; `PayrollBP` is written only when non-zero. The `wage_pay` pairing is still PR 3 (codes: N-429).
 
 ### N-356 The payroll-aware solver: what it assumes and where it stops
 
@@ -2260,7 +2259,820 @@ PR description.
 - **Raised:** 2026-11-12, plan 2-29 Phase 1 (`spec-viability.md` 5.6, ADR 0012).
 - **Note:** (1) Hypothesis H-P: payroll moves money, not goods, so only the duals change. **Outcome of its falsifier (plan 2-29 Phase 4, trial T1, 2026-11-12): FALSIFIED on the pre-declared reading.** The census was the payroll-aware solver's balanced one (cook 210, forester 138, grower 133, maker 33, refiner 31, digger 25, comfort 15, treat 15; income 10 395 to 10 742 bp, spread 1.03). Cooks kept 38% of that census at tick 600 (81, 80, 79, 78 of 210 on seeds 101 to 104; 100 to 107 already at tick 100, the exodus is in window 0 by distress and review), so 0 of 4 seeds kept 90% (bar: 3 of 4). The receipts model A1 held (measured `PayrollPaid.Due` 97.5% of the static receipts over ticks 1 to 10, FR-VIA-066), so the premise that failed is that the seeded duals are the steady state the occupation review sees, not the receipts. What the payroll-aware solve did do: households 597 to 600 of 600 at tick 1 600 on all four seeds and no extinct role (E2 lost 18% to 28%), but 481 on seed 103 at tick 2 200, non-cook unfed 34% to 38%, cooks 10.7% to 12.3% of households holding 43% to 65% of the money, prices 37% to 47% of reference. The plan's rule stopped the ladder at T1; the supervisor decision D-P5 ran T2 to T6 anyway, because the claim is judged on outcomes and a trial costs seconds. **H-P stays falsified through T6: the cooks hold 29% to 45% of the solver's census at tick 600 in every trial (T6, the pack `payroll`: 64 to 83 of 223).** The solver's census is the static payroll-aware balance, not the simulation's equilibrium; what carries the household count is the payroll module (T6 with the module off collapses), not the solver. See N-352, route 3 and the owner decision of 2026-11-13 (the limitation is accepted, not cured). (2) Assumption A1: the static receipts of a payer are its net sales (net output less its own households' upkeep) at the duals; it is tested against the measured `PayrollPaid.Due` within 10% (FR-VIA-066). (3) The re-solve covers a programme with no lanes, no nominal seed (N-085) and no recipe shared with another role (N-306); otherwise the payroll-free duals stay and `PayrollInfeasible` says `unsupported`. (4) The re-solved duals may be non-unique per commodity like any dual (N-311): only the global flags exist. (5) The claim of FR-REF-045 is a household-count claim about the pack `payroll` on seeds 101 to 104 (met; partial beyond them: 25 of 30 on seeds 1 to 30), `in sample` (N-135), not "stable" (N-027, N-339) and not FR-REF-042; the static gates FR-REF-043 and 044 do not mean stability (N-325). (6) The layers of `payroll` sit on `one-demand`, not `five`: they do not join `allLayers` (N-336). (7) The hire form must not reuse `PayrollBP` (N-355).
 
+### N-357 A guarded hook call in a fan-in can break the Lizard limit
+
+- **Areas:** STO, LND, CODE
+- **Raised:** 2026-11-13, plan 3-sto Phase 1 (E1, measured with `lizard -l go -C 10 -a 8 -L 100 -w`).
+- **Note:** `fillAgentView` and `removeAgent` of `fanin.go` are at CCN 10 today, one guarded call (`if w.x != nil`) from the limit of N-243; `ckLines` of `transport_request.go` is at 9, `plannedRecipe` of `strategy_default.go` at 9, `limitList` of `production.go` at 9, and `ckProvisioned` of `transport_request.go` is already at 11. Every Stage 3 module that adds a guarded call to one of them, as ADR 0010 allows, forces a refactor first (a fixed-order table of module fillers called in a loop, or a split by concern) in the same change. The first module to need it makes it, in its own commit before the hook; the others reuse it.
+- **Update (2026-11-14, plan 3-lnd Phase 1, E3):** measured at `d996592` with the same command: `startJob` (`phase_production.go`) is at CCN 10, `removeAgent` at 10, `limitList` and `start` of `production.go` at 9, `consider` and `plannedRecipe` of `strategy_default.go` at 9, `checkpointCross` of `checkpoint_restore.go` already at 14. LND's hooks H3, H11 and H12 land there, so PR 3 and PR 4 of plan 3-lnd start with refactor-first commits; the first of STO and LND to land does the `removeAgent` one.
+- **Update (2026-11-18, plan 3-emp Phase 1, E8):** measured at `de1b1a9` with `lizard -l go -C 8 -a 8 -L 80`: `positionsProduce` and `positionsTail` of `tick.go`, `fillAgentView` of `fanin.go` and `auditModules` of `moneyflow.go` are at CCN 10; `classWithoutIncome` and `workAgent` at 9; `startJob` (the closure at `phase_production.go:400`), `removeAgent`, `moveAgent` at 8; `p27Start` at 4, `takeRole` at 4. The local run does not list `start` and `limitList` of `production.go`. Plan 3-emp budgets a refactor-first commit for each function at 10 before its hook (PR 3: `positionsProduce`, `auditModules`; PR 5: `fillAgentView`, `positionsTail` if P2.8b lands there).
+
+### N-362 A decision to acquire a title is SAV's, with CRD's credit
+
+- **Areas:** SAV, CRD, AGT
+- **Raised:** 2026-11-14, `spec-land.md` 18.1 (a), plan 3-lnd Phase 1.
+- **Note:** The decision to buy a title calls `TransferTitles` and is made by SAV; a loan of CRD funds the money of the call, and no title is pledged in version 1 (`spec-credit.md` 3.5). It needs a field in the plan a `Strategy` returns, and `TradePlan` has none (see N-156).
+- **Update (2026-11-19, plan 3-sav PR 1):** read: same gap as N-156, nothing built in the saving module; `TradePlan` still has no `TitleBids`. Left open.
+
+### N-363 MIG's estimate of a destination's income reads neither rent nor title
+
+- **Areas:** MIG, INF
+- **Raised:** 2026-11-14, `spec-land.md` 7.2.2 and 18.1 (b), plan 3-lnd Phase 1.
+- **Note:** A rumoured rent would be a second kind of rumour (INF) and a destination's estimate would then have to read it (MIG). Version 1 has neither.
+
+### N-364 The steady-state programme has one row per endowment, with no split among roles and no rent circuit
+
+- **Areas:** VIA, CLB
+- **Raised:** 2026-11-14, `spec-land.md` 12 and 18.1 (c), plan 3-lnd Phase 1.
+- **Note:** The split of an endowment's row among roles and the money circuit of a rent are not in the programme; the dual `Rent` is the guide of the posted rent only (`spec-land.md` 5.6). Same family as N-158, N-146 and N-165.
+
+### N-365 SKL: the Warn covers a negative gain only, and `Held` waits for the headroom
+
+- **Areas:** SKL, SET
+- **Raised:** 2026-11-14, plan 3-skl PR B2 (observability review of PR B1).
+- **Note:** The `Warn` "no places open" of `spec-skill-barriers.md` 8.3 is emitted for a queue kept waiting by a negative gain only (FR-SKL-022). A queue kept waiting for want of a trainer (no agent of the role holds a free place) has no `Warn`: it is the Debug line "traineeship refused" with the reason `no_trainer` and the snapshot (`Trainers` 0 or `Places` 0 with `Queue` above 0). Widening the `Warn` to `no_trainer` is a spec decision for the owner. `RoleRow.Held` is 0 until a module limits the headroom of a role (`skills.headroom`, SET and ORG): the module that sets the hook computes it, and must restore it (a held trainee is saved, so a restore can derive it).
+- **Update (2026-11-14, plan 3-skl PR B2):** built as the spec says; the owner has not decided on the widening. Left open.
+
+### N-367 CRD: the default borrower's term is clamped to `MaxCreditTerm`
+
+- **Areas:** CRD
+- **Raised:** 2026-11-17, CRD PR 4 (owner decision of the supervisor, `phase-3-decisions.md`).
+- **Note:** `DefaultBorrow` asks for the principal of the whole horizon `H` but a term of `min(H, MaxCreditTerm)` (`spec-credit.md` 10.2), so a huge `SlackTicks` no longer makes a request that admission refuses `invalid_term`. The claim then falls due before the cash of a job longer than the bound arrives: a pack that sets `SlackTicks` that high accepts the overdue cycle. Left open for a pack-level check (a `SlackTicks` plus the longest recipe above `MaxCreditTerm`) if one is wanted.
+
+### N-368 CRD: the directive's `Borrow` and `Lend` are saved in the agent record
+
+- **Areas:** CRD, CHK
+- **Raised:** 2026-11-17, CRD PR 4.
+- **Note:** `spec-checkpoint.md` 4.2 tag 3 and `spec-credit.md` 17.1 now list the two fields that `saveDirectiveCredit` writes after the directive, only with `Modules.Credit` on. Any later module that adds a field to `Directive` must add its own group the same way (written only with its module on) so the bytes of format 1 do not move.
+
+### N-381 The hire-formation check `no_facility` needs the hire form
+
+- **Areas:** AGT, EMP, CAP
+- **Raised:** 2026-11-18, plan 3-cap Phase 1, `spec-infrastructure.md` 5.1.2 and `spec-employment.md` 5.5 (edit 27 of CAP 19.2).
+- **Note:** the formation checks of a hire of a recipe that `Needs` a site (the bound `committed_c + m` on the employer's capacity, and the reason `no_facility`) have no caller until EMP builds the hire form; the payroll form hires nothing. CAP builds the per-principal counter and one method, `facilityRoom(principal, class)`, with a unit test; EMP wires it into its formation and adds the spec rows of its edit 27.
+
+### N-383 The capacity row of the viability programme for a `Needs` recipe
+
+- **Areas:** VIA, CAP
+- **Raised:** 2026-11-18, plan 3-cap Phase 1, `spec-infrastructure.md` 13.4.
+- **Note:** CAP builds only the warm-start `ErrNotViable` for a `Needs` recipe with no facility and the informational `FacilityDecay` report. The row of the programme (a recipe is runnable in a region only where an initial facility exists, bounded by the sum of `cap` per execution) changes `internal/steady`, the exact solver, and waits for its own change with its own proof.
+
+### N-384 `positionsTail` is split once, by whoever lands first
+
+- **Areas:** CODE, WLD, LND, TEC, SAV, CAP
+- **Raised:** 2026-11-18, plan 3-cap Phase 1, `tick.go`.
+- **Note:** `positionsTail` is at the Lizard limit (CCN 10). P8.3a (LND PR 5), P8.3b (CAP) and the later P8.1a and P8.1b hooks each add a guarded call to it, so the function is split once, as `positionsFlows` was, into the part from P5 to P7.2a and a new `positionsClose` for P8.1 to P8.4, in source order. Whoever lands second rebases onto the split and does not repeat it.
+
+### N-385 `FacilityChanged` kind `adjusted`: a loss of capital by RSK, and the metric
+
+- **Areas:** CAP, RSK, OBS
+- **Raised:** 2026-11-18, plan 3-cap PR 2, `spec-infrastructure.md` 11.2 and 14.1.
+- **Note:** an `AdjustFacilities` entry that changes a condition without ruining it emits `FacilityChanged` of kind `adjusted`, cause `consumer`, in either direction (owner decision, Q-A). RSK's loss of capital (open question 7 of CAP) goes through this call and so produces `adjusted` events, not `repaired`. `economysim.facility.count` ignores the kind, and a metric of the condition is read from the facility rows of the snapshot (`economysim.facility.condition`). Whoever builds the `otelobserver` row of `FacilityChanged` handles the seventh kind.
+
+### N-386 The `otelobserver` PR owes the facility instruments (candidates)
+
+- **Areas:** OBS, CAP
+- **Raised:** 2026-11-18, plan 3-cap PR 2 (observability review), plan Q3.
+- **Note:** CAP defers its five instruments to one adapter PR after Stage 3 (plan 3-cap Q3; `FacilityChanged` is in the adapter's `ignoredEvents` until then). The catalogue rows (`observability-and-logging.md` 5.3, 5.3.1) and the derivation test (`TestFacility_MetricsDerivable`, PR 4) exist, so the adapter PR needs only the code. It must: (1) feed `economysim.facility.count` from `FacilityChanged` (+1 `added` and `built`, -1 `ruined`) and seed it from the `Facilities` rows of the `WorldRestored` snapshot; (2) feed `limited` and `refused` from `FacilityLimited` (PR 3); (3) feed the gauges `pending` and `condition` from `RecordSnapshot` rows; (4) intern `Names.FacilityClasses` and add the attribute values `economysim.facility_class` and `economysim.facility_limit` (`cut`, `voided`); (5) take `FacilityChanged` and `FacilityLimited` out of `ignoredEvents`. One more candidate, not in the catalogue: a counter `economysim.facility.ruined` by `economysim.cause` (`decay`, `use`, `owner_removed`; closed set, bounded). `count` alone cannot say why capital fell, and a ruin by use against one by decay points at different faults. The adapter PR decides it with the catalogue edit; no core change is needed.
+- **Update (2026-11-19, plan 3-cap PR 3, observability review of `FacilityLimited`):** the deferral is real (`FacilityChanged` and `FacilityLimited` are in the adapter's `ignoredEvents`) and every instrument above derives from an event or snapshot row that exists. Three things for the adapter PR. (a) `FacilityLimited.Pending` is a level re-counted every tick while a store facility stays pending, so it must not feed a counter (a facility pending for five ticks would count five times); `economysim.facility.pending` is the snapshot gauge, and the field in the event only tells a debugger which cell is stuck in that tick. (b) `FacilityLimited.Served` is not fed to any instrument: the event is absent when `Cut`, `Refused`, `Voided` and `Pending` are all 0, so a counter of `Served` would undercount exactly the quiet ticks and a ratio `limited / served` would read high. Utilisation is `economysim.recipe.executions` by recipe, which has no such gap. (c) One candidate for RES, not in the catalogue: a counter `economysim.endowment.lost` (`{unit}`, by `economysim.resource` and `economysim.region`) from the `Lost` of `EndowmentChanged` and of `EndowmentAdjusted`. P8.3b is a new source of lost units (the ground clamp when a ground facility decays or is ruined, kind `facility`), and today the only trace is the fall of `economysim.endowment.stock`, which cannot be told from a draw or from a shock. The identity of `spec-resources.md` 6.4 (stock = start - drawn + regenerated - lost) then closes on the metrics alone. Bounded by resources and regions; the adapter PR decides it with the catalogue edit. PR 4 counts `Served`, `Cut`, `Refused` and `Voided`; until then the two instruments `limited` and `refused` read 0.
+- **Update (2026-11-19, plan 3-cap PR 4):** `TestFacility_MetricsDerivable` exists: the count by (class, region) folded from `FacilityChanged` equals the snapshot rows, and `FacilityLimited` now carries `Served`, `Cut`, `Refused` and `Voided`, so `limited` and `refused` read real values. The deferral stands.
+- **Update (2026-11-19, plan 3-cap PR 4, observability review):** the deferral stands; nothing is added to the catalogue now. What PR 4 makes derivable, for the adapter PR to decide with the catalogue edit, all bounded and from events or rows that exist. (a) `economysim.facility.ruined` (above) by `economysim.cause`: `FacilityChanged` `ruined` now carries `decay` and `use` from P8.3b and `role_changed` from a role change, so the use-against-decay split is real. (b) Wear is not an event (a decay that ruins nothing changes no transition, `spec-infrastructure.md` 14.1), so "wear by outcome" has two parts: the ruins above, and the fall of the `economysim.facility.condition` gauge between snapshots; no counter of worn units is derivable without a field, and none is wanted. (c) Limit refusals by class are `FacilityLimited.Refused` by class, already `economysim.facility.refused`; the reason of each refusal (`no_facility`, `not_unlocked`, `facility_cap`, `no_target`, `store_refused`, `nothing_to_repair`) is on `RecipeRefused` (`economysim.recipe.refused`, by `economysim.reason`), which is the one place that splits `refused` by reason, so the adapter adds no attribute to `refused`. (d) Builds completed are `FacilityChanged` `built` and repairs `repaired` (both with cause `recipe`); builds and repairs voided are `FacilityLimited.Voided`, already `limited` by `voided`. A counter of builds completed by class is a candidate only if a dashboard needs the rate: `count` is a level and cannot show builds against ruins per interval. The Debug line "facility executions voided" and the `cause` of the four facility lines give a logger-only run what the events give an observer.
+- **Update (2026-12-03, observability review of the branch `s3-all-stage3`):** applied: `economysim.facility.ruined` (by `facility_class` and `cause`: `decay`, `use`, `consumer`, `role_changed`, `owner_removed`) and `economysim.endowment.lost` are catalogued (FR-OBS-105; `observability-and-logging.md` 5.3, 5.3.1, 5.4.1). A counter of builds completed stays declined until a dashboard needs the rate. Built in the adapter (N-556): `events_stage3.go`.
+
+### N-388 Storage's `ended` list exists only under an observer
+
+- **Areas:** CAP, STO
+- **Raised:** 2026-11-19, plan 3-cap PR 3 (Phase 6), `changeRole` in `phase_exit.go`.
+- **Note:** the list of stores that a role change ended is filled only when an observer was supplied (observability-and-logging.md 4.5). A rule that must hold without an observer therefore cannot read it. The ruin of an installed store facility at a role change reads the account's limit instead (`facilitiesEnded(a)`: the agent has no base room any more). Any later rule that depends on which stores ended must read `limited` or the state, never the `ended` list.
+
+### N-438 The P8.3b call goes into `positionsClose` once the LND and ORG split is merged
+
+- **Areas:** CAP, CODE, WLD, LND
+- **Raised:** 2026-11-19, plan 3-cap PR 3 (Phase 6), `tick.go`.
+- **Note:** on the CAP branch `positionsEnd` already exists (P8.1 to P8.4) and holds the guarded call of P8.3b after `p83Regen`, so N-384 has nothing left to split for CAP. On `phase-3` the straight line is split further (`positionsReview`, `positionsEnd`, `positionsClose` from P8.3a to the audit). When the branches meet, the P8.3b call and its row belong in `positionsClose` after P8.3a and before P8.3c, and the function lists of `tick_internal_test.go` already name `positionsClose`. Whoever merges checks that no name or behaviour collides and that `TestPositions_P83cListed` still accepts P8.3, P8.3a or P8.3b before P8.3c.
+- **Update (2026-11-19, merge of `phase-3` into plan 3-cap):** done. The P8.3b call is in `positionsClose` after P8.3a and before P8.3c, `positionList` has P8.3a then P8.3b, and `notBuiltPositions` lost P8.3b. Left open only for the Lizard check of `positionsClose` after the merge.
+
+### N-389 MON's grant and levy to a treasury are not built
+
+- **Areas:** MON, FIS
+- **Raised:** 2026-11-18, plan 3-fis Q5, `spec-fiscal.md` 4.2.
+- **Note:** FIS builds the kind constant `treasury` and the field `FlowTarget.Jurisdiction` because a `Tax.Target` is a `FlowTarget`. MON's own validation keeps rejecting the kind `treasury` in a money flow until a MON follow-up builds a grant to a treasury and a levy on one (the ruler's mint); a pack funds a treasury by `StartMoney` and by taxes. The warning `treasury_unfunded` is written for a world with no such grant.
+- **Update (2026-11-18, plan 3-fis PR 2):** built: `TargetTreasury` and `FlowTarget.Jurisdiction` (hash id 5) exist, and `flowTarget` in `moneyflow.go` still answers `ErrModuleDependency` for the kind `treasury` in a money flow. `treasury_unfunded` and `treasury_idle` count no MON grant or levy. Left open for MON.
+
+### N-390 `positionsTrade` is split: `positionsClear` holds P3.5 to P4.1a
+
+- **Areas:** WLD, CODE
+- **Raised:** 2026-11-18, plan 3-fis D15.
+- **Note:** The three calls FIS adds (P3.4a, P3.6c, P4.1a) would take `positionsTrade` past Lizard CCN 10, so plan 3-fis PR 6 splits it the way plan 2-14 O7 did: `positionsTrade` ends at P3.4a and a new `positionsClear` holds P3.5 onwards in source order. A later module that adds a call between P3.5 and P4.1b appends to `positionsClear`; the comments and the two lists of `tick_internal_test.go` name both functions.
+- **Update (2026-11-25, plan 3-fis PR 6):** built. `positionsTrade` now runs P3.3a to P3.4a (with the fiscal P3.4a) and hands over to `positionsClear`, which holds P3.5, P3.6, P3.6a, P3.6c and P4.1 and hands over to `positionsSettle`. `positionsTrade` and `positionsClear` are each at CCN 6. Left open as the pointer for later modules.
+
+### N-391 The fiscal reasons are an Internal per-flow row family
+
+- **Areas:** LED, FIS
+- **Raised:** 2026-11-18, plan 3-fis D5.
+- **Note:** A tax, a duty, a toll and a payout is a ledger reason named by its flow ID, of kind internal, with no boundary account, numbered after the money-flow reasons by position. A later module that needs per-flow Internal reasons reuses the family (INS's premium and payout are fixed reasons and do not). The format-1 checkpoint fixtures must not move; a test pins the positions.
+- **Update (2026-11-18, plan 3-fis PR 2):** built as `ledger.Config.Fiscal []FiscalFlow` (`Goods` marks an in-kind payout, a goods-only row): fiscal flow `j` is `FlowReason(len(Flows)+j)`, saved by position (`TestFiscalFlows_CheckpointByPosition`), and `fiscalReasons` in `fiscal.go` fills it in the canonical order taxes, duties, tolls, payouts. The `trade` row now names the Treasury kind. Left open for a later module that needs per-flow Internal reasons.
+
+### N-392 The flow scale has two owners in one flow-ID order
+
+- **Areas:** FIS, PLC
+- **Raised:** 2026-11-18, plan 3-fis D6.
+- **Note:** `SetFlowScales` resolves an ID against the money flows first and the fiscal flows second (one namespace), and `Slots().FlowScales` lists both in one flow-ID order. PLC's lever of kind `flow` calls the internal form at P0.3a and must resolve a fiscal ID the same way.
+
+### N-397 EMP's hire form must add the executor test of a right
+
+- **Areas:** EMP, ORG
+- **Raised:** 2026-11-18, plan 3-org (removed; see git history) D10, `spec-institutions.md` 5.3, FR-EMP-023.
+- **Note:** ORG reads a `produce` right at P2.5 for the principal of a `Work` request only. A hire is formed at P2.5a by EMP's hire form, which is not built (`Employer.Recipes` and `HireFormed` are in `notBuilt` and `notBuiltEvents`). The change that builds the hire form checks the executor by `Who` (`executor` or `both`) and a closed shop, by one guarded call into `institutions_rights.go`, and adds the refusal to its own counts. Until then a pack that declares `Who` as `executor` gets the principal test only; no warning is added because `spec-institutions.md` 10.2 lists none.
+
+### N-398 The credit seam takes the lowered limit back
+
+- **Areas:** CRD, ORG
+- **Raised:** 2026-11-18, plan 3-org (removed; see git history) D8, `spec-credit.md` 5.2.3.
+- **Note:** CRD's `rateCap` seam returned the cap only, and CRD counts `priceControlled` in round counts that `rd.reset()` clears before P7.2b, so ORG could not read the count. The seam is `rateCap func(g RegionID, limit int64) (replaced int64, lowered bool)` and ORG counts the lowering in its own scratch. Nothing set the seam before ORG, so no existing run changes. Phase 7 decides whether CRD's own `priceControlled` field stays as a plain count or is deleted; the CRD owner approves.
+
+### N-399 S141 and FR-ORG-001 disagreed on the inert overlay
+
+- **Areas:** ORG, REF, STY
+- **Raised:** 2026-11-18, plan 3-org (removed; see git history) E5, `spec-institutions.md` 14.3 and 17.
+- **Note:** ORG-S5 (S141) said the inert overlay (bodies declared, `Places` 0) equals the world without the module except four outputs, but with a declared body every region of its scope emits `MembershipChanged` (the first round admits every eligible household) and `Snapshot.Bodies` has rows. Settled in the spec: S141 excludes the module's own events and snapshot rows as SET-S4 does, and FR-ORG-001's strict form is tested on the module present and empty. The test of S141 (plan 3-org Phase 10) reads the corrected text.
+
+### N-400 ORG: the configuration hash does not dedupe the lists of a body
+
+- **Areas:** ORG, CFG
+- **Raised:** 2026-11-18, plan 3-org PR A review, `spec-institutions.md` 10.1.
+- **Note:** `Institutions.canonical` hashes `Roles`, `Regions` and `Jurisdictions` of a body in the order given, so two configurations that list the same set in another order, or twice, hash differently and resolve the same tables. The spec is silent on a repeated entry. The CFG owner decides between rejecting a duplicate (a sentinel and a row of 10.1), sorting the lists in `canonical`, or leaving it. Nothing in ORG depends on the answer.
+
+### N-402 CHK: `hashWorld` of a restored world differs from the uninterrupted one
+
+- **Areas:** CHK, CODE
+- **Raised:** 2026-11-18, plan 3-org PR B; reproduced on `origin/phase-3` at `e4459da`, with no ORG code.
+- **Note:** in an internal test, `w := newMill(t, millConfig(2, 10))`, three steps, `Checkpoint`, `RestoreWorld` with the same configuration: `hashWorld(w) != hashWorld(restored)` at the restore and after three more steps on both, with every module off. The fork tests compare events, snapshots, checkpoint bytes and logs, and those agree, so the difference is in state the walk of `hashWorld` reaches that the checkpoint does not save (a cache, a scratch slice, a nil or empty slice, a pointer value), not in the model. Not ORG's. The CHK owner finds which field, and either saves it, leaves it out of the walk with a reason, or documents that the hash is not a restore invariant.
+
+### N-403 ORG: mutation testing is owed
+
+- **Areas:** ORG, CODE
+- **Raised:** 2026-11-18, plan 3-org PR B.
+- **Note:** `gomu` has not run on `institutions*.go` or on `internal/institution` (testing.md 9.4: Docker only, `--cpus` and `--memory` capped, `GOMAXPROCS` to match). It runs once PR C and PR D have landed, so one run covers the whole module.
+
+### N-404 ORG: the allow-lists of two guard tests name the ORG files
+
+- **Areas:** ORG, SET
+- **Raised:** 2026-11-18, plan 3-org PR B.
+- **Note:** `TestReaders_StaticCheck` lets `institutions_round.go` read the flag with `regionHas` (SET's hook H6, `spec-institutions.md` 3.5.2), and `TestPolity_NoRegionFieldRead` lists the other ORG files among those that may name a jurisdiction (POL's rule). PR C and PR D add files that read the same things: each adds its file to the same two lists, and does not widen a list to a pattern.
+
+### N-405 ORG, OBS: what the `otelobserver` change for the institutions metrics builds
+
+- **Areas:** ORG, OBS
+- **Raised:** 2026-11-18, observability review of plan 3-org PR B (instruments deferred by plan question 8).
+- **Note:** the adapter change (`otelobserver/`, no core change) builds, in this order: (1) `economysim.body.waiting`, a gauge from `Bodies[].Eligible - Members` per body and region: the only metric that shows a body with a queue, the counterpart of the `Warn` "body has waiting households", which fires on the tenth tick of a run and at every tenth after, so a short queue leaves no trace in logs; (2) `economysim.body.members`, a gauge from `Bodies[].Members`, so a drop to 0 (all lapsed) is seen next to `body.waiting`; (3) `economysim.membership.lapsed` is NOT proposed: `MembershipChanged.LapsedRole`, `LapsedRegion`, `Skipped` and `Barred` are cumulative per tick and bounded, so add them as attributes of one counter only if a dashboard needs the cause, and not before; (4) `economysim.right.refusals` and `economysim.control.clamped` from `RightRefused` and `PriceControlled`, which PR C and PR D emit, so they are built after those events exist. Fold the rows once with `TestEvents_MetricsDerivable` as the check, and remove the five entries of `ignoredEvents` in the same change. Series: bodies times regions for the two gauges (bounded by the configuration).
+- **Update (2026-11-19, plan 3-org PR C observability review):** the two counters of (4) are derivable from the events as built (`TestEvents_RightRefusalsMatchRejectedOrders` shows the order counts agree), and the adapter change must keep five facts, each a reading rule and not a new instrument: (a) a refused order is counted twice on purpose, by `economysim.right.refusals` (activity `sell` or `buy`) and by `economysim.market.orders.rejected` (reason `not_permitted`), so a panel must not add them; an offer or a take refused for a right is also in `economysim.contract.refused` for the same reason; (b) a start refused for a right is counted only by `economysim.right.refusals` (activity `produce` or `train`), never by `economysim.recipe.refused` or `economysim.production.halted` (`refusalColumn` returns -1), so a "why did production not start" panel adds `right.refusals` to `recipe.refused`; (c) a rate limit is a `PriceControlled` with `Commodity` `NoCommodity`, `Asks` 0 and `Units` 0, so `economysim.control.clamped` counts it as `side` `bid` (a borrower's request lowered), and a control of a rate limit never has `side` `ask`; (d) `PriceControlled.Units` is not fed to any instrument: the volume that a cap or a floor touched is not proposed (the order count and `MarketCleared` unmatched units are the shortage signal) and is added only if a dashboard needs it, as `economysim.control.units` with the same attributes (no new series); (e) the `Debug` lines of a start refused and an order rejected exist (reason `not_permitted`) and no `Debug` line is written for a clamped limit, because `PriceControlled` per (region, control) and the clamped limit on `OrderPlaced` tell it.
+- **Update (2026-11-19, plan 3-org PR D observability review):** the adapter change reads the train right, the held completion and the headroom as follows, and adds no instrument beyond (1) to (4) except the one candidate in (g). (f) `economysim.right.refusals` with activity `train` is fed by `RightRefused.Train` and needs nothing new; it is `min(f, a)` per (region, right) per tick, so a waiting queue counts again each tick (N-465), and its description says "pressure, not households". (g) Candidate, built only if a dashboard needs it: `economysim.membership.held`, a Counter in `{household}` by `economysim.body` and `economysim.region`, from `MembershipChanged.Held`. Use: a trainee that finished its ticks and cannot complete stays a trainee, takes a trainer's place and counts nothing in `body.members` or `body.waiting`, so a body whose places are full of its own households shows the stuck pipeline only here. It counts a trainee each tick it stays held, and only where the body's own places are short (N-465), so a rising rate with a flat `body.members` is the signal and the value is not a household count. No new attribute and no new series beyond bodies times regions. (h) Headroom limits are not proposed as an instrument: the headroom of a role is a view field and no snapshot row, `Held` is blind to a hold by the class limit alone, and a gauge of a headroom per role would be a new snapshot field for a figure the spawner already reads. The class-limit hold, and which of the two limits holds a trainee, are told by the `Debug` line "completion held" (reason `body_places` or `class_limit`, log-only values of `reason`), written in the PR D observability review; an operator looks for it when `Held` is 0 and a trainee does not complete. (i) `LegalLevelSet` and `RightSuspensionSet` get no instrument: they are one per changed key of a consumer's call between steps, so a counter would only repeat what the consumer did; they stay in `ignoredEvents`.
+- **Update (2026-12-03, observability review of the branch `s3-all-stage3`):** (g) `economysim.membership.held` is not catalogued. The gauge `economysim.training.held` (`Roles[].Held`, by role and region; FR-OBS-105), beside `training.queue` and `training.places`, tells the same fact without a counter that repeats a trainee every tick and without a new event field. Re-open (g) only if a dashboard needs the body and not the role.
+
+### N-424 The default strategy never asks a closed endowment
+
+- **Areas:** LND, EMP, AGT
+- **Raised:** 2026-11-18, plan 3-lnd PR 5 (Phase 6).
+- **Note:** the default strategy reads the title bound of its view (`spec-land.md` 4.6.2) and asks for nothing from a closed endowment, so own-use households are blocked (`OwnUseChanged.Blocked`) with `RentPaid.NoTitle` at 0 and no "tenure refusal" Warn. `RentFunds` and `PricedOut` are counted because the households ask. The counts of `NoTitle` and the Warn need a strategy or a hire form that asks anyway; the first spec of EMP that adds one reads this.
+
+### N-425 No pack of the reference chain charges rent before the five
+
+- **Areas:** LND, REF, EMP, DEM
+- **Raised:** 2026-11-18, plan 3-lnd PR 5 (Phase 6, D12, Q4).
+- **Note:** pack one with `overlay/resources.toml` or `resources-binding.toml` and `overlay/tenure.toml` charges no rent in 400 ticks (the growers draw on their own entitlements and the pool's let units lie idle), and the pack collapses (N-352). The first pack that lets units is the warm five with `overlay/resources-five-binding.toml` (3 units let, 6 paid at seed 1), so `testdata/golden/tenure/` is on the five and the rent circuit has no acceptance band. The cycle of S108 is not measured against `3 * step * (delay + 1) / 4` because the rent sits at its floor. A pack that rents and does not collapse is owed before a claim about the rent circuit.
+
+### N-426 A scenario with own-use households, tenure and migration needs an overlay that does not exist
+
+- **Areas:** LND, MIG, SUB, REF
+- **Raised:** 2026-11-18, plan 3-lnd PR 5 (Phase 7, S109).
+- **Note:** no overlay combines the own-use pack, the resources and tenure modules and migration, so S109 runs the forage world of the subsistence tests (four own-use households, a titled field) for closed, priced-out and exempt tenure, with no migration. A scenario that wants the three together adds the overlay first.
+
+### N-427 `play` keeps every line of a Debug logger in memory
+
+- **Areas:** CODE, OBS, LND
+- **Raised:** 2026-11-18, plan 3-lnd PR 5 (Phase 6, the log tests).
+- **Note:** a five-sized world with a logger that keeps every line took over 60 s and much memory in `play`, so `tenureLogScenario` is pack one with the overlays (200 ticks) and the Warn and Debug lines are proved on small worlds. A test that must read the Debug lines of a five-sized scenario needs a logger handler that filters or counts at the source.
+
+### N-433 Three modules derive the coverage of a jurisdiction for their validators
+
+- **Areas:** CFG, ORG, PLC, FIS
+- **Raised:** 2026-11-18, plan 3-fis PR 2 (`fiscal_validate.go`).
+- **Note:** `validateFiscal` checks that a region or a treasury is covered by an authority by building the `Polity` of the configuration (`fiscalCheck.buildPolity`: a sub-validator runs `validatePolity` and, if it finds nothing, `buildPolity` reads the canonical copy). ORG derives coverage with its own scoper (`orgScoper`) and POL with `polityCovers`. PLC, which also keys a lever by jurisdiction, will need the same answer. One shared helper in `polity_validate.go` that returns the built `Polity` or nothing would remove the third copy; it is not built here, so the PR touches no other module's file.
+- **Update (2026-11-19, plan 3-plc Phase 1):** PLC builds the helper as `soundPolity` and uses it (N-483); FIS and ORG keep their copies. Left open for them.
+
+### N-434 `toll_no_border` reads every edge for any mode
+
+- **Areas:** FIS, TRN
+- **Raised:** 2026-11-18, plan 3-fis PR 2, `spec-fiscal.md` 15.2.
+- **Note:** The warning is worded "for its mode", but an `Edge` has no field for modes (every mode may use every edge), so the code looks at the whole graph and a toll with a `Mode` is checked like one without. If TRN ever lets an edge be closed to a mode, the warning must read that list.
+
+### N-435 Adding or removing a money flow moves every fiscal reason's position
+
+- **Areas:** LED, CHK, FIS
+- **Raised:** 2026-11-18, plan 3-fis PR 2, plan 3-fis D5.
+- **Note:** The ledger saves a flow reason by its position (`pinnedRows` plus the index), and the fiscal reasons follow the money flows, so a configuration with one more money flow numbers every fiscal reason one higher. Nothing breaks: the configuration hash covers both lists, so a restore under another configuration is `ErrCheckpointConfig` before the ledger section is read. A tool that migrates a checkpoint between configurations would have to renumber the fiscal rows with the money rows.
+
+### N-436 A flow reason's row belongs to the ledger, not to the table
+
+- **Areas:** LED, FIS
+- **Raised:** 2026-11-18, plan 3-fis PR 2.
+- **Note:** `ledger.Allowed` and the package-level `rowOf` read the static table and answer false for every flow reason. Code that asks whether a reason fits two account kinds must go through the ledger's own `rowOf`; `Move` read the package one until this change and so refused the goods of an in-kind payout. A later per-flow reason of any thing (goods included) is safe only if a test moves it through `Transfer` and `Move`.
+
+### N-437 The five fiscal metrics and the `economysim.clamp` attribute wait for one adapter PR
+
+- **Areas:** OBS, FIS
+- **Raised:** 2026-11-18, plan 3-fis PR 2 observability review, plan Q3.
+- **Note:** `observability-and-logging.md` 5.3 and 5.3.1 already list `economysim.fiscal.collected`, `.paid`, `.in_kind`, `.unapplied` and `.order.cut` (attribute `economysim.clamp`: `cash`, `hold`, `stock`), fed by `FiscalFlowApplied` and `TreasuryOrdered`. Plan 3-fis Q3 defers them, as SKL Q7 and CRD Q3 did: PR 2 builds no event and no snapshot field, so nothing feeds them yet, and the core module records no metric (rule 5). The adapter PR after FIS PR 6 adds the five instruments, the cardinality test over the flow IDs, regions and authorities, the `economysim.clamp` series count for the reference chain (5.4.2), and takes `FiscalFlowApplied` and `TreasuryOrdered` out of `ignoredEvents`. The ten construction warnings of `fiscal_warnings.go` need no metric: they are fixed by the configuration and read through `Config.Warnings` (counterpart rule of 8.1). Candidate for the same adapter PR, found in the PR 3 observability review: one more instrument, `economysim.fiscal.limited` (Counter, `{household}`, attributes `economysim.reason` (the fiscal flow ID) and `economysim.fiscal_limit` with the closed set `short`, `headroom`, `cut`), fed by `FiscalFlowApplied` (`Short`, `Headroom`, `Cut`). Why: `economysim.fiscal.unapplied` says how much money did not move but not why. Payers too poor to pay (`short`) and a recipient or a treasury with no room (`headroom`: a balance at `MaxMoney` or, from PR 4, a household's full store, N-504) or a short treasury (`cut`, from PR 4: the pro rata cut of a payout) have different fixes, as for `economysim.money.flow.limited`. The adapter PR adds the row to 5.3, 5.3.1 and the closed set to 5.4.1 (`economysim.fiscal_limit`), and states the series count for the reference chain (5.4.2). Declined on purpose: a metric for `Parties` (the event carries it; no use apart from the share of the limited counts, so add it only if that share is wanted), `Exempt` (PR 5, duties), and attributes for class, authority or region (the flow ID fixes class and authority; region is not needed by any of the five). PR 4 review: the payout counts (`Cut`, `Headroom`) are already on `FiscalFlowApplied`, so no new event field and no new instrument beyond `fiscal.limited`; `economysim.fiscal.in_kind` is fed by `Commodity` and `Applied` of an in-kind payout. `TestFiscal_EventsRebuildTheCollection` proves `collected` and `unapplied` derivable from the events. Candidates added at PR 5 (2026-11-20, observability review), none owed by the core: (1) `economysim.fiscal.collected` already takes `Applied` of the kinds `duty` and `toll`, so a duty and a toll need no new instrument; the flow ID in `economysim.reason` tells them apart, and the cardinality test counts duties and tolls with the taxes. (2) `economysim.fiscal.exempt` (Counter, `{trade}`, `economysim.reason` the duty ID), fed by `FiscalFlowApplied.Exempt`: a duty that collects far less than its rate promises is, besides scale and window, one whose trades have an estate, a counterparty or a treasury on the payer side, and `collected` cannot say so; the row goes into 5.3 and 5.3.1 first. (3) Toll refusals need no new instrument: `economysim.transport.rejected` by `economysim.reason` already counts `toll_unaffordable`, and the adapter's closed set of 5.4.1 takes the new reason. (4) A toll's `Short`, `Cut` and `Headroom` are always 0, so `economysim.fiscal.limited` shows no toll series; the refusal is the signal. (5) Declined: a metric of the toll paid per shipment (`ShipmentDispatched.Toll` over `economysim.transport.shipments` gives the mean, and the amount per flow is `collected`) and any attribute for the payer (a payer ID is an event field only).
+- **Update (2026-12-03, observability review of the branch `s3-all-stage3`):** applied: `economysim.fiscal.limited` (by flow and `fiscal_limit`: `short`, `headroom`, `cut`) is catalogued (FR-OBS-105). `economysim.fiscal.exempt` stays a candidate, declined until a duty that collects less than its rate promises is seen in a run: the all-on pack shows no such case. Built in the adapter (N-556): `events_stage3.go`; the flow IDs are interned under the cap of `economysim.reason`.
+
+### N-470 The arrival's lost units are a per-tick list kept by RSK's file
+
+- **Areas:** INS, RSK
+- **Raised:** 2026-11-19, plan 3-ins D6, H-11, `spec-risk.md` 10.2.1.
+- **Note:** `risk_loss.go` overwrote the lost units of the last arrival; P1.3a runs after all of P1.3 and needs the figures of each arrived shipment that has a policy. INS adds a per-tick list `risk.arrived` (shipment, lines lost, account lost), cleared at the entry of P1.3, kept whether or not an observer was supplied and only while insurance is on. A shipment whose arrival is held (RSK's order guard) has no row and its policy stays open. A `Guard:` test (`TestRisk_ArrivedListKeptWithoutObserver`) pins the observer-free case.
+- **Update (2026-11-25, plan 3-ins PR D):** built as one nil-safe call at the end of `arrivalLoss` into `insurance.noteArrival`; the list (`insurance.arrived`, with the lost units of the lines then of the account in `insurance.amounts` and the origin region of the shipment, which the unit values need) lives in the insurance state, not in `risk`, so a world with insurance off holds nothing more. A row is kept only for a shipment that has a route policy and is emptied at the end of P1.3a. The guard tests are `TestNoteArrival_KeepsOnlyInsuredShipments` and `TestRoute_ArrivalListKeptWithoutObserver`. `TestRoute_HeldArrivalSettlesLater` (a held arrival settles at the arrival that completes) covers the held case, and `TestInsurance_WorkIsCounted` covers the settlement work counter.
+
+### N-471 `premium` and `payout` are pinned rows 30 and 31, and a built-in reason takes a code below 42
+
+- **Areas:** LED, INS, CHK
+- **Raised:** 2026-11-19, plan 3-ins D2, Q1, `spec-checkpoint.md` 4.2.7.
+- **Note:** The allocation "codes 60 to 67" of the first insurance draft cannot hold a built-in reason: a code from 42 up is a configured money or fiscal flow's, and `reasonOfCode` would read it back as a flow (the lesson of RSK's `loss`, code 36 and not 44). The two reasons use the pinned rows 30 and 31. A module that needs a new built-in reason takes the next number only by changing `pinnedRows`, which is a checkpoint format change.
+
+### N-472 `N_t` enters the welfare record by `addUnearned`, and a flow after P6.3 amends the pushed record
+
+- **Areas:** WEL, CRD, INS
+- **Raised:** 2026-11-19, plan 3-ins D10, Q2, H-12, H-13, `spec-insurance.md` 11.1.3.
+- **Note:** The premium, the payout and the principal paid on a claim of origin `payout` are each one signed `addUnearned` call (CRD 11.1 says the principal of a loan is neither income nor cost; a payout claim's principal is both parties' `N_t`). A flow that moves after P6.3 (the payout of a store policy at P8.1b, the principal a removal's waterfall pays at P7.1) is added to the record already pushed in the tick by `Ring.Amend` (replaces the running sums and re-applies the clamp, no new record, no window change); an agent with no record of the tick is not amended. The fallback if review refuses a change to `internal/welfare` is a one-tick lag.
+- **Update (2026-11-25, plan 3-ins PR D):** built. The premium is added at P3.3c (`openPolicy`), the payout at P1.3a, the principal of a payout claim at P1.7a (`coverClaimPaid` in `tallyPaid`) and the payout of P8.1b and the waterfall's principal (`coverClaimLate`) by `Ring.Amend`. Left open: see N-552 for what the amendment does not do.
+
+### N-473 No indicator preset exists for premiums, payouts, shortfalls and the loss ratio
+
+- **Areas:** IND, INS
+- **Raised:** 2026-11-19, plan 3-ins Q6, `spec-insurance.md` 20.2 row `spec-indicators.md`.
+- **Note:** `spec-indicators.md` has no row or requirement for an insurance preset. The events carry the exact figures (`CoverFormed`, `CoverSettled`), so a loss ratio is exact from them. A preset needs a spec row first; INS does not build one.
+
+### N-474 `Directed` keeps the cover requests and the offer of the fallback
+
+- **Areas:** AGT, INS
+- **Raised:** 2026-11-19, plan 3-ins D13, `spec-insurance.md` 10.5.
+- **Note:** `directCredit` replaces only the credit fields of a directed agent's plan, so its cover requests and offer survive (a test pins it). A directive field for cover is open question 9 of `spec-insurance.md`; nothing builds one.
+
+### N-475 P1.3a, P3.3c and P8.1b land in the straight line of `tick.go` with the other modules' positions
+
+- **Areas:** WLD, INS, CAP, LND, SAV, FIS
+- **Raised:** 2026-11-19, plan 3-ins R5.
+- **Note:** `fillAgentView` and `arrive` are at CCN 10 and the callers of P1.3, P3.3b and the phase 8 tail may reach 10 with one more call. Whichever module lands first makes the refactor-first split of the shared function; the others rebase onto it. The order of the tail is P8.1, P8.1a, P8.1b, P8.2, then P8.3a to P8.3c, and of the removal steps 2d, 2e, 2f, 2g.
+
+### N-476 Two insurance warnings read the configuration alone
+
+- **Areas:** INS, CFG
+- **Raised:** 2026-11-19, plan 3-ins PR B, `spec-insurance.md` 14.2.
+- **Note:** `cover_no_insured` is raised from the roles alone: a consumer's strategy that could request cover is not known to `Config`, so the warning says only that no role has an `Insure` block (informational, as CRD's `credit_no_borrower`). `cover_below_minimum` has no shipment in the configuration to size, so it reads the households' `StartMoney` as the bound of a first cargo: it is raised when `MinSum` is above the `StartMoney` of every insured role. Both are placeholders (N-015). The paths of the field errors are `roles.<id>.cover.<block>.<key>`, as `roles.<id>.credit` is, not the `role.<id>` of the spec's example. Left open for a reader of a later run (the sum of a real planned shipment) and for the spec to say so.
+
+### N-498 Three facts the saving scenarios found on pack one
+
+- **Areas:** STY, SAV, CLB
+- **Raised:** 2026-11-25, plan 3-sav PR 5, S144, S145 and S146.
+- **Note:** (1) The bars of `spec-saving-and-investment.md` 5.5 are in a precedence, so a build whose cost is so large that the margin test fails is counted `NoReturn`, not `Unreachable`: at 20 000 units of input the `Unreachable` count falls to 0 to 17 household-ticks against 0 to 135 at 2, while `NoReturn` stays near 28 000; a reader of the event must not take `Unreachable` as a measure of how far out of reach a project is. (2) The facilities built do not depend on the hurdle spread on this pack (N-199). (3) An outlet for the growers did not lower the sampled idle money (S146). None is a defect; each is for the first calibration (STY, CLB) to read. Left open.
+
+### N-499 The scenario recorder rewrites the blank lines of `expected/*.scenarios.txt`
+
+- **Areas:** CODE, REF
+- **Raised:** 2026-11-25, plan 3-sav PR 5.
+- **Note:** `writeScenarioBlock` (`scenario_helpers_test.go`) rewrites the whole file and collapses a run of blank lines between blocks to one, so `-update` on a new block deletes 19 blank lines of `one.scenarios.txt` and a "no deleted line" check fails. PR 5 inserted its blocks by hand after the recorder had written them. A later change should make the writer keep the file as it is except for its own block. Left open.
+
+### N-550 INS, OBS: `CoverSettled.Shielded` is by the underwriter's region
+
+- **Areas:** INS, OBS
+- **Raised:** 2026-11-25, plan 3-ins PR D (Phase 6).
+- **Note:** every other figure of `CoverSettled` is by the insured's region, but the shield is the underwriter's: the money it kept out of a payout. `spec-insurance.md` 15.1 did not say which region carries it; the code reports it by the underwriter's region (the lane of the round makes the two equal at formation, but an arrival or a relocation can part them). Revisit when the `economysim.insurance.shielded` instrument, if one is asked for, is added.
+
+### N-551 INS, CRD, OBS: what `CoverSettled` of the stage `claim` counts
+
+- **Areas:** INS, CRD, OBS
+- **Raised:** 2026-11-25, plan 3-ins PR D (Phase 6).
+- **Note:** `ClaimEnded` counts payout claims that ended repaid at P1.7a by the debtor's region; a claim ended by a write-off, or by the waterfall of a removal, is told only by `LoanEnded` (`WrittenOff`, `DebtorRemoved`). `ClaimReceived` counts only an agent creditor: the principal an estate receives on a passed claim is in no `CoverSettled` field. A rebuild of the money of the household sector (FR-INS-079) reads `LoanEnded` for the removal's payments, as `spec-insurance.md` 15.1.2 says.
+
+### N-552 INS, WEL: what `Ring.Amend` does not do
+
+- **Areas:** INS, WEL
+- **Raised:** 2026-11-25, plan 3-ins PR D (Phase 6).
+- **Note:** (1) The amendment adds to the newest record of a ring that holds one. An agent created at P7.1 of the tick with a ring carried from elsewhere (a migrant with a history) is amended in a record of an earlier tick: a ring does not say which tick its newest record is of, and a flow after P6.3 reaches only agents that existed at P6.3, which is almost always. Add a `pushed` tick to the ring if a case is found. (2) The count of households at the clamp of P6.3 (`oc.clamped`, the run of the Warn "welfare record clamped") is not recomputed after an amendment; the ring's own count of records at the bound is. (3) The removed debtor of a waterfall is amended too and then dropped.
+
+### N-553 INS, OBS, INT: the insurance group of `AgentState` is `Insurance`, not `Cover`
+
+- **Areas:** INS, OBS, INT
+- **Raised:** 2026-11-26, plan 3-ins PR E (Phase 7).
+- **Note:** the specs named the group `Cover`, but `AgentState.Cover` is the own-use ticks of upkeep in stock (`spec-subsistence.md` 14.4), as `AgentView.Cover` is in the view (PR C took `AgentView.Insurance`). The group is `AgentState.Insurance` of type `CoverState` (`Policies`, `Open`); `spec-insurance.md` 15.4, `spec-observability.md` 5.3 and `spec-integration.md` 4.7.2 say so. `Policies` counts the policies the agent underwrites by a scan of the open list (at most `MaxPolicies`), which `Agent` can afford because it already reads every agent for the cost anchors; add a by-underwriter count if a case shows the cost.
+
+### N-554 INS: what the PR F scenarios and golden did not reach
+
+- **Areas:** INS, STY, MER
+- **Raised:** 2026-11-26, plan 3-ins PR F (Phase 8).
+- **Note:** (1) No underwriter is removed on the golden packs (seeds 1 to 4, 400 ticks), so `TestFork_Insurance` cuts at an insured's removal and step 2f for an underwriter is covered only by `insurance_removal_internal_test.go`; a pack that removes one would close it. *Testing stage:* `TestFork_InsuranceUnderwriterRemoval` removes an underwriter before the save and after the restore and checks restore equality, so the fork cell is covered at integration level (items 1 and 5 closed there; the golden packs still remove none). (2) The route pack ships at tick 1 only (the carriers do not stay provisioned, N-352): 24 route policies a seed, and S163 at cap 5000 forms none (exposure refusals), so the cap sweep shows the refusal, not a smaller cover. (3) S164's value cap binds even without the spike (units valued at the cap, 4 to 6 million at cap 20000), so the spike times cap reading is flat at that pack. (4) S162 stands a scripted shipper in for a merchant, since no merchants pack carries the transport, risk, credit and cover layers; INS-A1 and INS-A5 are read on the shipper. (5) N-212's premium from a loan formed at P3.3b is not a case of S161 as built; the plan's text said it would be. (6) The deliberate-break pass of `testing.md` 9.3 and the gates are the author's, at the close of the stage.
+
+### N-555 CODE, STO, EMP, LND, CRD, RSK, CAP, INS, FIS, PLC, SAV: requirement IDs and plan promises not closed at the Stage 3 close
+
+- **Areas:** CODE, STO, EMP, LND, CRD, RSK, CAP, INS, FIS, PLC, SAV
+- **Raised:** 2026-12-02, the Stage 3 close audit (grep of every FR/NFR ID against `Requirement:` lines).
+- **Note:** Closed in the same change: FR-STO-029 (`TestNoChargeableSize_Guard`) and FR-FIS-026 (`TestFiscal_PoolTaxAfterRelief`, a position-order test; a pool tax with a relief in the same tick has no scenario). Left open, each tested in substance or by a benchmark but with no `Requirement:` line: FR-EMP-017 (order covered by the P2.5a row, `golden/employment_hire/one-demand.positions.txt`); FR-LND-003 (`ErrNotAHolder` asserted in `tenure_calls_test.go`); NFR-LND-002 (no work-count test); NFR-RSK-004; NFR-CAP-005; FR-INS-007 (`credit_calls_internal_test.go` plants a payout claim; no `TestForgive_LeavesPayoutClaim`); FR-INS-074; FR-FIS-008, FR-FIS-020, NFR-FIS-002 (no `ReportAllocs` benchmark); FR-PLC-012, FR-PLC-054 (no text guard that `Every` is never written); NFR-SAV-004 (cited in a plain comment in `internal/welfare/drawdown_test.go`). Also open: the `ErrBalanceOverflow` branch of loan formation has no test (no world can fund it, plan 3-crd); the four `economysim.policy.*` otelobserver instruments are deferred (plan 3-plc; the adapter PR as for FIS, N-509 area); `testdata/chains/scripts/s9x.toml` of plan 3-sto is not built and the S91 to S96 scenarios use no script. Settle by adding the `Requirement:` line to the named test, or the missing test, in the next change that touches the module.
+
+### N-556 OBS: what the built Stage 3 adapter does not do yet
+
+- **Areas:** OBS, CRD, SET, SKL, STO, TEC, PLC, POL, LND, INS, CAP, EMP, FIS, ORG, RSK, SAV
+- **Raised:** 2026-12-03, removal of `doc/plans/plan-3-*.md`; **rewritten 2026-12-03** when the adapter was built (observability review of the branch `s3-all-stage3`, FR-OBS-105).
+- **Note:** `otelobserver/` now records all 69 Stage 3 instruments (`events_stage3.go`, `snapshot_stage3.go`, `catalogue_stage3.go`); `notBuilt` is empty; 59 of them carry data in the real all-on pack (seed 1, 400 ticks, checked once with a throwaway test). Left open, each a known gap from the spec and not a defect: (1) **Actors have no names.** `Names` carries no actor names, so `economysim.actor` is the decimal `ActorID`; the spec says the names table. Adding `Names.Actors` is a core change (an appended slice, omitted at nil). (2) **`economysim.insurance.liability` is not seeded at a restore**: the snapshot has no cover rows, so the largest payout of a route cover formed before the restore is unknown and its end takes nothing off. A snapshot row of the covers in force would fix it. (3) **`economysim.vacancy.unfilled` has the reason `unfilled` only**: the formation refusals of `LabourRound` carry no employer role; `economysim.recipe.refused` says why a start was refused. (4) **`economysim.rent.rate` is fed by `RentPaid` only**, not by `RentScaled` (still ignored). (5) **Ten instruments had no data in the all-on pack** because their source fields are 0 there: `endowment.lost`, `fiscal.in_kind`, `hire.escrow` (net 0 within a tick), `insurance.liability`, `insurance.unpaid`, `rent.paid`, `rent.refusals`, `technology.clamped`, `technology.discoveries`, `transport.cargo.lost`. `stage3_test.go` covers the first five by scripted events; the others need a pack where they act. (6) `ShipmentDispatched`, `ShipmentArrived`, `ContractFormed`, `ContractSettled`, `MigrationStarted`, `MoneyFlowLimited`, `OrderRejected`, `StoreChanged` and `PayrollPaid` never occur in the all-on pack, so the Stage 2 instruments they feed are not exercised by it either. Candidates that no catalogue row reads, each needing a row and a fresh RULE-TAG: LND `economysim.rent.unserved`, `economysim.rent.forfeited`, `economysim.rent.dampers`; INS `economysim.insurance.value_capped`, `economysim.insurance.unfilled`; declined: LND `Tenants`, `Lessors`, `Entitled`, `Offered`, `Exempt`, `From`, `To`; INS a counter of `NoShipment` and any per-cover or per-agent series.
+
 ## Read receipt
+
+### N-358 A gain is not a recipe
+
+- **Areas:** PRO, CAP, TEC
+- **Raised:** 2026-11-14, `spec-technology.md` 17.1, plan 3-tec.
+- **Note:** an unlock (a recipe or a facility class that appears at a level) needs a refusal reason in PRO's order and a `Needs`-like clause on a facility class. TEC does not ask for it (its open question 3); a later spec that wants one adds both.
+
+### N-359 R9's volume clause is on units
+
+- **Areas:** STY, IND, TEC
+- **Raised:** 2026-11-14, `spec-technology.md` 8.8, 17.1.
+- **Note:** growth lowers the price index and raises the units traded, so deflation with distress (R9) stays silent only while its second conjunct is a clause on units and not on value. STY keeps the clause and runs TEC-S2 (S149).
+
+### N-360 A module that keeps a key derives it from the effective seed
+
+- **Areas:** CHK, WLD, TEC
+- **Raised:** 2026-11-14, `spec-technology.md` 4.4.1, plan 3-tec.
+- **Note:** a keyed hash that a module needs is `ordering.StreamKey(effectiveSeed, site, 0, 0)` taken at construction and at a restore; nothing is drawn and nothing is saved, so a reseed changes it by changing the seed. A later module with a keyed hash does the same and appends its site constant to `random.go`.
+
+### N-361 The stability check is made with the module off
+
+- **Areas:** STY, EXP, TEC
+- **Raised:** 2026-11-14, `spec-technology.md` 8.7, 17.1.
+- **Note:** the viability check, the warm start and the steady state of tick 0 never read a technology gain (the gain is 0 at tick 0 and the checks pass `production.BP`); a sweep of a TEC parameter starts every point from the same table, and the growth scenarios (S149 to S152) are held to their own claims.
+
+### N-366 Tenure calls: the counterparty error, the price of one account, the ledger error
+
+- **Areas:** LND, LED, INT
+- **Raised:** 2026-11-17, plan 3-lnd PR 4, owner decisions delegated to the supervisor.
+- **Note:** `Titles` of a counterparty or a treasury is `ErrNotAHolder`, as in `spec-land.md` 6.3.4 (9.3 said `ErrUnknownAgent`). A `TransferTitles` price between one account (a release by the pool) moves nothing and the event keeps the agreed price (6.3.2). `ErrInsufficientFunds` stays unexported at the root; a consumer matches it through `errors.Is` on the call's error. The ledger row of `title_sale` reads "agent to agent, or estate on release (the pool pays)". An enclosure is paid to the pool (6.3.2); the row says what the supervisor chose and 6.3.2 owns the rule.
+
+### N-369 A hire world keeps the payroll duals out of the solver
+
+- **Areas:** VIA, EMP
+- **Raised:** 2026-11-18, plan 3-emp Phase 1 (`spec-employment.md` 22 item 7, ADR 0012).
+- **Note:** `SolveSteadyState` reads the payroll of the employment module from the configuration (ADR 0012) for the payroll form only. In the hire form the solver row is not changed: its report says nothing about wages, and the steady state with employers is not a zero-profit state (N-146). A wage-aware solver for the hire form needs the wage as a derived value of the round, which the solver cannot see; a later plan takes it up only if a pack needs it.
+
+### N-370 The escrow free list is shared by MER and EMP
+
+- **Areas:** EMP, MER, LED, CHK
+- **Raised:** 2026-11-18, plan 3-emp Phase 1 (`spec-employment.md` 12, plan D6).
+- **Note:** An Escrow account is free when no open contract and no open hire uses it. The free list is derived, never saved: `contract_settle.go` derives it in two places and `checkpoint_restore.go` checks that an Escrow account is used by a contract; the hire form adds the hire list as a second user through one helper, and with MER off and the hire form on the restore check must accept an Escrow account. The audit of "exactly `price * quantity`" (FR-MER-045) is for a contract's account only. Any later module that holds money in an Escrow account (CRD, FIS) goes through the same helper.
+- **Update (2026-11-18, plan 3-emp PR 3):** PR 3: the free list is the merchants module's when it is on and the module's own when not (`escrowTake`, `escrowPut`); `markEscrow` adds the hires' accounts to the `used` set of the merchants audit and cross-check. The restore side (tag 24) is PR 4. Left open.
+
+### N-371 The employment form selector and the one-form rule
+
+- **Areas:** EMP, CFG
+- **Raised:** 2026-11-18, plan 3-emp Phase 1 (D1, `spec-employment.md` 24.3).
+- **Note:** `Employment.Hire` selects the hire form and the module is the payroll form without it. A world runs one form: the payroll pays any worker with a job in progress, a hired job included, so both together would pay twice. A block with the fields of the other form is `ErrEmploymentShape`. `PayrollBP` is written to the hash only when non-zero; every valid payroll block has it at least 1, so no valid payroll hash moves. A world that wants both forms is a later spec.
+- **Update (2026-11-18, plan 3-emp PR 3):** PR 3 runs the form: the labour round, the hired job and the escrow. Left open until the checkpoint section and the golden are built.
+
+### N-372 The event order of a removal: the rule file and the code win over `spec-employment.md` 6.5.2
+
+- **Areas:** EMP, WLD, OBS
+- **Raised:** 2026-11-18, plan 3-emp Phase 1 (D10).
+- **Note:** The first draft of 6.5.2 listed the worker's `HireEnded` before `TraineeshipEnded` and `ContractSettled`. `observability-and-logging.md` 4.3 and `removeAgent` put step 2c after the tenure call (`TitleTransferred`) and before `dropClaims`, so the order is: the job's `RecipeAbandoned`, `TraineeshipEnded`, `ContractSettled`, `TitleTransferred`, `HireEnded` (the worker's side, then the employer's in ascending hire ID), `LoanEnded`, `LoanPassed`, `CoverEnded`, `FacilityChanged`, `AgentBankrupted`, `EstateOpened`. 6.5.2 is corrected in the same change (Phase 1). A module that adds a step to a removal appends it to this order and does not insert it.
+
+### N-428 `Employment.MaxOpen` with `Hire` false is `ErrEmploymentShape`
+
+- **Areas:** EMP, CFG
+- **Raised:** 2026-11-18, plan 3-emp PR 2 (`employment_validate.go`).
+- **Note:** `MaxOpen` is written to the hash only with `Hire`, so a payroll world with `MaxOpen` set would hash like one without it. The validator refuses it (`ErrEmploymentShape` at `modules.employment.max_open`, bound 0), as it refuses the four hire fields of a block in the payroll form. `spec-employment.md` 14.1 names the mixed form only for the block; the clause is owed to the next change of that spec. The loader reads the form of a block from its keys (any of `recipes`, `max_hires`, `worker_share_bp`, `hire_yield_bp` means the hire form), so the order of the tables does not matter.
+
+### N-429 The ledger codes of `wage_escrow` and `wage_refund` are 22 and 24
+
+- **Areas:** EMP, LED, CHK
+- **Raised:** 2026-11-18, plan 3-emp PR 2 (`internal/ledger/checkpoint.go`, `TestReasonCode_Pinned`).
+- **Note:** Plan 3-emp D5 guessed codes 42 and 43. The pinned table of `spec-ledger.md` 7.2 has 42 rows (`pinnedRows`) and already names `wage_escrow` at row 22 and `wage_refund` at row 24; a code of 42 or more is the code of a configured money flow. PR 3 pins `ReasonWageEscrow` to 22 and `ReasonWageRefund` to 24 and adds the constants to `reasonCodes` and `reasonNames`.
+- **Update (2026-11-18, plan 3-emp PR 3):** Applied: `ReasonWageEscrow` and `ReasonWageRefund` are in the registry at ranks 22 and 24, in `reasonCodes`, `reasonNames` and the declared list of the employment module; `wage_pay` has the two pairings. Left open until PR 4 pins them in a checkpoint fixture test.
+
+### N-430 What the hire form owes the payroll hooks and the overflow check
+
+- **Areas:** EMP, PRO, CODE
+- **Raised:** 2026-11-18, plan 3-emp PR 2 (config only, nothing runs yet).
+- **Note:** (a) P4.1b must not run in the hire form (D1): `newEmployment` still marks an employer role a payer and `collect` still walks the agents; guard it by the form flag in PR 3. (b) The derived overflow check of `spec-production.md` 10.3 (`yieldMax` in `validate.go`) must take `HireYieldBP` of the hire-list recipes into the largest yield factor (`spec-employment.md` 14.1, last paragraph); PR 2 does not, because no hired output exists yet. Whoever builds the hired job adds it with a failing-case test.
+- **Update (2026-11-18, plan 3-emp PR 3):** Applied in PR 3: `p41bPayroll` returns at once in the hire form, and `withHire` in `employment_validate.go` takes `HireYieldBP` of the hire-list recipes into `yieldMax`, with `TestValidate_OverflowReadsHireYieldBP`. Part of the note is settled; left open for the record of the weight of a hired cohort (the product uses the employer role weight, not the worker's).
+
+### N-431 The warnings of the hire form that read prices
+
+- **Areas:** EMP, CFG
+- **Raised:** 2026-11-18, plan 3-emp PR 2 (`employment_validate.go`).
+- **Note:** `hire_never_profitable`, `wage_below_upkeep` and `payroll_exceeds_money` value the hire list "at the reference prices" and the spec gives no region. They use the dearest region where the employer role has a group, a yield-table entry of 1 and the non-discard outputs at `HireYieldBP`; `wage_below_upkeep` compares with one tick of upkeep of any Hireable role; a role with no group draws none of the three. A sharper rule (per region, with the yield tables) is a spec change.
+
+### N-373 The keyed draws of the risk module
+
+- **Areas:** RSK, WLD
+- **Raised:** 2026-11-18, plan 3-rsk D3, `spec-risk.md` 3.4, 11.2, 11.4, `spec-world.md` 7.1.4, 7.3.
+- **Note:** The four sites `siteRiskCommon` (D13), `siteRiskDispatch` (D14), `siteRiskStoreCommon` (D15 (i)) and `siteRiskStore` (D15 (ii)) replace the positional words of the risk spec. D15 has two sites because a region and an agent share the `id` slot. A row with `P = 0` takes no word of its stream, and a word not taken moves no other word, so a comparison across a scale of 0 is aligned and open question 9 of `spec-risk.md` is moot. The constants are appended to `random.go` in PR B, with the `Guard:` spacing test and a test of the vectors. This closes the RSK part of N-214.
+
+### N-374 A held arrival and the order of the loss
+
+- **Areas:** RSK, TRN
+- **Raised:** 2026-11-18, plan 3-rsk D7, `spec-risk.md` 5.1.3, `spec-transport.md` 5.7.2.
+- **Note:** `arrive` in `transport_arrival.go` holds the whole arrival for a retry when another obligation refuses the traveller's move. A loss applied before the refused move would be applied again at the retry. The order is therefore guard, step 0 (the loss), move, delivery; `moveTraveller` is split into the guard and the move in PR B, and `TestArrival_HeldMoveTakesNoLossTwice` pins it. If the loss came after the move, a trip account's loss would be attributed to the destination and not the origin (`spec-risk.md` 7.2.1).
+
+### N-375 RSK reads the storage module's state in-package
+
+- **Areas:** RSK, STO
+- **Raised:** 2026-11-18, plan 3-rsk D8, R5, `spec-risk.md` 6.1, 11.3, NFR-RSK-002.
+- **Note:** Storage keeps no list of the agents that own a store, so P8.1a reads the `stores` index once per tick while some store row has `P > 0`, and reads `w.sto.classes` and `storedLoad`. A `Guard:` test (`TestStoreRead_MatchesStorageState`) fails if the storage representation changes under it. A maintained owner list would add a hook to `addStore` and `removeStore`; it is not built.
+
+### N-376 The `Losses` tally goes in new files of `indicator/`
+
+- **Areas:** RSK, IND
+- **Raised:** 2026-11-18, plan 3-rsk D14, `spec-indicators.md` 9.1 row 25, FR-IND-059.
+- **Note:** `indicator/tally_observe.go` is near 500 lines of Go, so the `Observe` cases for the lost units, the strikes and `StoreLoss` go in `indicator/tally_loss.go`, with one dispatch line in the old file. The EMP presets 22 to 24 take their own files when their plan lands.
+
+### N-432 The metrics of the hire form wait for the adapter PR
+
+- **Areas:** EMP, OBS
+- **Raised:** 2026-11-18, plan 3-emp PR 2 observability review (Q5 of the plan: defer).
+- **Note:** PR 2 is configuration only: no event, no snapshot field, no run-time log. Its nine warnings of `spec-employment.md` 14.2 go through `logWarnings` (`Warn`, the constant message "configuration warning", the keys `rule` and `path` with IDs and no indices, once per entity of the configuration at construction), so nothing is added in the core. The rows of 5.3 that exist and that the adapter PR of `otelobserver/` records, once `HireFormed`, `HireEnded` (PR 3) and `LabourRound` (PR 5) are built: `economysim.vacancy.unfilled` by employer role and reason (the first look when no hire forms, and the run-time view of what `hire_never_profitable` and `wage_below_upkeep` warn of), `economysim.labour.unmatched` (workers offered and not hired), `economysim.hire.formed` and `economysim.hire.wage` (rate of hires and the wage paid), `economysim.hire.escrow` (wages held, the part of `economysim.money.supply` under `contract`). The adapter's cardinality test takes the eleven labour reasons into `economysim.reason`. A gauge of open hires from `Hires[]` of the snapshot has no row in 5.3; the adapter PR decides whether it earns one. Candidates added at PR 4 (2026-11-19, observability review), none owed by the core: (1) `HireEnded` by `Cause` as an attribute of a counter of ended hires, so the interruptions (`worker_left`, `worker_role`, `worker_moved`, `employer_left`, `employer_role`) read apart from `completed` and `not_started`; a rise of `worker_moved` or `employer_role` against `completed` says that hires are cut short by migration or role changes, and the refunds then churn the escrow gauge. The value set is the seven causes of the event, so it is bounded; it needs a row in 5.3 and 5.3.1 first. (2) The fall of a hired worker's weight has no event, only the Debug line "hire reweighed" (keys `agent`, `households`); `HireEnded.Households` below `HireFormed.Households` is its trace in the event stream. A counter of it is not worth a row. (3) The refusal `open_hire` and a rejected restore of the section of tag 24 come back as errors (`RegionBoundError` with the hire IDs as instance keys, `ErrCheckpointCorrupt` with the hire and the check), so neither earns a log or a metric (rule 2.2). Candidates added at PR 5 (2026-11-19, observability review), none owed by the core, all derived from `LabourRound` alone and checked by `TestLabourRound_DerivesTheDeferredInstruments`: (1) `economysim.hire.formed` is the sum of `Matched` of the rounds, equal to the count of `HireFormed`; the round is the cheaper source (one event per region and tick, not one per hire). (2) `economysim.vacancy.unfilled` by employer role comes from `Employers[].Unfilled`, and its `economysim.reason` split from the refusal fields (`TooMany`, `NoSite`, `ZeroYield`, `NoTool`, `NoInput`, `NoEndowment`, `NoTitle`, `RentFunds`, `NoRoom`, `EmployerFunds`); the fields of the unbuilt modules stay 0 (N-510), and `no_labour`, the reason of a position that met no offer, is `Unfilled` less the sum of the fields, because the event has no field of its own. The adapter must derive it, or the reason row of 5.4.1 would read short. (3) `economysim.labour.unmatched` by worker role comes from `Workers[].NoVacancy`, over `Workers[].Offered` for a share. (4) `economysim.hire.wage` is `Paid` of the round, which equals `HireEnded.Paid` summed once every hire has ended, so the wage can be read per tick from the round and no `HireEnded` is needed for it. (5) Not an instrument, a reading: the two Warn lines have the counters `Workers[].NoVacancy` and `Employers[].Unfilled` as counterparts, so an alert on the instrument is the run-time form of the log line, and the Warn needs no second metric. No log key and no event field is owed: the fields of the unbuilt modules are the only 0 of the round.
+
+### N-377 Candidates for the adapter change of the risk instruments
+
+- **Areas:** RSK, OBS
+- **Raised:** 2026-11-18, plan 3-rsk PR B observability review (route side); 2026-11-19, PR C observability review (store side, items 5 and 6).
+- **Note:** The three instruments of `spec-risk.md` 14.4 are deferred to a later change to `otelobserver/` (plan 3-rsk, Q5), with no core change owed: the events carry what they need. For that change: (1) `economysim.transport.cargo.lost` sums `ArrivedLine.Lost` of each line, by commodity, and each `Amount` of `ShipmentArrived.AccountLost`, by commodity. `ArrivedLine.Spoiled` already excludes the lost units (`Shipped - delivered - lost`), so `cargo.spoiled` and `economysim.transport.in_transit` (which takes `Shipped` off, lost included) need no change. (2) `economysim.risk.strikes` with `risk_kind` `route` counts `ShipmentDispatched` with `LossBP` above 0; the `store` half comes from `StoreLoss` in PR C. A strike whose cargo is all spoiled or whose shipment is held still shows in `LossBP`, so the counter is not the same as `cargo.lost` above 0. (3) A reconciliation test, not a new instrument: the sum of `cargo.lost` plus the units lost by a `StoreLoss` equals `economysim.commodity.flow` under the reason `loss`; a gap means a loss path posts to the ledger without an event. (4) Not in the rule tables and to be decided there first: a gauge of the route risk scale held from `RouteRiskScaled` (`AfterBP`), as `economysim.rent.rate` holds `RentScaled`, so a dashboard can tell a closed-by-scale route (0) from a quiet one. It needs a row in 5.3 and 5.3.1 and a new attribute set (origin, destination, mode), which is bounded by the route rows but is the first metric attribute with two regions on a risk row; take the two keys `economysim.region.from` and `economysim.region.to` of the relocation metric. (5) PR C, the store side (`StoreLoss`, one event per agent and store class struck, P8.1a): `economysim.risk.strikes` with `risk_kind` `store` adds `StoreLoss.Stores` (stores struck), not 1 per event, as row 5.3.1 says. `economysim.store.lost` sums `StoreLoss.Lost` by commodity, with `economysim.store_class` from `Class`; a strike that takes no unit has `Lost` empty and still counts in `strikes`, so the two are not the same count. The attribute set is bounded (store classes and commodities of the configuration) and needs no agent ID. (6) Two candidates not in the rule tables, to decide there first: a gauge of the store risk scale from `StoreRiskScaled.AfterBP` by `economysim.region` and `economysim.store_class` (the store twin of the route gauge in (4): a class closed by scale reads 0), and a split of `strikes` by `StoreLoss.Common` (a common strike hits every store of a region and class at once, so `Stores` jumps; a two-value attribute would tell a correlated hit from many idiosyncratic ones). Neither is owed by the core. Left open for the adapter change.
+
+### N-378 The spec of the store loss starts from the units that can move
+
+- **Areas:** RSK
+- **Raised:** 2026-11-19, plan 3-rsk PR C, `spec-risk.md` 6.3.2.
+- **Note:** The spec says `q0_c` is the quantity of the commodity at the start of P8.1a. The code uses the quantity held minus the units earmarked, because an earmarked unit cannot move and `Move` would refuse it. State this in 6.3.2 the next time RSK's spec is changed, or reject it with a reason if an earmarked unit should be struck.
+
+### N-379 The cap of 10 000 on a store-class share cannot bind in a real world
+
+- **Areas:** RSK
+- **Raised:** 2026-11-19, plan 3-rsk PR C, `spec-risk.md` 6.3.
+- **Note:** The share of a store class is the sum of per-store fractions, which is at most the stored load over the load of the class, so at most 1 per dimension. The cap can bind only through the larger-of-two-dimensions rule or through rounding. The code keeps the cap as the rule and tests it in `internal/risk`, not at the root. When RSK's spec is next changed, say that the cap is a guard, or drop the example that suggests it can bind.
+
+### N-380 The `Losses` preset keeps strikes apart from lost units
+
+- **Areas:** IND, RSK
+- **Raised:** 2026-11-19, plan 3-rsk PR C, `spec-indicators.md` 9.1 row 25, 20.
+- **Note:** `Losses` tallies a strike with `StrikeTally`, apart from `LossTally`, because a strike that takes no unit has no commodity. The route `Struck` count is by origin, at dispatch. `indicator/` has no registry of presets, so row 25 is declared by its type and constructor, as `PriceIndex` is. The sentence of `spec-indicators.md` 20 that said the code does not declare the presets is changed for row 25. Rows 22 to 24 are still undeclared. Left open for EMP.
+
+### N-442 A hire completes in the order of the starts, not in ascending hire ID
+
+- **Areas:** EMP
+- **Raised:** 2026-11-18, plan 3-emp PR 3.
+- **Note:** `spec-employment.md` 6.3.3 says the `HireEnded` events of one position come in ascending hire ID. A job of one tick completes in its start tick, in the rotation order of P2.7, and the existing completion steps (P2.1 and P2.7) run in the rotation order too; `RecipeExecuted` and `HireEnded` of one hire are adjacent. PR 3 keeps the rotation order (the plan's recommendation: no second pass). Decide in the next change of the spec whether to reword 6.3.3 or to sort.
+
+### N-443 A withdrawn request has 0 executions and is not rationed
+
+- **Areas:** EMP, RES
+- **Raised:** 2026-11-18, plan 3-emp PR 3.
+- **Note:** The labour round withdraws the own request of a matched worker. Its draws on an endowment stay in `resourcesState.reqs` with `executions` 0, and `p26Ration` skips a record of 0 executions, so no worker has two requests on one endowment (`rationRun` panics on that). Any new reader of `reqs` must skip a record of 0 executions. The withdrawal itself is not tested with the resources module on in PR 3 (no pack has a hireable role that draws). Check 7 `no_endowment` is tested with a test-only pack (`TestAdmission_NoEndowmentRefusesTheFormation`).
+
+### N-454 A trainee's job is read against a `produce` right at `skillsWork`
+
+- **Areas:** ORG, PRO
+- **Raised:** 2026-11-19, plan 3-org PR C (Phase 6 and 7).
+- **Note:** A trainee's request does not pass `admitJob`, so `skillsWork` makes one guarded call to the right of `produce`: the trainer is tested as for `principal` whatever `Who` says, and the trainee is exempt from the executor test (`spec-institutions.md` 5.3.2). `spec-production.md` 4.2 ("tested as the executor is") reads differently for a trainee. The code follows 5.3.2; the next change to `spec-production.md` 4.2 says so. The own-use exemption of such a start takes the executor's role, and the spec is silent on it: settle it in 5.3 when the own-use rule is next written.
+
+### N-455 `RightRefused.Produce` counts each considered request, each tick
+
+- **Areas:** ORG, OBS
+- **Raised:** 2026-11-19, plan 3-org PR C review.
+- **Note:** `refuseStart` runs for every recipe a household considers, before the `k0 < 1` check, so a barred recipe is counted on every tick it is considered, not once per household or per decision. The count is of requests (`spec-institutions.md` 5.6.3, decided by the owner), so it measures pressure, not distinct households. The adapter that records `economysim.right.refusals` is to name it so in its description, and a consumer must not read it as a number of households. Moving the call after the `k0` check would change the count, not the hash.
+
+### N-456 The counts of a clamp and of a refusal exist only under an observer
+
+- **Areas:** ORG, OBS
+- **Raised:** 2026-11-19, plan 3-org PR C.
+- **Note:** `RightRefused` and `PriceControlled` are told at P7.2b from counts kept only when an observer is present (scratch, never hashed, never read by a rule). A test that wants the counts needs an observer; a rule must never branch on them. A change that makes any rule read a count breaks the rule that observability is optional (`doc/rules/observability-and-logging.md`).
+
+### N-457 `clearing.Admit` has only test callers
+
+- **Areas:** CLR, CODE
+- **Raised:** 2026-11-19, plan 3-org PR C review.
+- **Note:** The root calls `clearing.AdmitClamp`; `Admit` is a wrapper kept by `spec-clearing.md` 3.2.1.1 so that a caller that reads no range is unchanged, and only tests call it. Drop it, or keep it with a test that pins it to `AdmitClamp`, when the next change touches `internal/clearing/admit.go`.
+
+### N-463 ORG, SPN: a body shared by several roles of a region is bounded per role in one entry step
+
+- **Areas:** ORG, SPN
+- **Raised:** 2026-11-19, plan 3-org PR D, `spec-institutions.md` 3.4.2.
+- **Note:** The headroom of a body is the places less the households of all the body's roles in the region. The spawner holds its room per role (`RoleView.Headroom`, `s.room[r]`, `spec-spawner.md` 6.3.1: "a body's places add a second source to the same count and no field"), so two entrants into two roles of one body each see the whole headroom in one entry step and can together exceed the places. `spec-institutions.md` 3.4.2 already says the limit is not enforced on what is there and nothing is removed (SET R3), and the next step's view counts the households, so the overshoot lasts one step. A body over a single role (every example of the spec) is exact. Decision of plan 3-org PR D: documented, not fixed. The spawner owner either shares the room of the roles of a body (a group field on `RoleView` and in `occupation.Limits`, which 6.3.1 says the view does not have) or keeps the overshoot and says so in 3.4.2.
+
+### N-464 ORG, SKL: the expected wait counts the body's trainee limit only where a train right is in force
+
+- **Areas:** ORG, SKL
+- **Raised:** 2026-11-19, plan 3-org PR D, `spec-institutions.md` 5.7.2 and 5.7.3.
+- **Note:** `n_max = Trainers * MaxTrainees` of the spawner's view takes one `MaxTrainees` for a role. With a `train` right in force every trainer is a member, so `RoleView.MaxTrainees` is the least of the role's and the body's, which is exact. Without the right, a member holds the least and a non-member the role's, and one number cannot say both: the view keeps the role's. The snapshot's `Places` is exact for each trainer. A role of a body with a `MaxTrainees` and no train right overstates the places in the applicant's expected wait by the difference.
+
+### N-465 ORG, OBS: `Held` and `Train` count each tick, and `Held` only where a body's own places are short
+
+- **Areas:** ORG, OBS
+- **Raised:** 2026-11-19, plan 3-org PR D.
+- **Note:** `MembershipChanged.Held` counts a held trainee in every tick it stays held (the event says "held at P7.1(a) this tick"), and only when the body's headroom is below the trainee's weight: a completion held by the class limit alone is not a body's. `RightRefused.Train` is `min(f, a)` per (region, right) per tick, so a queue that waits for a closed craft is counted again every tick, as `Produce` counts requests (N-455). Both are pressure, not distinct households, and both exist only under an observer (N-456). The adapter that records them says so in its description.
+
+### N-480 D17 is keyed once per due actor (`sitePolicy`)
+
+- **Areas:** WLD, PLC, CHK
+- **Raised:** 2026-11-19, plan 3-plc Phase 1.
+- **Note:** A consumer's `Policy` receives the world's `*rand.Rand` reseeded at the key (`sitePolicy` `0x2E0AE131A3008963`, tick, `ActorID`), once per due actor, so a draw depends on its key and on no other draw (ADR 0008). The built-ins take no word and never key. `spec-policy.md` 4.1, 7.3, FR-PLC-053 and PLC-A7 and `spec-world.md` 7.1.4 and 7.3 are restated; the constant is appended to `random.go` in plan 3-plc PR C. Closes the PLC part of N-214's list of open sites.
+
+### N-481 The built-in policies are unexported; only `HoldPolicy` is exported
+
+- **Areas:** PLC, CODE
+- **Raised:** 2026-11-19, plan 3-plc Phase 1.
+- **Note:** `Directed` is the agent strategy (`strategy.go`), so the built-in of `spec-policy.md` 4.4.1 cannot be exported under that name, and no consumer builds a built-in. Only `HoldPolicy` is exported (the default that architecture.md 4.5 asks for); `schedule`, `rule` and `directed` are unexported types registered under reserved strings. `spec-policy.md` 4.4.1 and 20 say so.
+
+### N-482 A policy actor's view needs `Region` without its guard
+
+- **Areas:** PLC, OBS
+- **Raised:** 2026-11-19, plan 3-plc Phase 1.
+- **Note:** The view's `Regions` need the body of `World.Region` without `guard()` (a call from inside a step is `ErrInStep`), so PR B splits it into the guard and `regionState`. `prepareAnchors` reads every agent (the cost note of `Region`), so a `ReadsRegions` actor costs one scan per decision; anchors are prepared once per P0.3a pass and the cost is measured, not optimised, in PR B (NFR-PLC-002).
+- **Update (2026-11-20, plan 3-plc PR D):** the whole-world parts of a region's state (journeys, money in contracts and hires, treasuries, shipments) are now built once per pass, not once per covered region. `BenchmarkPolicyView` on the warm five (5 000 households, the two actors of `overlay/policy.toml` reading five regions, GOMAXPROCS 3, seed 1, 3 steps in): 3.31 ms and 463 kB for the views with the shared parts, 3.32 ms and 601 kB with a copy per region, and 1 us with no actor reading regions. The time is the scan of the agents of each region (`snapRegion`), so the sharing saves allocations only on a pack where migration, merchants, hires and transport are off; O(region) anchors and region scans stay the open work.
+
+### N-483 `soundPolity` is the shared step of N-433
+
+- **Areas:** PLC, CFG, FIS, ORG
+- **Raised:** 2026-11-19, plan 3-plc Phase 1.
+- **Note:** PLC takes the shared "polity sound, then build it" step of N-433 as `soundPolity` in `polity_validate.go` and uses it for its own validator. FIS (`fiscalCheck.buildPolity`) and ORG (`orgScoper`) keep their copies until a later pure move; N-433 stays open for them.
+
+### N-484 The reserved lever kinds `rate`, `rent` and `legal` are refused
+
+- **Areas:** PLC, INT, CRD, LND, ORG
+- **Raised:** 2026-11-19, plan 3-plc Phase 1.
+- **Note:** A pack that names `rate`, `rent` or `legal` gets `ErrOutOfBounds` at `.kind` until its row is in `spec-policy.md` 6.3.1 and a case is in `policy_apply.go`; the module that integrates the slot adds the row in the same change (N-205's rule: one row per kind).
+
+### N-485 The stability of every `rule` is the consumer's and the register's
+
+- **Areas:** PLC, STY, EXP
+- **Raised:** 2026-11-19, plan 3-plc Phase 1.
+- **Note:** The library guarantees conservation and determinism of every setting a rule makes, not the stability of the loop (PLC-A1). S156 and S157 report the lever paths and assert nothing about the loop. Band values and the defaults of any lever stay with STY and CLB (N-027).
+
+### N-492 A right refused to a non-member is a standing refusal
+
+- **Areas:** SAV, ORG, CAP
+- **Raised:** 2026-11-19, plan 3-sav PR 1, `spec-saving-and-investment.md` 5.5.1.
+- **Note:** ORG's `not_permitted` (`spec-institutions.md` 4) is not cured by buying inputs, so it belongs in the per-recipe `Standing` of a `Builds` or `Repairs` recipe, or the household would save for a start it is refused every tick. Listed in 5.5.1 in PR 1; CAP's `standingReason` must put it in its order (after `not_on_role`) and `TestStanding_NotPermitted` pins it once ORG's PR B has merged. Left open until then.
+- **Update (2026-11-25, plan 3-sav PR 5):** `ReasonNotPermitted` is in the standing set of the rule and its unit test lists it (`saving_strategy_internal_test.go`); the end-to-end test waits for ORG's `not_permitted` in `limitList`, which is not in the tree. Left open.
+
+### N-493 The drawdown is computed in both views
+
+- **Areas:** SAV, SCL, CODE
+- **Raised:** 2026-11-19, plan 3-sav PR 1, `spec-saving-and-investment.md` 4.1.4 and open question 3.
+- **Note:** The drawdown is `O(window)` per agent with a block and per view, so twice a tick, with no cache. `BenchmarkDrawdown` (PR 1) measured 17.6 microseconds and no allocation at `MaxWelfareWindow` 3 650, which is a cost of 35 microseconds a tick for an agent at the longest window and 1 microsecond at the default of 30. A per-tick cache or a running form needs state and is built only if a scenario at scale shows a cost. Left open for SCL.
+- **Update (2026-11-25, plan 3-sav PR 5):** the module-alone golden and the scenarios run 200 to 400 ticks of about 700 households with a block at the default window of 30 in 1 to 3 seconds a run with the audit on; no cost showed. Left open for a run at scale.
+
+### N-494 Two config tests use a made-up module name as an unbuilt module
+
+- **Areas:** CFG, INS, CODE
+- **Raised:** 2026-11-19, plan 3-sav PR 1, `config/config_test.go` and `config/demand_test.go`; updated 2026-11-20, plan 3-sav PR 2 (after merging plan 3-ins).
+- **Note:** Both tests used `[modules.<name>]` as "a module that is not built". Saving and insurance are now both built, so no module is left unbuilt: the two cases use `[modules.nosuch]` and test an unknown key of a made-up module name. Left open until a spec adds a module that is not built, when the cases may use it again.
+
+### N-497 The warnings of the saving module that read prices judge a weight of 1 that holds nothing
+
+- **Areas:** SAV, CODE
+- **Raised:** 2026-11-20, plan 3-sav PR 2, `saving_validate.go`, `spec-saving-and-investment.md` 11.2.
+- **Note:** `project_below_hurdle`, `spread_below_margin` and `saving_target_exceeds_money` are pure functions of the configuration, so they value the best build project of a role at the reference prices of the regions it has a group in, for a household of weight 1 that holds no facility, with the yield of a recipe as written (no yield profile, season, technology, draw rent or belief) and the precaution at 0 (the drawdown is state). The last sums, over the groups, the households times the reserve plus the outlay of the role's best build project, against the households times `StartMoney` of every group. A repair is not valued (it needs a facility held). The spec words are loose on both points; settle them in 11.2 when STY runs the first pack. Left open.
+- **Update (2026-11-25, plan 3-sav PR 5):** the golden pack shows two of the warnings at once: `saver_no_project` for the grower (a buffer and no project recipe, as designed) and `spread_below_margin` for the cook at a spread of 40 000, whose margin to hurdle on pack one is above that range. Left open.
+
+### N-509 FIS, REF: `fiscal.toml` is the empty module and `fiscal-governed.toml` carries the flows
+
+- **Areas:** FIS, REF, STB
+- **Raised:** 2026-11-25, plan 3-fis PR 7 review.
+- **Note:** `spec-reference-chain.md` 4.5 and `spec-fiscal.md` 19 described `overlay/fiscal.toml` as a head tax, a duty, a payout and a toll. A flow needs a governed authority (FR-FIS-007) and `overlay/polity.toml` is ungoverned, so the built split is: `fiscal.toml` is the present module with no flow (S132 compares it with the module removed), `fiscal-governed.toml` adds the governance of two groups and one flow of every kind but toll (S133, S134, the golden), and the toll is built by S136 on `three` with its own polity tables. The specs now say so. Still open: S136 uses its own three-region shipper, and no spoilage event exists, so S135 derives the units spoiled as a residual of the stock.
+
+### N-504 An in-kind payout to a store-limited household stops at its free store room
+
+- **Areas:** FIS, LND
+- **Raised:** 2026-11-19, plan 3-fis PR 4 observability review.
+- **Note:** `spec-fiscal.md` 8.2 and 8.4.3 named only the `MaxMoney` headroom as a cut at a recipient. The code (`fiscal_payout.go`, `room`) also caps an in-kind payout at the units the free store room of a household with a room limit can hold (mass and bulk, `spec-storage.md` 4.1.3), because the ledger would refuse the credit with `ErrNoRoom`. The unpaid remainder stays in the treasury and is counted in `FiscalFlowApplied.Headroom` (not `Cut`, which is the pro rata cut of a short treasury); 8.4.3 now says so. The owner accepted this on 2026-11-19. Still open: no rule makes the recipient or the pack see that a payout was refused for room, other than that count; if a pack wants the payout to wait, that is a new rule, not this note.
+
+### N-505 The viability lanes do not count a toll
+
+- **Areas:** FIS, VIA, TRN
+- **Raised:** 2026-11-20, plan 3-fis PR 5, `transport_lanes.go`, `strategy/merchant_ship.go`.
+- **Note:** A toll (`spec-fiscal.md` 7) is counted by the merchant in three places: the cost of carriage `C` of the fee-share test (`spec-merchants.md` 5.4, 5.5; `n * Toll`, every mode), the cash `other` the lot is sized with (6.2.1 item 2) and the haul ceiling (5.6). The lanes that `transport_lanes.go` hands to the viability solver (`Lane`: labour and `LossBP`) do not include it, so a pack with a toll sees the viability gate overrate a lane that crosses a border; the trip is then not made by the merchant's own test or is refused at dispatch (`toll_unaffordable`). Left open for VIA: add the toll of a carrying unit to a lane only if a pack shows the gap.
+
+### N-506 The Parties of a toll counts a shipper once for each flow for each shipment
+
+- **Areas:** FIS
+- **Raised:** 2026-11-20, plan 3-fis PR 5, `fiscal_toll.go`.
+- **Note:** `spec-fiscal.md` 16.1 defines `Parties` as the payers with a due, as the sum of weights. A toll has no per-tick payer list, only the shipments of P3.2(c) and P3.3, so `chargeToll` adds the shipper's weight once for each flow for each shipment: a household that sends two shipments across one border in a tick is counted twice in `Parties` of that toll. The count of distinct shippers would need a per-tick set. Left open for FIS: say so in 16.1 or count distinct shippers, whichever the first consumer of `Parties` needs.
+
+### N-507 TreasuryOrdered counts the orders the books admitted
+
+- **Areas:** FIS, OBS
+- **Raised:** 2026-11-25, plan 3-fis PR 6, `fiscal_orders.go`.
+- **Note:** `spec-fiscal.md` 16.1 says `Bids` and `Asks` are "orders placed" and `PlacedBuy` and `PlacedSell` units, and does not say what a book's refusal does to them. The code counts an order only when the book admitted it (`OrderPlaced`): a refused order is an `OrderRejected` with its reason and adds to none of the four, while the wish is still in `WantedBuy` or `WantedSell`. So `WantedBuy - PlacedBuy - CutCash - CutHold` is the units of refused orders. The one refusal a treasury can meet is `receipt_limit` of an ask (a balance within the worst-case receipt of `MaxMoney`). Left open for OBS: say so in 16.1.2 when `spec-observability.md` 4.1 is next edited.
+
+### N-508 A goods total that sums `HeldByAgents` and `HeldByEstate` leaves out a treasury's stock
+
+- **Areas:** FIS, REF
+- **Raised:** 2026-11-25, plan 3-fis PR 6, `snapshot.go`.
+- **Note:** `MarketRow.HeldByTreasury` is new (FR-FIS-048). The goods totals of older scenario tests (`scenario_s19_test.go`, `scenario_s24_test.go`, `scenario_stable_test.go`) add `HeldByAgents` and `HeldByEstate` only; they run with no treasury, so they stay right, but a test of a pack with a purchase or an in-kind payout (S135, plan 3-fis PR 7) must add `HeldByTreasury` to its total, as `render_test.go` does for the golden renderer (`held_treasury` and the goods line). `Lots` counts the treasuries' lots too.
+
+### N-500 The checkpoint section of tag 24 saves the wages paid
+
+- **Areas:** EMP, CHK
+- **Raised:** 2026-11-19, plan 3-emp PR 4.
+- **Note:** `spec-employment.md` 16 lists the saved fields of a hire as the ID, the employer, the worker, the wage, the Escrow account, the formation tick and the region, and says the rest comes from the worker's job. The section also saves the wages paid so far (`paid`, `HireEnded.Paid`): after a fall of the worker's weight it is not derivable from the wage, the job and the escrow, and a restore must give the same `HireEnded` as the original (FR-EMP-043). The recipe, the executions (the hire follows the job, N-501), the ticks and the ticks worked are read from the job. Section 16 and `spec-checkpoint.md` 4.2 row 24 are to list the field. The reserve and the bid are not saved: only `HireFormed` reads them. The section also writes the two diagnostic runs of 15.2.2 as empty sparse blocks until PR 5 fills them, so the layout does not change then.
+
+### N-501 A fall of the worker's weight lowers the executions of the hire
+
+- **Areas:** EMP, PRO
+- **Raised:** 2026-11-19, plan 3-emp PR 4.
+- **Note:** `spec-employment.md` 6.4 says the job of a worker whose weight falls is re-weighed and not abandoned, and the remainder returns with the end. The code makes the hire's executions follow the job (`hiredReweighed`, one call after `reweigh` in `execReduce`), so the executions the employer holds open, the wages still owed and `HireEnded.Households` ("the executions at the end", 15.1) are those of the job, and a restore reads them from the job. The bill is not reduced: the difference is refunded with the end, as 6.4 says. A second place where a job is re-weighed would need the same call; there is none today.
+
+### N-502 A hire of a restored world is checked from the section's own load
+
+- **Areas:** EMP, CHK, CODE
+- **Raised:** 2026-11-19, plan 3-emp PR 4.
+- **Note:** The cross-check of the hires (`employmentCross`) runs at the end of the section's load, not in `checkpointCross`: it needs the agents, the jobs and the ledger, which tags 2, 3 and 6 have already loaded, and it derives the free list of Escrow accounts when the merchants module is off. With the merchants module on, its own cross-check builds the shared list and reads the hire accounts through `markEscrow`. A test that restores with both modules on and a hire and a contract in flight is not in this PR (no pack has both); the first PR that has one adds it. The public API removes only external agents, so the fork cell "after a removal" is covered by the internal round trip (`TestCheckpoint_EmploymentRoundTrip`), not by `TestFork_EmploymentHire` (the name `TestFork_Employment` is the payroll form's).
+
+### N-503 The refund of an employer's escrow before the waterfall is tested without the credit module
+
+- **Areas:** EMP, CRD
+- **Raised:** 2026-11-19, plan 3-emp PR 4.
+- **Note:** Step 2c (`dropHires`) runs before `dropClaims`, and `TestInterrupt_EmployerRemoved_*` proves the refund reached the employer's own account before the estate took it (`AgentBankrupted.Money` holds it). No test runs a removal with a claim against the employer, so that the waterfall of `spec-credit.md` 9.1 pays a creditor from the refunded escrow. The first change that has a credit pack with a hire world (the proof PR of EMP, or CRD's) adds it.
+
+### N-458 S128 is empty on every merchants pack, so the merchant reading of `LossBP` is unmeasured
+
+- **Areas:** RSK, STY
+- **Raised:** 2026-11-19, plan 3-rsk PR D (S128), `spec-risk.md` RSK-A1, A4, A5.
+- **Note:** The warm and cold merchants packs dispatch no shipment in 400 ticks, so the arm that reads `LossBP` and the arm that does not (`blindMerchant`) both report 0 shipments and 8 brokers removed. The books and the composition are exact; the comparison is empty. RSK-A1, A4 and A5 stay unmeasured until a pack lives. Left open for STY.
+
+### N-459 The shipper of the transport goldens sends once
+
+- **Areas:** RSK, TRN
+- **Raised:** 2026-11-19, plan 3-rsk PR D (S130), `spec-risk.md` 6.2.
+- **Note:** `shipperPackOn` sends one volley of 24 shipments at tick 1, and the pack then collapses (N-352), so a series of route scales over time has no dispatch to act on in the middle of a run. S130 is scripted around the volley. A test of scales over time on routes needs a pack that lives or a shipper with its own supply.
+
+### N-460 `overlay/risk.toml` carries no store row, and the reference-chain spec says it does
+
+- **Areas:** RSK, REF
+- **Raised:** 2026-11-19, plan 3-rsk PR D, `spec-reference-chain.md` 4.5.
+- **Note:** The spec says `risk.toml` holds route rows and one store row. A store row needs the storage module, which pack two with transport does not load, so the store row is in `overlay/risk-store.toml` (pack one). Settle it: change 4.5 to follow the two overlays, or add a three-module overlay that carries both.
+
+### N-461 A common and a unit row of one store class cannot share a file
+
+- **Areas:** RSK, CFG
+- **Raised:** 2026-11-19, plan 3-rsk PR D (S129), `spec-risk.md` 6.3.
+- **Note:** A (region, class) key has one row, so the common variant of the barn of pack one cannot sit beside its unit row in one overlay. S129 builds the common variant in Go. Nothing is owed unless a golden needs both.
+
+### N-520 `FacilityLimited.Cut` and `Refused` are counted once per request, where it fails
+
+- **Areas:** CAP, OBS
+- **Raised:** 2026-11-19, plan 3-cap PR 4 (Phases 8 and 9).
+- **Note:** `spec-infrastructure.md` 14.1 says `Cut` and `Refused` are counted at P2.5 and again at P2.7 for a start the second evaluation lowers. The code counts each request once: a refusal at the point it is refused (P2.5 or P2.7, by `refuse`) and the executions the capacity took off at the start that began (`started`). The totals per tick are the ones the spec intends and no request is counted twice, but the position differs from the wording. `Cut` is the executions the needed classes took off, read before storage's room cut, and only `no_facility` adds to it for a refusal. A reader who needs the P2.5 count apart from the P2.7 one has to add a field; the spec sentence should say "once, at the decision" when it is next edited.
+
+### N-521 The Work view of the tick a job completes is not built
+
+- **Areas:** CAP, AGT, EMP
+- **Raised:** 2026-11-19, plan 3-cap PR 4 (Phases 8 and 9).
+- **Note:** `spec-infrastructure.md` 9.1 says a facility completed at P2.1 is in the same tick's `Work` view. `Work` is called only for an agent that has no job and did not complete one this tick, so the agent that completed a build does not see it until the next tick; the sentence holds for another agent of the same principal (a hire, EMP) and for the query `Facilities`. `TestView_Facilities` reads the view of the next tick. EMP's hire form decides whether the employer's agents get the view of its facilities (the principal's, not the executor's: `fillView` reads the executor's own).
+
+### N-522 `facility_missing` is raised at construction, not by `Validate`
+
+- **Areas:** CAP, CFG, VIA
+- **Raised:** 2026-11-19, plan 3-cap PR 4 (Phases 8 and 9).
+- **Note:** A warm-start job of a recipe that `Needs` a site class the group has no initial row of is a `*ViabilityError` (rule `facility_missing`, `Value` the recipe, `Bound` the class) returned by `NewWorld` at the warm start, since the facilities are made after it and the check reads the rows. `spec-config.md` 7.6 and FR-CFG-041 list five viability rules that `Validate` returns; this one is not among them and `Validate` accepts the configuration. When the capacity row of the programme is built (N-383) the rule moves into the viability check and the list gains a sixth name.
+
+### N-523 `FacilityDecay` is a list of class IDs in `Report`
+
+- **Areas:** CAP, VIA
+- **Raised:** 2026-11-19, plan 3-cap PR 4 (Phases 8 and 9).
+- **Note:** `Report.FacilityDecay` holds, ascending, the IDs of the classes whose `Decay` or `WearPerUse` is above 0 (`spec-infrastructure.md` 13.4, informational). It has no programme row and no figure: the programme holds neither decay nor repair, as the spec says. N-383 still owes the capacity row and the runnability of a `Needs` recipe in `internal/steady`.
+
+### N-524 The room of a store build is conservative
+
+- **Areas:** CAP, STO
+- **Raised:** 2026-11-19, plan 3-cap PR 4 (Phases 8 and 9).
+- **Note:** Limit 3 of `spec-infrastructure.md` 4.2.2 for a store class is `MaxStoresPerAgent` less the stores the agent owns, less its pending store facilities, less the facilities its builds ordered this tick (any class: the principal runs one job, so a hire is the only way it orders two kinds in a tick). A build of `k` stores is cut to what fits, and a store facility still pending counts against the room before it is installed. The pending count is read by a pass over the owner's facilities, at most `MaxFacilitiesPerAgent`.
+
+### N-525 `overlay/infrastructure.toml` carries the site only
+
+- **Areas:** CAP, REF
+- **Raised:** 2026-11-20, plan 3-cap PR 5 (Phase 10).
+- **Note:** The row of `spec-reference-config.md` 4.5 for `overlay/infrastructure.toml` says the file also carries a route class and a ground class "where a scenario uses them". The file has the site class and the initial rows only. S121 and S123 add the route and the ground class as an extra TOML layer over the layers they need (`loadPackBytes`). The row should say "the site; the route and ground classes are layered by the scenario" when REF is next edited, or the file should gain them if a second scenario needs them.
+
+### N-526 No store facility pending at the pack level
+
+- **Areas:** CAP, STO
+- **Raised:** 2026-11-20, plan 3-cap PR 5 (Phase 10).
+- **Note:** Storage gives the room at once and no public call produces an owner that cannot take the store, so no pack-level scenario reaches a store facility still pending. That leg is proved only by `TestFork_Infrastructure_Build` and `TestStoreFacility_Pending`. If STO later lets an owner lack room at completion, add a pack-level scenario.
+
+### N-527 The drain of S123 does not bind the draw
+
+- **Areas:** CAP, CAL, POP
+- **Raised:** 2026-11-20, plan 3-cap PR 5 (Phase 10).
+- **Note:** On pack one the capacity a drain adds to the arable endowment never binds the draw, so the households with and without the drain are equal in every run and S123 reports them without comparing them. A ground class whose drain binds needs the calibration platform to choose its numbers; until then nothing proves that the drained capacity reaches the population draw.
+
+### N-530 A rule cannot keep the Closed flag of each key of an edge group
+
+- **Areas:** PLC, INT
+- **Raised:** 2026-11-20, plan 3-plc PR D (the open item of the PR B review).
+- **Note:** `rule` sends the `Closed` of the lever as the view has it, which for a group is the first key's (`spec-policy.md` 3.4.4, 8.3.1), and one application writes it to every key. A consumer that closed only some keys of an `Against` group therefore has its flags made equal by the next move of a rule: reopened when the first key is open, or the whole entry refused as `NoClose` (nothing written) when the first is closed and the lever may not close. `TestRule_MixedClosedGroupReadsTheFirstKey` pins both. Keeping each key's own flag needs an entry that says "number only", a field on `LeverSetting` and a change to 6.2, which no consumer has asked for. Leave open until one does.
+
+### N-510 The LabourRound row of spec-observability 4.1 now names the refusal fields of spec-employment 15.1
+
+- **Areas:** EMP, OBS
+- **Raised:** 2026-11-19, plan 3-emp PR 5.
+- **Note:** `spec-observability.md` 4.1 listed eight of the seventeen formation refusal fields of `LabourRound`; `spec-employment.md` 15.1 lists all (the plan's Q4: declare all now). The row was widened to 15.1's list and order (the order of the checks of 5.5), and the event declares them all. `NotPermitted` (ORG) and `NoFacility`, `NotUnlocked`, `FacilityCap`, `NoTarget`, `StoreRefused`, `NothingToRepair` (CAP) have no module to fill them and stay 0; `TestLabourRound_RefusalFieldsByReason` asserts that, so the module that fills one changes that test.
+
+### N-511 The reason of the Warn "vacancies unfilled" is the commonest of the tick, not of the run
+
+- **Areas:** EMP
+- **Raised:** 2026-11-19, plan 3-emp PR 5.
+- **Note:** `spec-employment.md` 15.2.2 says the `reason` of the line is the commonest cause of the closing in the run. The run is saved as a count of ticks only (tag 24), so a tally of reasons over the run would be a second saved state to resume. The code reads the commonest reason of the tick the line is written at (the lower code on a tie); the counterpart `LabourRound.Employers[].Unfilled` and the refusal fields tell the same tick. If the run is wanted, the section gains a row per (region, role) and the format a bump is not needed (a new field of tag 24 before the first release).
+
+### N-512 The default strategy's offer, vacancies and planned hires: three readings the spec leaves open
+
+- **Areas:** EMP, AGT
+- **Raised:** 2026-11-19, plan 3-emp PR 5.
+- **Note:** (1) The reservation of 4.3.2 reads the recipe the work decision chose (the best that passes the halt and the food cap), not every executable recipe, so it is never above the value the agent would have earned. (2) `DefaultStrategy` posts nothing when the hires open in its region reach `MaxOpen` (the view carries `Open` and `MaxOpen` for that, 9.1), a gate 4.3.3 does not list. (3) `H*` of 9.2.1 is bounded by the establishment and the cash left after tier 1, not by the stock and the tools the employer is about to buy, since a bound by stock would never buy the first inputs; the inputs of the planned hires add the upkeep units once, as the own job's do (N-313).
+
+### N-513 The bounds of checks 8 and 11 of the labour round
+
+- **Areas:** EMP, LND, STO
+- **Raised:** 2026-11-19, plan 3-emp PR 5.
+- **Note:** Check 8 (`tenure.hireBound`) refuses `no_title` when by the rule of `spec-land.md` 4.5.1 no unit is open to the employer for one execution and `rent_funds` when its spendable money, less the bill of the vacancy already formed this round, is below the least rent summed over the recipe's titled draws (`leastRent`). Check 11 (`storage.roomFits`) asks the start's own bound (`boundExecutions`) for the executions already committed plus the block and refuses when it would cut them, with the employer as principal and the hired yield. Both are bounds: the ration, the rent and the room of P2.7 stay the authority (6.1.3).
+
+### N-514 A principal's tick of hired work is a working tick for the floor in every tick a wage is released
+
+- **Areas:** EMP, WEL
+- **Raised:** 2026-11-19, plan 3-emp PR 5.
+- **Note:** `spec-employment.md` 8.2.4 makes a tick in which the agent is the principal of a hired job in progress a working tick for the floor. The code marks it when a wage of the hire is released (P2.7 and P2.1), so the tick in which the last wage is paid counts and a tick between the formation at P2.5a and the start at P2.7 of a hire that starts nothing does not. The working household-ticks of the agent are its own executions only, as 8.2.4 says, so its observed wage is unchanged by hiring.
+
+### N-515 `Employment` has no role split in its window form
+
+- **Areas:** EMP, IND
+- **Raised:** 2026-11-20, plan 3-emp PR 6.
+- **Note:** `spec-indicators.md` 9.1 row 24 asks for the paid household-ticks over the running households "by region and role". `LabourRound.HouseholdTicks` is a figure of the region (the rows by worker role carry `Offered`, `Hired` and `NoVacancy` only), so the preset gives the window rate by region, over the running households of the hireable roles of the region, and the boundary rate by (region, role) from `RoleRow.Employed`. A role split of the window needs `HouseholdTicks` in `LabourRow`, an appended count (architecture.md 2.10.5); no consumer asks for it yet. The row of the spec was edited to say so.
+
+### N-516 A world with the hire form on and nothing offered is not the world with it off
+
+- **Areas:** EMP, REF, VIA
+- **Raised:** 2026-11-20, plan 3-emp PR 6.
+- **Note:** EMP-S5 and FR-EMP-061 say the stream of a module on equals the module off. It holds for the draws, not for the state: on one-demand with every role silent, `CostAnchor` of the first market at tick 1 is 1 068 with the form on and 1 382 off, because an employer role with a hire list and a Hireable role change the cost anchor (`spec-viability.md` 4.7). `TestScenarioS101_ModuleTakesNoWordWithOrWithoutOffers` therefore reads the PCG after P2.5a and P2.8b, with and without offers, and no test compares the two worlds whole. A reader who wants "the module on is inert with no offers" must say which of the two he means.
+
+### N-517 One-demand with the hire form forms hires until about tick 250, and the closures by reason are all 0
+
+- **Areas:** EMP, REF, STY
+- **Raised:** 2026-11-20, plan 3-emp PR 6.
+- **Note:** S97 to S100 on one-demand (seeds 1 to 10): the last hire forms between ticks 225 and 293 and then the pack collapses (N-352), so the figures are read over the first 250 ticks and no band is asserted; the closed form of 11.2 is for a one-good circuit, which the pack is not (FR-EMP-062 is proved by `internal/employment` `TestCircuit_ClosedForm_*`). The positions closed for `employer_funds` and `no_input` are 0 in every run, because the default posts only what the employer's cash, stock and tools cover (FR-EMP-015), so `Unemployment.ByReason` is empty on the pack and its order and sums are tested on hand-built windows only. A pack where the default closes positions would need employers with less cash than the bill.
+
+### N-518 The arc elasticity of S98 is a ramp-up, not a supply elasticity
+
+- **Areas:** EMP, STY
+- **Raised:** 2026-11-20, plan 3-emp PR 6.
+- **Note:** S98 records the arc elasticity of the hired households to the wage between ticks 10 to 60 and 60 to 110 (EMP-A1). On one-demand both rise together in the ramp of the warm start (the wage from about 1 340 to 1 750, the hired households from about 22 to 52 a tick), so the value is large and positive (about 27 600 basis points), and it is the same with the work floor at 4 000 and at 0. It says nothing of the backward bend of the supply of the target-income rule (L14, EMP-A1). Measuring it needs a wage moved by a call (a grant or a shock) with the households' reservation held, which no scenario of this PR does; the item stays open for STY.
+
+### N-540 ORG, SKL, REF: a `train` right is not neutral at places 0, so the inert overlay carries none
+
+- **Areas:** ORG, SKL, REF
+- **Raised:** 2026-11-20, plan 3-org PR E (ORG-S5, `scenario_org_inert_test.go`).
+- **Note:** a membership changes only at the round at P1.9a (FR-ORG-010, FR-ORG-013), so a household that becomes a cook in a tick (a completion or an entry at P7.1) is not a member when SKL places trainees at P7.1(c) and when the snapshot counts the places. With a `train` right in force `mayTrain` bars it for that tick, although `Places` 0 admits it at the next round. The world then differs from the world without the module from the first completions (seed 1: `Roles[0].PlacesTaken` 339 against 402 at tick 126, then `MoneyHouseholds` and `Agents`); without the `train` right the snapshots are identical at ticks 140 and 150, the body, the produce right and the zero-level controls being neutral. `overlay/institutions-inert.toml` therefore has no `train` right, as `spec-institutions.md` 14.3 says ("no right"), and `spec-reference-chain.md` 4.5 now says the same. `TestInstitutions_TrainRightNotNeutralAtZeroPlaces` pins the behaviour. A setting that wants a `train` right neutral at places 0 would change FR-ORG-013 (a household whose role changed this tick counts as a member where places are unlimited, or a round after P7.1(a)); that is the owner's call.
+
+### N-541 ORG, CLR: a clamp counts only an admitted order
+
+- **Areas:** ORG, CLR
+- **Raised:** 2026-11-20, plan 3-org PR C result (Phases 6 and 7), written in PR E.
+- **Note:** `spec-institutions.md` 6.3.1 says the count is "the count of the replaced orders". The code counts a clamp only for an order that is admitted: an order the funds row refuses after the clamp is a rejection, counted by `OrderRejected`, and a take or a request is counted likewise. A reader of `PriceControlled` must not add the refused orders to its counts. Say so in 6.3.1 or count the refused ones too; that is the owner's call.
+
+### N-542 ORG, SKL, PRO: a trainee's request is read against a `produce` right
+
+- **Areas:** ORG, SKL, PRO
+- **Raised:** 2026-11-20, plan 3-org PR C result (Phases 6 and 7), written in PR E.
+- **Note:** A trainee's request does not pass `admitJob`, so `skillsWork` makes one guarded call: the trainer is tested as for `principal` whatever `Who` says, and the trainee is exempt from the executor test. `spec-production.md` 4.2 ("tested as the executor is") and `spec-institutions.md` 5.3.2 read differently; the code follows 5.3.2. Align 4.2 with 5.3.2 or reject 5.3.2.
+
+### N-543 ORG, OBS: `RightRefused.Produce` counts requests, not households
+
+- **Areas:** ORG, OBS
+- **Raised:** 2026-11-20, plan 3-org PR C result (Phases 6 and 7), written in PR E.
+- **Note:** A refused start counts one in `RightRefused.Produce` for each request, not for each household, and the count is kept only under an observer. A household that asks again at the next tick counts again. Spec 11.1 should say "requests"; an indicator must not read the count as a number of households.
+
+### N-544 ORG, CLR: `AdmitClamp` returns three values
+
+- **Areas:** ORG, CLR
+- **Raised:** 2026-11-20, plan 3-org PR C result (Phases 6 and 7), written in PR E.
+- **Note:** `AdmitClamp` returns `(code, price, changed)`: the side of the order says whether the change is a lowering or a raising. `spec-institutions.md` 5.2 and `spec-clearing.md` 3.2.1 may say it returns one flag. Check both and align them to the code.
+
+### N-478 INS, AGT, MER: `DefaultCover` is called after `TradeWith`, not inside it
+
+- **Areas:** INS, AGT, MER
+- **Raised:** 2026-11-20, plan 3-ins PR C (Phases 4 and 5).
+- **Note:** `DefaultStrategy.Trade` calls `DefaultCover` after `TradeWith`, and `Merchant.Trade` calls it after `send` on the trip path. A call inside `TradeWith` would see no shipment, because a trip's lanes are appended after it, and would double the requests when the merchant calls it again. `spec-insurance.md` 10.4 and `spec-merchants.md` 9.7 must say that a strategy that wraps `TradeWith` calls `DefaultCover` itself.
+
+### N-479 INS, CAL: a small sum at a small cover share never fills
+
+- **Areas:** INS, CAL
+- **Raised:** 2026-11-20, plan 3-ins PR C (Phases 4 and 5).
+- **Note:** a pair whose maximum payout `halfEven(CoverBP * S / 10 000)` is 0 is skipped (`spec-insurance.md` 7.3.2 step 1), so a sweep that lowers `CoverBP` or `MinSum` far enough sees requests that no offer can fill, counted as `no_offer`. A calibration of the insurance knobs must keep `MinSum` above `5 000 / CoverBP` (half to even rounds exactly one half down to 0).
 
 If you are an agent about to write or change a spec, you quote the tag below in
 your first message about that work, as required by
@@ -2272,4 +3084,4 @@ fresh random value in the same change (for example
 `od -An -N12 -tx1 /dev/urandom | tr -d ' \n'`). A stale tag in an agent's
 message means it read an older version, and may have missed a note.
 
-NOTES-TAG: ffa06a0b8159c72f08471dca
+NOTES-TAG: ef8814b6911e5fb4786ec2bb

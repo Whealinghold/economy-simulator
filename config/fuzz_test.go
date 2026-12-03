@@ -25,6 +25,11 @@ import (
 // testdata/fuzz/FuzzLoad hold the nested and the 10 000-key documents.
 //
 // Requirement: FR-CFG-024, NFR-CFG-002
+//
+// Fix: plan 3-rsk Phase 3. The corpus file 6f36e3afa52f7d9c (a transport mode keyed
+// "0" with a haul span and nothing else) is a document that loads and fails Validate
+// with ErrModeShape, which the list of validation sentinels lacked: the property
+// "an error classified by a sentinel" failed on a rule the loader was right to apply.
 func FuzzLoad(f *testing.F) {
 	read := func(name string) []byte {
 		b, err := os.ReadFile(filepath.Join("..", "testdata", "chains", filepath.FromSlash(name)))
@@ -45,7 +50,15 @@ func FuzzLoad(f *testing.F) {
 	f.Add([]byte(informationDoc), []byte("[modules.information]\ninfo_speed = 0\nrumour_error_bp = 1.5\n"), []byte("[role.a]\ninformed = 1\n"))
 	f.Add([]byte(migrationDoc), []byte("[modules.migration]\nmove_speed = 0\nmove_out_share = 1.5\n"), []byte("[modules.migration.region.a]\nout_share = -1\n[role.a]\nfixed = 1\n"))
 	f.Add([]byte(merchantsDoc), []byte("[modules.merchants]\nmax_open = 0\n"), []byte("[role.broker.merchant]\nlot_units = 1.5\nconsigns = 1\n"))
+	f.Add([]byte(storageDoc), []byte("[modules.storage.class.bin]\nmass = 1.5\n"), []byte("[modules.storage.role.a]\nstores = [ 1 ]\n"))
+	f.Add([]byte(settlementsDoc), []byte("[modules.settlements.class.a]\nenter = 1.5\n"), []byte("[modules.settlements.class.a.limits]\nplaces = \"1\"\n[role.a]\nneeds = 1\n"))
 	f.Add([]byte(minimal+"[modules.storage]\n"), []byte("[role.a]\ntarget_ratio = 1.5\n"), []byte("world = 1\n"))
+	f.Add([]byte(technologyDoc), []byte("[modules.technology.field.a]\ncap_bp = 1.5\n"), []byte("[modules.technology.field.a]\nrecipes = [ 1 ]\n"))
+	f.Add([]byte(tenureDoc), []byte("[modules.tenure.term.a.b]\nrent = 1.5\n"), []byte("[modules.tenure.holding.a.b.pool]\nshare_bp = \"1\"\n"))
+	f.Add([]byte(policyDoc), []byte("[modules.policy.actor.a]\nevery = 1.5\n"), []byte("[modules.policy.actor.a.schedule.l.x]\nbp = \"1\"\n"))
+	f.Add([]byte(riskDoc), []byte("[modules.risk.route.a.b.m]\nstrike_bp = 1.5\n"), []byte("[modules.risk.store.a.k]\nseverity_bp = \"1\"\ncommon = 1\n"))
+	f.Add([]byte(institutionsDoc), []byte("[modules.institutions.body.a]\nplaces = 1.5\n"), []byte("[modules.institutions.right.a]\nactivity = 1\n[modules.institutions.rate_limit.l]\ncap_bp = \"1\"\n"))
+	f.Add([]byte(insuranceDoc), []byte("[modules.insurance]\nmin_sum = 1.5\n"), []byte("[role.a.cover.underwrite]\nloading_bp = \"1\"\n[role.a.cover.insure]\ncap = 1\n"))
 	f.Add([]byte(minimal+"[region.a.edge.b]\ndistance = 3\n[region.b.edge.a]\ndistance = 0\n"), []byte("[region.a.edge.a]\ndistance = 2\n"), []byte("[region.a.reference_price]\nx = 1\n"))
 	f.Add([]byte(minimal+"[region.a.edge.b]\n"), []byte("[region.a.edge.b]\ndistance = 1.5\n"), []byte("[region.a.reference_price]\nx = \"1\"\n"))
 	f.Fuzz(loadProperties)
@@ -129,4 +142,23 @@ func classified(err error) bool {
 		}
 	}
 	return len(ves)+len(vias) > 0
+}
+
+// FuzzLoadCredit is FuzzLoad with the seeds of the credit module: a [modules.credit]
+// table and the Lend and Borrow blocks in every shape the loader reads, and
+// documents that break each key of them. It asserts the same properties, so the
+// module and its blocks never panic the loader or leave a Config that does not load
+// again equal.
+//
+// Fix: the corpus file testdata/fuzz/FuzzLoadCredit/fbadeaa91c3b9758, a role with an
+// empty credit table, is ErrCreditShape from Validate, which the sentinels the
+// property accepts did not name.
+//
+// Requirement: FR-CFG-024, FR-CRD-011, NFR-CFG-002
+func FuzzLoadCredit(f *testing.F) {
+	f.Add([]byte(creditDoc), []byte(minimal+"[modules.credit]\n"), []byte(nil))
+	f.Add([]byte(creditSame), []byte("[modules.credit]\nmax_claims = 1.5\n"), []byte("[role.cook.credit.lend]\nrate_bp = \"1\"\n"))
+	f.Add([]byte(minimal+"[role.a.credit.lend]\nmax_term_ticks = 1\n"), []byte("[role.a.credit.borrow]\n"), []byte("[role]\na = 1\n"))
+	f.Add([]byte(minimal+"[role.a.credit]\n"), []byte("[role.a]\ncredit = 1\n"), []byte("[modules]\ncredit = 1\n"))
+	f.Fuzz(loadProperties)
 }

@@ -13,9 +13,9 @@ import (
 // names, so the method needs nothing of the world or of the adapter's table.
 type snapNames struct {
 	commodity, region, role, recipe, mode []string
-	// population and migration say the module is on in the snapshot (Modules): a
-	// gauge of a module that is off is absent, not zero.
-	population, migration bool
+	// population, migration and polity say the module is on in the snapshot (Modules):
+	// a gauge of a module that is off is absent, not zero.
+	population, migration, polity bool
 }
 
 // at is the attribute of place i of a name list, or the zero attribute (which
@@ -46,7 +46,8 @@ func (o *Observer) gauge(inst int, v int64, kv ...attribute.KeyValue) {
 // where it makes no sense and a nil slice drop or skip the row; it never panics.
 func (o *Observer) RecordSnapshot(s economysim.Snapshot) {
 	n := snapNames{commodity: s.Names.Commodities, region: s.Names.Regions, role: s.Names.Roles, recipe: s.Names.Recipes,
-		mode: s.Names.Modes, population: slices.Contains(s.Modules, "population"), migration: slices.Contains(s.Modules, "migration")}
+		mode: s.Names.Modes, population: slices.Contains(s.Modules, "population"), migration: slices.Contains(s.Modules, "migration"),
+		polity: slices.Contains(s.Modules, "polity")}
 	for _, m := range s.Markets {
 		o.recordMarket(n, m)
 	}
@@ -63,6 +64,7 @@ func (o *Observer) RecordSnapshot(s economysim.Snapshot) {
 	if slices.Contains(s.Modules, "transport") {
 		o.recordTransport(n, s)
 	}
+	o.recordStage3(n, s)
 }
 
 // recordJobs records the executions in progress by recipe and region, and 0 for
@@ -120,7 +122,7 @@ func (o *Observer) recordMarket(n snapNames, m economysim.MarketRow) {
 	o.gauge(iProductionPending, int64(m.Pending), kv...)
 	o.gauge(iEstateAtFloor, int64(m.EstateAtFloor), kv...)
 	o.gauge(iLedgerLots, m.Lots, kv...)
-	for i, held := range []int64{int64(m.HeldByAgents), int64(m.HeldByEstate)} {
+	for i, held := range []int64{int64(m.HeldByAgents), int64(m.HeldByEstate), int64(m.HeldByTreasury)} {
 		o.gauge(iMarketStock, held, append(kv[:2:2], attribute.String(keyHolder, closed[keyHolder][i]))...)
 	}
 }
@@ -133,6 +135,9 @@ func (o *Observer) recordRegion(n snapNames, r economysim.RegionRow) {
 	sector(0, r.MoneyHouseholds)
 	sector(1, r.MoneyPool)
 	sector(2, r.MoneyContract)
+	if n.polity {
+		sector(3, r.MoneyTreasury)
+	}
 	if n.population && r.HouseholdCap > 0 {
 		o.gauge(iPopulationCap, r.HouseholdCap, region)
 	}

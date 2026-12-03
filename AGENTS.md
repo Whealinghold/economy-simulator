@@ -119,23 +119,50 @@ economy-sim/
 │   snapshot.go regions.go scale.go checkpoint.go integration.go moneyflow.go
 │   viability.go           # CORE concept files, one per concept; the five fan-ins
 │                           #   and the two agent-lifecycle fan-ins
-│                           #   (architecture.md 2.10.4) are in fanin.go
+│                           #   (architecture.md 2.10.4) are in fanin.go;
+│                           #   skills.go is core data (no Modules pointer,
+│                           #   spec-config.md 3.7.2) in the module-file order of
+│                           #   2.10.1 with a nil pointer, w.skills
 ├── strategy_default.go strategy_work.go strategy_view.go (AGT)
 │   spawner_report.go (SPN)  production_report.go (PRO)
 │   viability_check.go viability_table.go viability_report.go viability_lanes.go
 │   viability_payroll.go (VIA)
 │   construct.go construct_warm.go fanin.go phase_start.go phase_production.go
 │   phase_trade.go phase_outcomes.go phase_exit.go (WLD)
+│   clearing_release.go (CLR)
 │   checkpoint_save.go checkpoint_restore.go checkpoint_sections.go (CHK)
 │   regions_relocate.go regions_status.go (REG)
 │   demand_plan.go demand_state.go (demand (DEM); only if Lizard forces the
 │   split of demand.go)  resources_check.go resources_warn.go resources_tick.go (RES)
 │   subsistence_validate.go (SUB)
 │   transport_request.go transport_arrival.go transport_view.go
-│   transport_state.go transport_lanes.go (TRN)
+│   transport_state.go transport_lanes.go transport_checks.go (TRN)
 │   migration_pass.go migration_report.go (MIG)
 │   contract_settle.go (MER)  external_state.go (EXT)
 │   integration_estate.go integration_directive.go integration_slots.go (INT)
+│   storage_validate.go storage_commit.go storage_report.go storage_strategy.go (STO)
+│   skills_queue.go skills_report.go (SKL)
+│   tenure_validate.go tenure_ration.go tenure_transfer.go tenure_report.go (LND)
+│   settlements_validate.go settlements_report.go (SET)
+│   technology_validate.go technology_report.go (TEC)
+│   credit_round.go credit_settle.go credit_strategy.go credit_report.go
+│   credit_state.go (CRD)
+│   polity_validate.go (POL)
+│   fiscal_validate.go fiscal_warnings.go fiscal_hash.go fiscal_class.go
+│   fiscal_tax.go fiscal_payout.go fiscal_duty.go fiscal_toll.go
+│   fiscal_orders.go fiscal_report.go fiscal_state.go (FIS)
+│   employment_validate.go employment_round.go employment_hire.go
+│   employment_report.go employment_strategy.go (EMP)
+│   risk_validate.go (RSK)
+│   infrastructure_validate.go infrastructure_step.go infrastructure_calls.go
+│   infrastructure_build.go infrastructure_report.go infrastructure_state.go (CAP)
+│   institutions_validate.go institutions_warn.go institutions_round.go
+│   institutions_rights.go institutions_legal.go institutions_report.go (ORG)
+│   policy_validate.go policy_reach.go policy_warn.go policy_view.go
+│   policy_apply.go policy_builtin.go policy_state.go (PLC)
+│   insurance_validate.go insurance_round.go insurance_settle.go
+│   insurance_strategy.go insurance_report.go (INS)
+│   saving_validate.go saving_view.go saving_strategy.go saving_report.go (SAV)
 │                           # CONTINUATION files: a concept past the Lizard limits
 │                           #   of N-243 is split; each maps to the area code of
 │                           #   its concept, and its _test.go carries that area's
@@ -173,7 +200,7 @@ economy-sim/
 │   ├── moneyflow/ population/ transit/ endowment/ rumour/ outside/ ownuse/
 │   │   migration/ merchant/ room/ employment/ settlement/ tenure/ polity/
 │   │   credit/ facility/ risk/ fiscal/ institution/ saving/ technology/
-│   │   policy/ insure/     # one package per module with arithmetic or matching
+│   │   policy/ insure/ skill/     # one package per module with arithmetic or matching
 │   └── measure/ verdict/ design/ reduce/ calibration/   # the platform
 ├── otelobserver/           # separate module: Observer backed by OpenTelemetry
 ├── examples/<name>/        # each example is its own module: inspector (a

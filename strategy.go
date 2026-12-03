@@ -130,6 +130,26 @@ type TradePlan struct {
 	Offers []DeliveryOffer
 	Takes  []DeliveryTake
 	Notes  PlanNotes
+	// Borrow and Lend are the request and the offer of the credit round
+	// (spec-credit.md 5.1), admitted at P3.3b after every agent's plan; at most one
+	// of each is admitted, and both are empty for a strategy that does not use them.
+	Borrow []CreditRequest
+	Lend   []CreditOffer
+	// Cover, Store and Offer are the route requests, the store request and the offer of
+	// the cover round (spec-insurance.md 5.1), admitted at P3.3c after every agent's plan;
+	// at most MaxCoverRequests requests, lanes and the store request together, and one
+	// offer. All are empty for a strategy that does not use them.
+	Cover []LaneCover
+	Store []StoreCover
+	Offer []CoverOffer
+	// Cuts are the bids the default strategy sized down or dropped for room, one per
+	// commodity in commodity order, for the world to count and log (spec-storage.md
+	// 6.3.1); empty for any other strategy and with the storage module off.
+	Cuts []RoomCut
+	// roomDiscarded is the units of Discards the default strategy made for room
+	// (spec-storage.md 6.3.2), which RoomLimited.Discarded counts; a directive's or
+	// a consumer's discard is not in it. Unexported: only the default sets it.
+	roomDiscarded int64
 }
 
 // ShipmentRequest asks the world to move goods, or the agent itself
@@ -170,6 +190,36 @@ type JobRequest struct {
 	Recipe RecipeID
 	// Executions is the most executions to start; 0 means the most it can run.
 	Executions int64
+
+	// Offer is a worker's offer of its households for hire and Hire an employer's
+	// vacancies (spec-employment.md 4.1). The zero values mean none, so every
+	// strategy that does not set them returns what it returned before. They are
+	// read in the hire form of the employment module only, and are read when NoJob
+	// is set too: an agent with no job of its own may offer its labour.
+	Offer LabourOffer
+	Hire  HireRequest
+}
+
+// LabourOffer offers households for a wage (spec-employment.md 4.1). It is
+// indivisible: all of them are hired, or none. Households 0 means no offer.
+type LabourOffer struct {
+	// Households is the number of households offered, 1 to the agent's weight.
+	Households int64
+	// Reserve is the least wage per household-tick the agent accepts, 0 to
+	// MaxPrice.
+	Reserve Price
+}
+
+// HireRequest posts vacancies of one recipe of the employer's hire list
+// (spec-employment.md 4.1). Positions 0 means no vacancy.
+type HireRequest struct {
+	// Recipe is the recipe the hired households run; it must be on the hire list
+	// of the employer's role.
+	Recipe RecipeID
+	// Positions is the executions wanted, at least 1.
+	Positions int64
+	// Bid is the most the employer pays per household-tick, 1 to MaxPrice.
+	Bid Price
 }
 
 // Directed is a Strategy that does what the agent's directive says and leaves
@@ -196,10 +246,10 @@ func (d Directed) Work(v *AgentView, rng *rand.Rand) JobRequest {
 // Trade runs the fallback, then removes the fallback's intents for the
 // commodities in Hold, replaces its intent for a commodity the directive has an
 // intent for, adds the other intents of the directive in canonical commodity
-// order and appends its discards. It allocates only what the plan's slices grow
-// by.
+// order and appends its discards. A request or an offer of the directive replaces
+// those the fallback appended. It allocates only what the plan's slices grow by.
 func (d Directed) Trade(v *AgentView, rng *rand.Rand, p *TradePlan) {
-	n0 := len(p.Intents)
+	n0, nb, nl := len(p.Intents), len(p.Borrow), len(p.Lend)
 	if d.Fallback != nil {
 		d.Fallback.Trade(v, rng, p)
 	}
@@ -207,6 +257,7 @@ func (d Directed) Trade(v *AgentView, rng *rand.Rand, p *TradePlan) {
 		return
 	}
 	dir := &v.Directive
+	directCredit(p, dir, nb, nl)
 	kept := p.Intents[:n0]
 	for _, in := range p.Intents[n0:] {
 		if j := firstIntentFor(dir.Intents, in.Commodity); j >= 0 {
@@ -227,6 +278,20 @@ func (d Directed) Trade(v *AgentView, rng *rand.Rand, p *TradePlan) {
 		p.Intents = insertIntent(p.Intents, n0, in)
 	}
 	p.Discards = append(p.Discards, dir.Discards...)
+}
+
+// directCredit replaces the request and the offer the fallback appended to the plan
+// (from the indexes nb and nl) by those of the directive, when it has any
+// (spec-credit.md 10.5). A fallback is caller code: one that cut the plan below the
+// index it was called at leaves the directive's entry after what it kept, never
+// before what the plan held, and never exposes an entry it dropped.
+func directCredit(p *TradePlan, dir *Directive, nb, nl int) {
+	if dir.Borrow != nil {
+		p.Borrow = append(p.Borrow[:min(nb, len(p.Borrow))], *dir.Borrow)
+	}
+	if dir.Lend != nil {
+		p.Lend = append(p.Lend[:min(nl, len(p.Lend))], *dir.Lend)
+	}
 }
 
 // Revise is the fallback's; with a nil Fallback it keeps the belief.
@@ -345,6 +410,9 @@ type CommodityView struct {
 	Market MarketReport
 	// Window is the price window of the agent's region.
 	Window PriceWindowView
+	// Mass and Bulk are the size of one unit, set for the view of a limited agent
+	// and 0 otherwise (spec-storage.md 6.1.1).
+	Mass, Bulk int64
 }
 
 // RecipeView is the view of one recipe of the agent's role.
@@ -367,6 +435,42 @@ type RecipeView struct {
 	// and the cost anchor read the unmarked recipes only. False while the
 	// subsistence module is off.
 	OwnUse bool
+	// Rent is the rent of one execution at the rents in force, the sum over its draws
+	// of the draw times the rent of the endowment (spec-land.md 4.6.2); 0 while the
+	// tenure module is off.
+	Rent int64
+	// Hired is the effective yield of a hired execution of this recipe, in basis points:
+	// Effective with HireYieldBP in the place of the full yield, for a recipe on the
+	// agent's hire list in the hire form of the employment module, 0 for any other
+	// (spec-employment.md 9.1).
+	Hired int64
+	// Needs are the site classes the recipe needs, by class ID in canonical order; Builds
+	// and Repairs are its clauses, with On false for a recipe that has none (spec-
+	// infrastructure.md 4.1.1). Standing is the first refusal of 4.2.2 other than no_input
+	// and no_tool that would apply were the inputs and the tools held, or empty, for a
+	// recipe with a clause (spec-saving-and-investment.md 5.2.2). All four are set only
+	// for an agent whose role has a saving block: a strategy of any other role sees them
+	// empty. Needs is a scratch copy valid for the call only.
+	Needs    []FacilityClassID
+	Builds   BuildView
+	Repairs  RepairView
+	Standing Reason
+}
+
+// BuildView is the Builds clause of a recipe as a view shows it: the class a completion
+// creates a facility of and the far end of a route (NoRegion for every other class).
+type BuildView struct {
+	On     bool
+	Class  FacilityClassID
+	Toward RegionID
+}
+
+// RepairView is the Repairs clause of a recipe as a view shows it: the class a
+// completion restores and the condition units one execution restores.
+type RepairView struct {
+	On    bool
+	Class FacilityClassID
+	Units int64
 }
 
 // BeliefTunables is the group of the fifteen belief parameters that
@@ -429,6 +533,11 @@ type AgentView struct {
 	MinWorkShare int64
 	// Upkeep is the effective upkeep of one household (5.2).
 	Upkeep []UpkeepRow
+	// Board is the upkeep of the agent's trainees, in the units of one tick summed
+	// over its trainees and in commodity order: a trainer buys it with its own
+	// upkeep and its trainees eat it from its account (spec-agents.md 5.7,
+	// spec-skill-barriers.md 4.2). It is empty for an agent with no trainee.
+	Board []UpkeepRow
 	// HasJob says a job is in progress, of Recipe, with Remaining ticks and
 	// Executions.
 	HasJob                bool
@@ -453,6 +562,11 @@ type AgentView struct {
 	// the role draws on none (spec-resources.md 5.5.1). No other region's endowment
 	// is in a view.
 	Endowments []EndowmentView
+	// Facilities are the agent's own facilities in its region, in ascending FacilityID, at
+	// most MaxFacilitiesPerAgent: nil when the infrastructure module is off, in a Trade
+	// view and when the agent has none there (spec-infrastructure.md 9.1). A facility made
+	// at P2.1 is in it in the same tick, though its effect enters the tables at P8.3b.
+	Facilities []FacilityView
 	// OwnUse says the agent is in the own-use mode and OwnUseJobs is the own-use
 	// jobs it has started in a row; Cover and Secure are the ticks of upkeep it
 	// holds in stock and the ticks stock and money secure, at this moment;
@@ -486,10 +600,69 @@ type AgentView struct {
 	// tick and a strategy must treat it as read-only.
 	HasMerchant bool
 	Merchant    MerchantView
+	// Credit is the credit group of the view passed to Trade, present only for an
+	// agent whose role has a credit block and nil for every other
+	// (spec-credit.md 10.1). It is a scratch copy valid for the call only.
+	Credit *CreditView
+	// Insurance is the insurance group of the view passed to Trade, present only for an
+	// agent whose role has a cover block and nil for every other (spec-insurance.md 10.1).
+	// It is a scratch copy valid for the call only. The group is named for its module
+	// because Cover is the subsistence group's ticks of upkeep held in stock.
+	Insurance *CoverView
+	// Room is the room group of a limited agent: its room, load, pledge, free room
+	// and stores as they are when the view is built, the stores a scratch copy valid
+	// for the call (spec-storage.md 6.1.1). Limited is false with the storage module
+	// off and for an agent with no room.
+	Room RoomState
+	// Hireable says the agent's role is Hireable in the hire form of the employment
+	// module, so its offer is read (spec-employment.md 9.1); HasEmployer says Employer
+	// is the employer group of the agent's role. Both are false while the module is off
+	// or in its payroll form.
+	Hireable    bool
+	HasEmployer bool
+	Employer    EmployerView
+	// Saving is the saving group of the Work and Trade views, present only for an agent
+	// whose role has a Saver block and nil for every other (spec-saving-and-investment.md
+	// 5.2). It is a scratch copy valid for the call only.
+	Saving *SavingView
 	// scratch is the working arrays of DefaultStrategy.Trade, set by the world's
 	// filler and nil in a view built by hand, for which Trade allocates its own
 	// (spec-agents.md 6.4.1; NFR-AGT-001 binds the world's views only).
 	scratch *viewScratch
+}
+
+// SavingView is the saving group of the view of an agent whose role has a Saver block
+// (spec-saving-and-investment.md 5.2.1): plain values the world fills, valid for the call
+// only. A strategy MUST NOT keep a slice in it or write to it.
+type SavingView struct {
+	// Block is a copy of the role's Saver block, its Worth rows included.
+	Block Saver
+	// SafetyTicks, HurdleSpreadBP and CommitBandBP are the module's values.
+	SafetyTicks, HurdleSpreadBP, CommitBandBP int64
+	// Drawdown is the deepest fall from a running peak of the cumulative income less cost
+	// in the agent's window (4.1.1), computed by the world from the ring. Records is the
+	// number of records of the ring and Surplus the cumulative income less cost over them
+	// (C_n of 5.6.5): the reach test reads both.
+	Drawdown, Records, Surplus int64
+	// Facilities are the agent's own facilities in its region in ascending FacilityID, in the
+	// Trade view as well as the Work view, built from the records (5.2.1).
+	Facilities []FacilityView
+	// Classes are the classes a Builds or Repairs clause of the role's recipes names, in
+	// ascending FacilityClassID.
+	Classes []SavingClass
+}
+
+// SavingClass is one facility class a project of the role builds or repairs: the numbers
+// the rule needs from the class (spec-saving-and-investment.md 5.2.1).
+type SavingClass struct {
+	// Class is the class and Name its ID as the configuration writes it, which a Worth row
+	// names.
+	Class FacilityClassID
+	Name  string
+	// Kind is "site", "route", "ground" or "store".
+	Kind string
+	// Durability, Decay, WearPerUse and Capacity are the class's.
+	Durability, Decay, WearPerUse, Capacity int64
 }
 
 // InboundRow is the units of one commodity on the way to an agent and the earliest
@@ -518,6 +691,14 @@ type RouteRow struct {
 	Has         bool
 	Ticks       int64
 	HaulPerUnit int64
+	// LossBP is the expected loss of the route in basis points: the share of a cargo
+	// the risk module expects a strike to take, from the rows and the scales in force
+	// (spec-risk.md 8.1); 0 with the module off or for a route with no risk.
+	LossBP int64
+	// Toll is the money one carrying unit pays in tolls on the shortest path, at the
+	// scales and in the windows of the tick (the fiscal module, spec-fiscal.md 7.5);
+	// 0 with the module off or for a route no toll acts on.
+	Toll int64
 }
 
 // EndowmentView is one endowment of the agent's region as the agent sees it
@@ -530,6 +711,13 @@ type EndowmentView struct {
 	// AbundanceBP is the yield factor of the stock at the start of the tick, in
 	// basis points.
 	AbundanceBP int64
+	// Posted is the rent in force per unit let (the posted rent times the scale), 0
+	// when none; ShareBP the agent's own share of the endowment, 0 when it holds none;
+	// Entitled the units of its entitlement at the snapshot; Closed says the unused
+	// entitlement of a holder is not let. All are 0 while the tenure module is off. The
+	// view carries no other holder's share (spec-land.md 4.6.1).
+	Posted, ShareBP, Entitled int64
+	Closed                    bool
 }
 
 // WantView is one want of the agent's ladder at this tick, computed by the
@@ -611,4 +799,21 @@ func (d Directed) LoadState(version uint32, state []byte) error {
 		return fmt.Errorf("directed has no state to load: version %d with %d bytes", version, len(state))
 	}
 	return nil
+}
+
+// FacilityView is one facility of the agent's, as Work sees it (spec-infrastructure.md 9.1).
+// It is plain data: a strategy reads a facility's condition to decide to repair or to build,
+// and the recipes' MaxExecutions already include every limit the world will apply.
+type FacilityView struct {
+	ID    FacilityID
+	Class FacilityClassID
+	// To is the far end of a route facility with a target, NoRegion for every other facility.
+	To RegionID
+	// Condition is the wear units left and Durability the class's.
+	Condition, Durability int64
+	// Capacity is cap(f), the executions a tick a site serves at its condition (3.3.2), 0 for
+	// the other kinds.
+	Capacity int64
+	// Installed says, for a store facility, that its store has been given to the owner.
+	Installed bool
 }

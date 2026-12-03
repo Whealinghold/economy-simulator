@@ -26,7 +26,9 @@ var byName = map[string]ledger.Reason{
 	"transit_out": ledger.TransitOut, "transit_in": ledger.TransitIn, "haul_use": ledger.HaulUse, "transit_use": ledger.TransitUse,
 	"outside_budget": ledger.OutsideBudget, "outside_unspent": ledger.OutsideUnspent, "outside_receipts": ledger.OutsideReceipts,
 	"outside_offer": ledger.OutsideOffer, "outside_unsold": ledger.OutsideUnsold, "outside_purchases": ledger.OutsidePurchases,
-	"wage_pay": ledger.WagePay,
+	"wage_pay": ledger.WagePay, "rent": ledger.Rent, "title_sale": ledger.TitleSale, "loss": ledger.Loss,
+	"wage_escrow": ledger.WageEscrow, "wage_refund": ledger.WageRefund,
+	"premium": ledger.Premium, "payout": ledger.Payout,
 }
 
 // notBuilt lists the reasons of the starting registry that a module owns and
@@ -34,9 +36,7 @@ var byName = map[string]ledger.Reason{
 // 9.7. A module's change deletes its entries.
 var notBuilt = []string{
 	"want_consumption",
-	"escrow_in", "escrow_out", "escrow_refund", "wage_escrow",
-	"wage_refund", "rent",
-	"title_sale", "premium", "payout", "loss",
+	"escrow_in", "escrow_out", "escrow_refund",
 }
 
 // specRow is one parsed row of the registry table of spec-ledger.md 7.2.
@@ -99,7 +99,7 @@ func pairing(between string) (from, to []ledger.Kind, back bool) {
 				out = append(out, k)
 			}
 		}
-		for w, k := range map[string]ledger.Kind{"agent": ledger.KindAgent, "estate": ledger.KindEstate, "boundary": ledger.KindBoundary, "outside": ledger.KindOutside} {
+		for w, k := range map[string]ledger.Kind{"agent": ledger.KindAgent, "estate": ledger.KindEstate, "boundary": ledger.KindBoundary, "outside": ledger.KindOutside, "transit": ledger.KindTransit} {
 			if strings.Contains(s, w) {
 				out = append(out, k)
 			}
@@ -107,6 +107,28 @@ func pairing(between string) (from, to []ledger.Kind, back bool) {
 		return out
 	}
 	return kinds(l), kinds(r), back
+}
+
+// withTreasury adds the Treasury kind to a side of the pairing of initial money and of
+// trade, the two rows of the table that name it: the pairing parser reads no word
+// "treasury" (plan 3-pol D5, FR-POL-017; plan 3-fis Phase 3, FR-FIS-052). The fiscal
+// reasons are per-flow rows of Config.Fiscal, not rows of this table.
+func withTreasury(name, between string, from, to []ledger.Kind) ([]ledger.Kind, []ledger.Kind) {
+	if name == "title_sale" {
+		// A release makes the pool pay the holder (spec-land.md 6.3.2); the row of 7.2
+		// lists only the sale to the pool, so the spec text owes "or back".
+		return append(from, ledger.KindEstate), to
+	}
+	if name == "trade" && strings.Contains(strings.ToLower(between), "treasury") {
+		return append(from, ledger.KindTreasury), append(to, ledger.KindTreasury)
+	}
+	if name == "initial" {
+		_, r, _ := strings.Cut(between, " to ")
+		if strings.Contains(r, "treasury") {
+			to = append(to, ledger.KindTreasury)
+		}
+	}
+	return from, to
 }
 
 // TestRegistry_AgreesWithSpec verifies, by a plain text parse of the table of
@@ -146,7 +168,11 @@ func TestRegistry_AgreesWithSpec(t *testing.T) {
 			if name == "births" || name == "transit_out" || name == "transit_in" {
 				continue // checked against FR-LED-055 below: the cell has two clauses
 			}
+			if name == "wage_pay" || name == "wage_escrow" || name == "wage_refund" {
+				continue // checked by TestWagePay_* and TestWageEscrowAndRefund_*: the cell names a party in brackets or two pairings
+			}
 			from, to, back := pairing(row.between)
+			from, to = withTreasury(name, row.between, from, to)
 			for _, goods := range []bool{false, true} {
 				thing := "money"
 				if goods {
@@ -426,13 +452,14 @@ func TestEscrowReasons_Pairings(t *testing.T) {
 	}
 }
 
-// TestWagePay_AgentToAgentMoneyOnly verifies the registry row of wage_pay in the
-// payroll form of the employment module (spec-employment.md 24.1.6): an internal
-// transfer of money between two Agent accounts, no faucet, no sink, no goods, no
-// boundary account and no other pairing.
+// TestWagePay_AgentToAgentOrEscrowToAgentMoneyOnly verifies the registry row of
+// wage_pay: an internal transfer of money between two Agent accounts in the
+// payroll form (spec-employment.md 24.1.6) and from an Escrow account to an Agent
+// account in the hire form (7.1), no faucet, no sink, no goods, no boundary
+// account and no other pairing.
 //
-// Requirement: FR-EMP-072
-func TestWagePay_AgentToAgentMoneyOnly(t *testing.T) {
+// Requirement: FR-EMP-072, FR-EMP-039
+func TestWagePay_AgentToAgentOrEscrowToAgentMoneyOnly(t *testing.T) {
 	t.Parallel()
 	if class, ok := ledger.ClassOf(ledger.WagePay, false); !ok || class != ledger.Internal {
 		t.Errorf("ClassOf(wage_pay, money) = %v, %v, want an internal row", class, ok)
@@ -442,12 +469,109 @@ func TestWagePay_AgentToAgentMoneyOnly(t *testing.T) {
 	}
 	for a := ledger.KindAgent; a <= ledger.KindBoundary; a++ {
 		for b := ledger.KindAgent; b <= ledger.KindBoundary; b++ {
-			want := a == ledger.KindAgent && b == ledger.KindAgent
+			want := (a == ledger.KindAgent || a == ledger.KindEscrow) && b == ledger.KindAgent
 			if got := ledger.Allowed(ledger.WagePay, false, a, b); got != want {
 				t.Errorf("Allowed(wage_pay, money, %d, %d) = %v, want %v", a, b, got, want)
 			}
 			if ledger.Allowed(ledger.WagePay, true, a, b) {
 				t.Errorf("Allowed(wage_pay, goods, %d, %d) = true, want a refusal", a, b)
+			}
+		}
+	}
+}
+
+// TestRentAndTitleSale_AgentOrEstateMoneyOnly verifies the registry rows of rent and
+// title_sale: internal money, rent from an agent to an agent or an estate and title_sale
+// between agents and estates in either direction, no goods, no boundary and no faucet or sink.
+//
+// Requirement: FR-LND-017, FR-LND-045
+func TestRentAndTitleSale_AgentOrEstateMoneyOnly(t *testing.T) {
+	t.Parallel()
+	for _, r := range []ledger.Reason{ledger.Rent, ledger.TitleSale} {
+		if class, ok := ledger.ClassOf(r, false); !ok || class != ledger.Internal {
+			t.Errorf("ClassOf(%d, money) = %v, %v, want an internal row", r, class, ok)
+		}
+		if _, ok := ledger.ClassOf(r, true); ok {
+			t.Errorf("ClassOf(%d, goods) has a row, want none", r)
+		}
+		for a := ledger.Kind(0); a <= ledger.KindTreasury; a++ {
+			for b := ledger.Kind(0); b <= ledger.KindTreasury; b++ {
+				if got, want := ledger.Allowed(r, false, a, b), rentPairAllowed(r, a, b); got != want {
+					t.Errorf("Allowed(%d, money, %d -> %d) = %v, want %v", r, a, b, got, want)
+				}
+			}
+		}
+	}
+}
+
+// rentPairAllowed is the pairing of the two rows: rent from an agent to an agent or an
+// estate, title_sale between agents and estates in either direction.
+func rentPairAllowed(r ledger.Reason, a, b ledger.Kind) bool {
+	holder := func(k ledger.Kind) bool { return k == ledger.KindAgent || k == ledger.KindEstate }
+	if r == ledger.TitleSale {
+		return holder(a) && holder(b)
+	}
+	return a == ledger.KindAgent && holder(b)
+}
+
+// TestWageEscrowAndRefund_AgentEscrowMoneyOnly verifies the registry rows of
+// wage_escrow (agent to escrow) and wage_refund (escrow to agent) of the hire form
+// of the employment module (spec-employment.md 7.1): internal transfers of money,
+// no faucet, no sink, no goods and no other pairing.
+//
+// Requirement: FR-EMP-039, FR-LED-060
+func TestWageEscrowAndRefund_AgentEscrowMoneyOnly(t *testing.T) {
+	t.Parallel()
+	rows := []struct {
+		name     string
+		reason   ledger.Reason
+		from, to ledger.Kind
+	}{
+		{"wage_escrow", ledger.WageEscrow, ledger.KindAgent, ledger.KindEscrow},
+		{"wage_refund", ledger.WageRefund, ledger.KindEscrow, ledger.KindAgent},
+	}
+	for _, rw := range rows {
+		if class, ok := ledger.ClassOf(rw.reason, false); !ok || class != ledger.Internal {
+			t.Errorf("ClassOf(%s, money) = %v, %v, want an internal row", rw.name, class, ok)
+		}
+		if _, ok := ledger.ClassOf(rw.reason, true); ok {
+			t.Errorf("ClassOf(%s, goods) has a row, want money only", rw.name)
+		}
+		for a := ledger.KindAgent; a <= ledger.KindBoundary; a++ {
+			for b := ledger.KindAgent; b <= ledger.KindBoundary; b++ {
+				want := a == rw.from && b == rw.to
+				if got := ledger.Allowed(rw.reason, false, a, b); got != want {
+					t.Errorf("Allowed(%s, money, %d, %d) = %v, want %v", rw.name, a, b, got, want)
+				}
+			}
+		}
+	}
+}
+
+// TestLedger_PremiumPayoutPairing verifies the registry rows of premium (the insured
+// to the underwriter) and payout (the underwriter to the insured) of the insurance
+// module (spec-insurance.md 9.1): internal transfers of money between two agents, no
+// faucet, no sink, no goods and no other pairing, so any other pairing is refused.
+//
+// Requirement: FR-INS-002, FR-INS-003
+func TestLedger_PremiumPayoutPairing(t *testing.T) {
+	t.Parallel()
+	for _, rw := range []struct {
+		name   string
+		reason ledger.Reason
+	}{{"premium", ledger.Premium}, {"payout", ledger.Payout}} {
+		if class, ok := ledger.ClassOf(rw.reason, false); !ok || class != ledger.Internal {
+			t.Errorf("ClassOf(%s, money) = %v, %v, want an internal row", rw.name, class, ok)
+		}
+		if _, ok := ledger.ClassOf(rw.reason, true); ok {
+			t.Errorf("ClassOf(%s, goods) has a row, want money only", rw.name)
+		}
+		for a := ledger.KindAgent; a <= ledger.KindBoundary; a++ {
+			for b := ledger.KindAgent; b <= ledger.KindBoundary; b++ {
+				want := a == ledger.KindAgent && b == ledger.KindAgent
+				if got := ledger.Allowed(rw.reason, false, a, b); got != want {
+					t.Errorf("Allowed(%s, money, %d, %d) = %v, want %v", rw.name, a, b, got, want)
+				}
 			}
 		}
 	}

@@ -344,7 +344,7 @@ basis-point value is `int64`, `Region` is a `RegionID`, an agent is an `AgentID`
 | Event | Owner | Position | Class | Gate | Fields |
 |-------|-------|----------|-------|------|--------|
 | `RecipeExecuted` | PRO 14.1 | P2.1, P2.7 | E | core | `Agent`, `Region`+, `Recipe`, `StartTick int64`, `Executions`, `Outputs []Amount`, `Disposed []Amount`, `EffectiveYield` (bp), `Overflow []Amount` (the part of `Disposed` that is not a discard output) |
-| `RecipeRefused` | PRO 14.1; OBS 4.4.6a | P2.8a, after `ProductionHalted`, ascending (`RegionID`, `RecipeID`); once per region and recipe per tick in which the job request of at least one free household was refused with a count of 0, or was not made because the first recipe that could not run was blocked; never otherwise | A | core | `Region`, `Recipe`, `NotOnRole`, `ZeroYield`, `NoSite`, `NoTool`, `NoInput`, `NoEndowment` (households refused for each reason of the master order of `spec-production.md` 4.2.1; a later module appends its reason's count; `NoEndowment` is the resources module's) |
+| `RecipeRefused` | PRO 14.1; OBS 4.4.6a | P2.8a, after `ProductionHalted`, ascending (`RegionID`, `RecipeID`); once per region and recipe per tick in which the job request of at least one free household was refused with a count of 0, or was not made because the first recipe that could not run was blocked; never otherwise | A | core | `Region`, `Recipe`, `NotOnRole`, `ZeroYield`, `NoSite`, `NoTool`, `NoInput`, `NoEndowment`, `NoRoom` (households refused for each reason of the master order of `spec-production.md` 4.2.1; a later module appends its reason's count; `NoEndowment` is the resources module's and `NoRoom` the storage module's) |
 | `RecipeAbandoned` | PRO 14.1 | P7.1, P7.2, a removal or a `Relocate` (`region_changed`) at a call | E | core | `Agent`, `Region`+, `Recipe`, `Executions`, `Reason` |
 | `ProductionHalted` + | OBS 4.4.6; AGT 7.1.5 | P2.8a (new) | A | core | `Region`, `Role`, `Free`, `Halted`, `Skipped []HaltRow` with `HaltRow{Recipe RecipeID; Households int64}`, `Rested`+ (free households whose work share was 0), `NoRecipe`+ (free households for which no recipe was worth running) |
 | `OwnUseChanged` | SUB 14.1 | P2.8 | A | subsistence | `Region`, `Role`, `Households`, `OnOwnUse`, `Entered`, `Left`, `Started`, `Blocked`, `Retried`, `Output []Amount` |
@@ -363,9 +363,9 @@ basis-point value is `int64`, `Region` is a `RegionID`, an agent is an `AgentID`
 | `RoleChanged` | SPN 13.1 | P7.1(a), (d) | E | core | `Agent`, `Region`, `From`, `To` (roles), `Weight`, `Cause`, `GoodsListed int64` |
 | `EntryLimited` | SPN 13.1 | P7.1, end of the region's step | A | core | `Region`, `Changed`, `Entered`, `Removed`, `Unfunded`, `NoViableRole`, `RegionCap`, `RoleCap`, `RoleCeiling`+ (a refusal by the class ceiling of a role, SET 6.4), `Cooldown`, `Hysteresis`, `ExitCap`, `Refused`, `Stranded` |
 | `PopulationChanged` | POP 10.1 | P7.1, after `EntryLimited`, roles ascending | A | population | `Region`, `Role`, `Exposed`, `Unfed`, `NoRatio`, `BirthsDue`, `DeathsDue`, `DeathsCut`, `DeathsHeld`, `BirthsCapped`, `BirthsCeiling`+ (births cut by a role ceiling), `BirthsUnfunded`, `RateClamped`, `BirthsDone`, `DeathsDone` |
-| `TraineeshipStarted` | SKL 4.7 | P7.1(a) | E | skill barriers | `Trainee`, `Trainer`, `Role`, `Region`+ |
-| `TraineeshipCompleted` | SKL 4.7 | P7.1(a) | E | skill barriers | `Agent`, `Region`+, `From`, `To` (roles) |
-| `TraineeshipEnded` | SKL 4.7, 8.1 | with a removal (4.4.8) | E | skill barriers | `Agent`, `Region`+, `Reason` |
+| `TraineeshipStarted` | SKL 4.7 | P7.1(a) | E | core | `Trainee`, `Trainer`, `Role`, `Region`+ |
+| `TraineeshipCompleted` | SKL 4.7 | P7.1(a) | E | core | `Agent`, `Region`+, `From`, `To` (roles) |
+| `TraineeshipEnded` | SKL 4.7, 8.1 | with a removal (4.4.8) | E | core | `Agent`, `Region`+, `Reason` (closed set `trainer_left`, `agent_left`, `role_removed`; `role_removed` is unreachable until a role can be removed, SKL 4.6.2) |
 | `StoreChanged` | STO 14.1 | a call (`AddStore`, `RemoveStore`); P7.1 after the `RoleChanged` that ended the store; P8.3b for a store facility | E | storage | `Agent`, `Region`, `Role`, `Class StoreClassID`, `Kind` (`added`, `removed`), `Cause` (`consumer`, `role_changed`, `facility`), `Stores` (the agent's stores of the class after), `Room`, `Load` (the account's, as pairs, after) |
 
 `GoodsListed` (`AgentBankrupted`, `EstateOpened`, `RoleChanged`) counts **lots**,
@@ -437,7 +437,7 @@ Gate: `Modules.Employment` (a role with the block). The fields are EMP 15.1's.
 |-------|-------|----------|-------|------|--------|
 | `HireFormed` | EMP 15.1 | P2.5a, formation order | E | employment | `Hire`, `Region`, `Employer`, `Worker`, `EmployerRole`, `WorkerRole`, `Recipe`, `Households` (the executions), `Wage Money` (per household-tick), `Ticks int64` (the job's duration), `Escrowed Money`, `Reserve Price`, `Bid Price` |
 | `HireEnded` | EMP 15.1, 6.5.2 | P2.1, P2.7; P7.1, P7.2 or a call, in the order of 4.4.8 (a removal: 2c, the worker's side and then the employer's) | E | employment | `Hire`, `Region` (the employer's at the event), `Employer`, `Worker`, `Recipe`, `Households`, `Worked int64` (the working ticks paid), `Paid Money`, `Refunded Money` (the remainder of the escrow at the end; the refunds of a cut start are in `LabourRound`), `Cause` (`completed`, `worker_left`, `worker_role`, `worker_moved`, `employer_left`, `employer_role`, `not_started`) |
-| `LabourRound` | EMP 15.1 | P2.8b, region ascending, after `ProductionHalted`; once per region per tick in which any offer, vacancy or hire in progress was counted, never otherwise | A | employment | `Region`, `Offered`, `Hired`, `NoVacancy`, `NotStarted` (households), `Posted`, `Filled`, `Unfilled` (positions), `OffersRefused`, `VacanciesRefused`, `Matched`, `TooMany`, `NoSite`, `ZeroYield`, `NoInput`, `NoTool`, `NoEndowment`, `NoRoom`, `EmployerFunds` (positions closed by each), `WageBelowUnit`, `HouseholdTicks`, `Paid Money`, `Refunded Money`, `Workers []LabourRow` with `LabourRow{Role; Offered, Hired, NoVacancy}`, `Employers []VacancyRow` with `VacancyRow{Role; Posted, Filled, Unfilled}` |
+| `LabourRound` | EMP 15.1 | P2.8b, region ascending, after `ProductionHalted`; once per region per tick in which any offer, vacancy or hire in progress was counted, never otherwise | A | employment | `Region`, `Offered`, `Hired`, `NoVacancy`, `NotStarted` (households), `Posted`, `Filled`, `Unfilled` (positions), `OffersRefused`, `VacanciesRefused`, `Matched`, `TooMany`, `NotPermitted`, `NoSite`, `ZeroYield`, `NoTool`, `NoFacility`, `NoInput`, `NoEndowment`, `NoTitle`, `RentFunds`, `NotUnlocked`, `FacilityCap`, `NoTarget`, `StoreRefused`, `NothingToRepair`, `NoRoom`, `EmployerFunds` (positions closed by each, in the order of the checks of `spec-employment.md` 5.5), `WageBelowUnit`, `HouseholdTicks`, `Paid Money`, `Refunded Money`, `Workers []LabourRow` with `LabourRow{Role; Offered, Hired, NoVacancy}`, `Employers []VacancyRow` with `VacancyRow{Role; Posted, Filled, Unfilled}` |
 | `PayrollPaid` | EMP 24.6.1, FR-EMP-076 | P4.1b, region ascending then role ascending, after the `FiscalFlowApplied` events of P4.1a; once per region and employer role per tick in which `Due` or `Paid` is non-zero, never otherwise | A | employment | `Region`, `Role` (the payers'), `Payers`, `Workers` (households paid by the payers of the role), `Due Money`, `Paid Money`, `Cut Money` |
 
 #### 4.1.10 Credit
@@ -482,7 +482,7 @@ store class is `store_class`).
 | `RentPaid` | LND 13.1 | P8.3a, (`Region`, `Resource`) order, after `EndowmentChanged`; for an endowment with a title, when any tier count, idle, held or unserved unit, refusal, cut, payment or forfeit is non-zero or the posted rent changed | A | tenure | `Region`, `Resource`, `Rent`, `Entitled`, `OwnUnits`, `CommonsUnits`, `LetUnits`, `Offered`, `Idle`, `Held`, `Unserved`, `PricedOut`, `Tenants`, `Lessors`, `Paid Money`, `Forfeited Money`, `NoTitle`, `RentFunds`, `CutUnits`, `Exempt`, `RentAfter`, `ToPool Money`, `From []RegionMoney`, `To []RegionMoney` with `RegionMoney{Region; Money}` |
 | `TitleTransferred` | LND 13.1 | a removal, before `AgentBankrupted` (2b); or a call | E | tenure | `Region`, `Resource`, `From`, `To` (agents; `NoAgent` for the commons), `ShareBP`, `Price Money`, `Cause` (`removal`, `consumer`), `FromAfter`, `ToAfter`, `FromRegion`, `ToRegion`, `FromPool`, `ToPool` |
 | `RentScaled` | LND 13.1 | call, (`Region`, `Resource`) order | C | tenure | `Region`, `Resource`, `From`, `To` (bp) |
-| `FacilityChanged` | CAP 14.1 | construction after the last `AgentSpawned`; P2.1, P2.7; P7.1 (a removal, 2g; a role change); P8.3b; a call | E | infrastructure | `Facility`, `Class FacilityClassID`, `Region`, `To` (`NoRegion` unless a route with a target), `Owner`, `Kind` (`added`, `built`, `repaired`, `installed`, `transferred`, `ruined`), `Cause` (`recipe`, `initial`, `consumer`, `decay`, `use`, `role_changed`, `owner_removed`), `Before`, `After` (the condition), `Effect`, `GoodsListed` |
+| `FacilityChanged` | CAP 14.1 | construction after the last `AgentSpawned`; P2.1, P2.7; P7.1 (a removal, 2g; a role change); P8.3b; a call | E | infrastructure | `Facility`, `Class FacilityClassID`, `Region`, `To` (`NoRegion` unless a route with a target), `Owner`, `Kind` (`added`, `built`, `repaired`, `installed`, `transferred`, `ruined`, `adjusted`), `Cause` (`recipe`, `initial`, `consumer`, `decay`, `use`, `role_changed`, `owner_removed`), `Before`, `After` (the condition), `Effect`, `GoodsListed` |
 | `FacilityLimited` | CAP 14.1 | P8.3b, region ascending then class; never when `Cut`, `Refused`, `Voided` and `Pending` are all 0 | A | infrastructure | `Region`, `Class`, `Served`, `Cut`, `Refused`, `Voided`, `Pending` |
 | `FiscalFlowApplied` | FIS 16.1 | P1.7b (taxes, remittances, payouts), P3.6c (tolls), P4.1a (duties); in the order of the flows, per flow and region ascending; for a due or an exempt trade | A | fiscal | `Flow string`, `Kind` (`tax`, `duty`, `toll`, `payout`), `Authority JurisdictionID`, `Region`, `Class` (`households`, `pool`, `treasury`), `Commodity`, `Due`, `Applied`, `Parties`, `Short`, `Cut`, `Headroom`, `Exempt` |
 | `TreasuryOrdered` | FIS 16.1 | P3.4a, once per authority after its orders; when a standing order was active with a wish of at least 1 | A | fiscal | `Authority`, `Region` (the seat), `Bids`, `Asks`, `WantedBuy`, `PlacedBuy`, `WantedSell`, `PlacedSell`, `CutCash`, `CutHold`, `CutStock` |
@@ -545,7 +545,7 @@ key strings only and does not alias them (architecture.md 2.9). Their constants 
 `reason` and `cause` log keys** (rules 3.3.2). `Kind` is a closed set **for each
 event**: `faucet` and `sink` in `BoundaryFlow`; `adjust`, `shock` and `facility` in
 `EndowmentAdjusted` (its owner's names); `added`, `built`, `repaired`, `installed`,
-`transferred` and `ruined` in `FacilityChanged`; `added` and `removed` in
+`transferred`, `ruined` and `adjusted` in `FacilityChanged`; `added` and `removed` in
 `StoreChanged` (`added` is shared with `FacilityChanged`, a different set of a
 different field); `tax`, `duty`, `toll` and `payout` in `FiscalFlowApplied`
 (whose `Class` is a set too: `households`, `pool`, `treasury`); `route` and `store`
@@ -1234,10 +1234,12 @@ in the snapshot because REG and TRN asked, and they are the same rows as in
 | `Claims` | by claim ID | `Claim`, `Origin`+ (`loan`, `payout`), `Creditor` (an `AgentID`, or the estate's agent ID, which is its `RegionID`), `Debtor`, `Region` (the debtor's), `Principal`, `Interest`, `PrincipalOwed`, `InterestOwed`, `RateBP`, `Formed`, `Due`, `Overdue` | CRD 16.4, INS 15.4 | F |
 | `Credit` | one value | `Lent`, `Repaid`, `InterestPaid`, `InterestFixed`, `LostPrincipal`, `LostInterest`, `Awarded`+ (the payout claims awarded by INS, whose `Short` is read from it) | CRD 16.4, INS 15.4 | F |
 | `Policies` | by cover policy ID | `Policy`, `Insured`, `Underwriter`, `Region`, `Shipment`, `Sum`, `MaxPayout`, `CoverBP`, `Premium`, `Formed` (route covers only; a store cover opens and ends inside one tick) | INS 15.4 | F |
-| `Insurance` | one value | `Formed`, `Premiums`, `Due`, `Paid`, `Dropped`, `Cut` (`Short` is `Credit.Awarded`, read, not saved twice) | INS 15.4 | F |
+| `Insurance` | one value | `Formed`, `Premiums`, `Due`, `Paid`, `Short` (the value of `Credit.Awarded`, read, not saved twice), `Dropped`, `Cut` | INS 15.4 | F |
 
 Each is bounded by what is in flight, and so by `MaxOpen`, `MaxClaims`, `MaxPolicies`,
-the shipments in flight, the hires and the agents (5.6). `Claims` of origin `payout`
+the shipments in flight, the hires and the agents (5.6). The row types of the insurance
+module are `CoverPolicyRow` (`Policies`) and `InsuranceTotals` (`Insurance`), and its
+group of `AgentState` is `Insurance` (plan 3-ins E9, N-553). `Claims` of origin `payout`
 are the insurance claims; the credit instruments count `loan` only (6.2.1).
 
 #### 5.3.9 The outside
@@ -1510,6 +1512,7 @@ metric name or unit that changes here is not a breaking change: no code exists
 | `economysim.transport.rejected` | Counter | `{request}` | `economysim.mode`, `economysim.reason` | `ShipmentRejected` (one per event, by `Mode` and `Reason`) | **new** (plan 2-22, deferred metrics): the only signal for why shipments are not happening; the order path has `market.orders.rejected`, transport had no counterpart |
 | `economysim.endowment.drawn`, `.regenerated`, `.short` | Counter | `{unit}` | `economysim.resource`, `economysim.region` | `EndowmentChanged` (`Drawn`, `Regenerated`, `Short`) | kept |
 | `economysim.endowment.stock` | Gauge | `{unit}` | `economysim.resource`, `economysim.region` | `EndowmentChanged` (`Stock`), `EndowmentAdjusted` (`StockAfter`); last value held (6.3.6) | kept |
+| `economysim.endowment.lost` | Counter | `{unit}` | `economysim.resource`, `economysim.region` | `EndowmentChanged` (`Lost`), `EndowmentAdjusted` (`Lost`) | **new** (N-386): the units a capacity clamp removed; with `drawn`, `regenerated` and `stock` it leaves only a consumer's `Adjusted` delta unexplained in the identity of `spec-resources.md` 6.4, and tells a facility's ground clamp from a draw or a shock |
 | `economysim.information.rumours` | Counter | `{rumour}` | `economysim.outcome`, `economysim.region` | `RumoursServed` (`Offered`, `NoPath`, `TooOld`, `NotYet`) | **changed**: gains `economysim.region` (the reader's); a closed road or a short horizon cuts one region off, and the outcome alone cannot say which |
 | `economysim.information.readers` | Counter | `{agent}` | `economysim.region` | `RumoursServed` (`Readers`) | **new** (plan 2-22, deferred metrics): the denominator of `information.rumours`: the event is absent when no informed agent has a view, so a falling `offered` is ambiguous between fewer readers and fewer rumours per reader |
 | `economysim.external.units` | Counter | `{unit}` | `economysim.node`, `economysim.commodity`, `economysim.side` | `OutsideTraded` (`Traded`) | kept |
@@ -1537,7 +1540,7 @@ metric name or unit that changes here is not a breaking change: no code exists
 | `economysim.hire.formed` | Counter | `{hire}` | `economysim.role` (the employer's) | `HireFormed` | **new** (EMP) |
 | `economysim.hire.wage` | Counter | `{minor_unit}` | `economysim.region` | `LabourRound` (`Paid`) | **new** |
 | `economysim.labour.unmatched` | Counter | `{household}` | `economysim.role` (the worker's) | `LabourRound` (`Workers[].NoVacancy`) | **new** |
-| `economysim.vacancy.unfilled` | Counter | `{position}` | `economysim.role` (the employer's), `economysim.reason` | `LabourRound` (`Employers[].Unfilled`, and the refusal fields by reason) | **new** |
+| `economysim.vacancy.unfilled` | Counter | `{position}` | `economysim.role` (the employer's), `economysim.reason` | `LabourRound` (`Employers[].Unfilled`, under the reason `unfilled`; the refusal fields of the event carry no role, so they are in no series) | **new** |
 | `economysim.payroll.paid` | Counter | `{minor_unit}` | `economysim.role` (the payers'), `economysim.region` | `PayrollPaid` (`Paid`) | **new** |
 | `economysim.payroll.cut` | Counter | `{minor_unit}` | `economysim.role` (the payers'), `economysim.region` | `PayrollPaid` (`Cut`) | **new** |
 | `economysim.hire.escrow` | UpDownCounter | `{minor_unit}` | none | `HireFormed` (+`Escrowed`), `LabourRound` (-`Paid`, -`Refunded`), `HireEnded` (-`Refunded`); the sector `contract` of `economysim.money.supply` includes it | **new** |
@@ -1559,6 +1562,7 @@ metric name or unit that changes here is not a breaking change: no code exists
 | `economysim.facility.count` | UpDownCounter | `{facility}` | `economysim.facility_class`, `economysim.region` | `FacilityChanged` (+1 for `added` and `built`, -1 for `ruined`; the other kinds change no count) | **new** (CAP) |
 | `economysim.facility.limited` | Counter | `{execution}` | `economysim.facility_class`, `economysim.region`, `economysim.facility_limit` | `FacilityLimited` (`Cut` as `cut`, `Voided` as `voided`) | **new** |
 | `economysim.facility.refused` | Counter | `{start}` | `economysim.facility_class`, `economysim.region` | `FacilityLimited` (`Refused`) | **new** |
+| `economysim.facility.ruined` | Counter | `{facility}` | `economysim.facility_class`, `economysim.cause` | `FacilityChanged` (1 for each `ruined`, by `Cause`) | **new** (N-386): `facility.count` is a level and cannot say whether capital fell by decay, use, a role change, an owner's removal or a consumer's call |
 | `economysim.risk.strikes` | Counter | `{strike}` | `economysim.risk_kind` | `ShipmentDispatched` (1 for each with `LossBP` above 0, as `route`), `StoreLoss` (`Stores`, as `store`) | **new** (RSK) |
 | `economysim.transport.cargo.lost` | Counter | `{unit}` | `economysim.commodity` | `ShipmentArrived` (each line's `Lost` and each `AccountLost` amount) | **new** |
 | `economysim.store.lost` | Counter | `{unit}` | `economysim.commodity`, `economysim.store_class` | `StoreLoss` (`Lost`) | **new** |
@@ -1566,6 +1570,7 @@ metric name or unit that changes here is not a breaking change: no code exists
 | `economysim.fiscal.paid` | Counter | `{minor_unit}` | `economysim.reason` | `FiscalFlowApplied` (`Applied` of the kind `payout`, money) | **new** |
 | `economysim.fiscal.in_kind` | Counter | `{unit}` | `economysim.reason`, `economysim.commodity` | `FiscalFlowApplied` (`Applied` of an in-kind `payout`) | **new** |
 | `economysim.fiscal.unapplied` | Counter | `{minor_unit}` | `economysim.reason` | `FiscalFlowApplied` (`Due` less `Applied` of the fiscal flows that move money) | **new** |
+| `economysim.fiscal.limited` | Counter | `{household}` | `economysim.reason`, `economysim.fiscal_limit` | `FiscalFlowApplied` (`Short`, `Headroom`, `Cut` as `short`, `headroom`, `cut`) | **new** (N-437): `fiscal.unapplied` says how much money did not move, not why; payers too poor, a recipient with no room and a short treasury have different fixes, as for `money.flow.limited` |
 | `economysim.fiscal.order.cut` | Counter | `{unit}` | `economysim.clamp` | `TreasuryOrdered` (`CutCash`, `CutHold`, `CutStock` as `cash`, `hold`, `stock`) | **new** |
 | `economysim.right.refusals` | Counter | `{refusal}` | `economysim.right`, `economysim.activity` | `RightRefused` (`Produce`, `Sell`, `Buy`, `Train` as `produce`, `sell`, `buy`, `train`) | **new** (ORG) |
 | `economysim.control.clamped` | Counter | `{clamp}` | `economysim.control`, `economysim.side` | `PriceControlled` (`Bids` as `bid`, `Asks` as `ask`) | **new** |
@@ -1621,6 +1626,9 @@ adapter records each instrument below once per call, from the rows named.
 | `economysim.migration.pipeline` | Gauge | `{household}` | `economysim.region`, `economysim.direction` | `Regions[].OnJourneyFrom` and `OnJourneyTo` as `from` and `to`, only while `Modules` holds `migration`: the `in_cap` outcome compares a region's incoming pipeline with its cap, and `migration.on_journey` is one global number |
 | `economysim.store.count` | Gauge | `{store}` | `economysim.region`, `economysim.store_class` | `Stores[]` rows, by region and store class |
 | `economysim.room.fill` | Gauge | `{basis_point}` | `economysim.region`, `economysim.role`, `economysim.dimension` | `Roles[]` room and load, `Load * 10 000 / Room` of a dimension (`mass`, `bulk`), absent where the room is 0 |
+| `economysim.training.queue` | Gauge | `{agent}` | `economysim.role`, `economysim.region` | `Roles[].Queue`: the applicants queued for a role with training; the counterpart of the `Warn` "no places open" of `spec-skill-barriers.md` 8.3, which fires on the tenth stalled tick and then every tenth |
+| `economysim.training.places` | Gauge | `{place}` | `economysim.role`, `economysim.region` | `Roles[].Places`: with `queue`, tells the two reasons of that `Warn`: a queue above 0 with no place is a missing trainer, with places open it is a negative gain |
+| `economysim.training.held` | Gauge | `{agent}` | `economysim.role`, `economysim.region` | `Roles[].Held`: trainees at `TrainingTicks` held for want of headroom, who keep a trainer place and are counted by no body or role instrument (`Debug` line "completion held") |
 | `economysim.credit.arrears` | Gauge | `{minor_unit}` | `economysim.region` | `Claims[]` rows of origin `loan` that are overdue, `PrincipalOwed + InterestOwed`, by region (a level that changes with no `CreditSettled`: a debtor removed in phase 7, `ForgiveClaims`, a relocation) |
 | `economysim.facility.pending` | Gauge | `{facility}` | `economysim.facility_class`, `economysim.region` | `Facilities[]` rows, `Pending` (store facilities not installed) |
 | `economysim.facility.condition` | Gauge | `{basis_point}` | `economysim.facility_class`, `economysim.region` | `Facilities[]` rows, `ConditionBP` summed over the row |
@@ -1739,7 +1747,7 @@ name them in 5.4.1). Each is bounded by the configuration or by a constant set:
 
 | Attribute | Values | Added for |
 |-----------|--------|-----------|
-| `economysim.cause` | the removal causes `insolvent`, `starved`, `consumer`, `population` (`economysim.agent.removals`) and the relocation causes `transport`, `migration`, `consumer` (`economysim.household.relocations`); the contract causes `delivered`, `short`, `payer_removed`, `deliverer_removed` (`economysim.contract.settled`); and, for `economysim.household.exits`, `insolvent`, `starved` and `consumer`; a closed set of constants (4.2.3) | removals, relocations, contract settlements, exits |
+| `economysim.cause` | the removal causes `insolvent`, `starved`, `consumer`, `population` (`economysim.agent.removals`) and the relocation causes `transport`, `migration`, `consumer` (`economysim.household.relocations`); the contract causes `delivered`, `short`, `payer_removed`, `deliverer_removed` (`economysim.contract.settled`); and, for `economysim.household.exits`, `insolvent`, `starved` and `consumer`; and, for `economysim.facility.ruined`, `decay`, `use`, `consumer`, `role_changed` and `owner_removed`; a closed set of constants (4.2.3) | removals, relocations, contract settlements, exits, ruined facilities |
 | `economysim.entry_limit` | `unfunded`, `no_viable_role`, `region_cap`, `role_cap`, `role_ceiling`, `cooldown`, `hysteresis`, `exit_cap`, `refused`, `stranded` (ten) | `economysim.entry.limited` |
 | `economysim.holder` | `agents`, `estate`, `treasury` | `economysim.market.stock` |
 | `economysim.sector` | `households`, `pool`, `contract`, `treasury` | `economysim.money.supply` |
@@ -1755,6 +1763,7 @@ name them in 5.4.1). Each is bounded by the configuration or by a constant set:
 | `economysim.facility_limit` | `cut`, `voided` | `economysim.facility.limited` |
 | `economysim.risk_kind` | `route`, `store` | `economysim.risk.strikes` |
 | `economysim.clamp` | `cash`, `hold`, `stock` | `economysim.fiscal.order.cut` |
+| `economysim.fiscal_limit` | `short`, `headroom`, `cut` | `economysim.fiscal.limited` |
 | `economysim.activity` | `produce`, `sell`, `buy`, `train` | `economysim.right.refusals` |
 | `economysim.project`, `economysim.bar` | `build`, `repair`; `no_return`, `standing`, `unreachable`, `survival` | `economysim.saving.requests`, `economysim.saving.barred` |
 | `economysim.entry_outcome`, `economysim.policy_cut`, `economysim.policy_hold` | `applied`, `unchanged`, `not_held`, `duplicate`, `no_close`; `clamped`, `stepped`; `in_band`, `no_reading` | `economysim.policy.entries`, `.cut`, `.held` |
@@ -2790,6 +2799,7 @@ requirements of `spec-world.md` that bear on observation (FR-WLD-053, 054, 063,
 | FR-OBS-102 | `economysim.role.expected_ratio` MUST equal `Roles[].ExpectedRatioBP` and `economysim.role.viable` MUST be 1 for `Roles[].Viable` and 0 otherwise, each by role and region and only where `HasExpected`, and both MUST be absent, not zero, until a snapshot is passed. |
 | FR-OBS-103 | `economysim.household.entries` MUST add `EntryLimited.Entered` by region, and `economysim.entry.limited` MUST add `EntryLimited.Stranded` as `stranded`. |
 | FR-OBS-104 | `economysim.welfare.clamped` MUST equal `Roles[].ClampedHouseholds` and `economysim.role.agents` MUST equal `Roles[].Agents`, each by role and region and absent, not zero, until a snapshot is passed. `Markets[].EstateAtFloor` MUST be the units of the estate's listings priced at or below the resolution floor, never above `HeldByEstate`, and equal after a restore (FR-OBS-043). |
+| FR-OBS-105 | `economysim.endowment.lost` MUST add the `Lost` of `EndowmentChanged` and of `EndowmentAdjusted` by resource and region; `economysim.facility.ruined` MUST count each `FacilityChanged` of kind `ruined` once, by facility class and `Cause`; `economysim.fiscal.limited` MUST add `Short`, `Headroom` and `Cut` of `FiscalFlowApplied` as `short`, `headroom`, `cut` by flow; and `economysim.training.queue`, `.places` and `.held` MUST equal `Roles[].Queue`, `Places` and `Held` by role and region and be absent, not zero, until a snapshot is passed. Built (N-556): `otelobserver/stage3_test.go` carries this row. |
 
 ### Non-functional
 

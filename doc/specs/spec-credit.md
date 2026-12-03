@@ -454,7 +454,11 @@ counted (`CreditRound.Exposure`, FR-STB-013).
 request's `MaxRateBP` above the cap in force for the borrower's region is **replaced** by the
 cap, never refused for it, and the replacement is counted in `PriceControlled`
 (`spec-institutions.md` 6.6.1; FR-CRD-028). The cap bounds what a borrower accepts, not what
-a lender posts (ORG 6.6.2).
+a lender posts (ORG 6.6.2). In code the seam of the cap is `rateCap func(g RegionID, limit
+int64) (replaced int64, lowered bool)`: it takes the request's limit and returns the limit to
+use and whether it was lowered, so the institutions module counts the lowering in its own
+scratch and reads it at P7.2b; the credit round's own counts are cleared with the round and
+cannot be read there (`spec-institutions.md` 6.6.1, plan 3-org D8, N-398).
 
 ### 5.3 The quantities the checks read
 
@@ -768,7 +772,8 @@ as money above the shield allows.
 
 The debtor's money falls by the payment and its welfare record of the tick gains
 the interest as a cost (`I^out_t`, 11.1). The creditor's money rises by it and the
-record gains the interest as income (`I^in_t`, in the signed `G_t`). The principal is neither (11.1). The
+record gains the interest as income (`I^in_t`, in the signed `G_t`). The principal is neither (11.1), except on a claim of origin `payout`, whose principal is
+`N_t` of both parties. The
 creditor's view of its claims at the next `Trade` is the sums of 10.1; nothing in
 the pass is a decision of either.
 
@@ -949,8 +954,13 @@ H    = J + 1 + Late + SlackTicks    the ticks of the horizon, and the term
 need = UpkeepCost * H + Tier2 - Money
 ask  = min(need, CreditRoom)
 if ask < MinPrincipal: no request
-request = { Principal: ask, Term: H, MaxRateBP: Borrow.MaxRateBP }
+request = { Principal: ask, Term: min(H, MaxCreditTerm), MaxRateBP: Borrow.MaxRateBP }
 ```
+
+The term is clamped to `MaxCreditTerm` (`bounds.go`): when `H` is above it (a `SlackTicks` near
+the bound added to a long job), the request still asks for the principal of the whole
+horizon but falls due at the bound, so the default rule never makes a request that
+admission (5.2, `invalid_term`) refuses.
 
 `Tier2` is the **cost of the inputs and tools of the next job at the limits of the
 plan, whatever money allows**: the sum over its commodities of the units
@@ -1024,6 +1034,10 @@ a `CreditRequest` of its own (6.2.2 there).
 
 ### 10.3 The default lender
 
+A lender that also has a `Saver` block could keep `max(KeepTicks * UpkeepCost, Floor)` of
+`spec-saving-and-investment.md` 4.2 instead of the flat keep. That rule is optional and not
+built: `DefaultLend` reads the flat keep for every role (plan 3-sav, Q10).
+
 A household of a role with a `Lend` block appends **one offer** from what its own bids
 left:
 
@@ -1085,10 +1099,13 @@ income_t = R_t + K_t + K^own_t + F_t + G_t - S_t(Input) - W_t - I^out_t
 
 with `I^in_t` the interest the agent **received** in tick `t` (`loan_interest` to it, at
 P1.7a), which is a term of the signed unearned sum `G_t` (WEL 2.1.9), and `I^out_t` the
-interest it **paid** (the letters are WEL's; `Y_t` and `V_t` there are wages). **The principal is neither**: a loan is a
+interest it **paid** (the letters are WEL's; `Y_t` and `V_t` there are wages). **The principal is neither, for a claim of origin `loan`**: a loan is a
 balance-sheet exchange, so `loan_out` and `loan_repay` are not income and not cost,
 and the household that borrows to eat does not look richer, and the lender that is
-repaid does not. The two interest terms follow the rule of inputs (WEL 2.1.3): a
+repaid does not. **The principal paid on a claim of origin `payout` is `N_t`** of both
+parties (income of the insured, cost of the underwriter, in the signed `G_t`, WEL 2.1.9):
+the claim was formed by `Obligate` with no transfer, so the payment is the payout itself
+(`spec-insurance.md` 11.1; plan 3-ins E7, H-12; N-472). The two interest terms follow the rule of inputs (WEL 2.1.3): a
 financing cost is netted when paid, cash and not accrual, because the ledger records
 cash and the accrual needs no valuation.
 
@@ -1575,6 +1592,13 @@ and lives in the ledger's list.
 A claim is saved once, in the ledger's section; the module's section lists only its
 own scales and runs (N-128).
 
+The module's section is tag 26. The agent record (`spec-checkpoint.md` 4.2 tag 3) also
+saves the `Borrow` and the `Lend` of a directive that carries them, after the directive,
+only when `Modules.Credit` is on: a flag, then the principal, the term (`MaxTerm` for a
+lend) and the rate of each. A request kept in a directive is sticky until it is replaced,
+so a fork that dropped it would differ from the run it forks. A restore checks each amount
+against its upper bound and the rest with the rules of the call that sets it (5.2).
+
 ### 17.2 Why it is the whole state
 
 The settlement and the round read only the list, the balances, the tick, the
@@ -1595,7 +1619,7 @@ words of the stream (none) as an uninterrupted one (FR-CRD-087).
 
 ### 17.4 Not saved
 
-A request or an offer (one tick, scratch), the plan notes, the view's group, the
+A request or an offer of a plan (one tick, scratch; the ones kept in a directive are saved, 17.1), the plan notes, the view's group, the
 effective rate of a round, the allocation of a pass. A call between ticks that
 forgave claims left no record but the list and the totals.
 

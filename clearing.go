@@ -2,7 +2,6 @@ package economysim
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"math/rand/v2" // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used -- seeded simulation PRNG, never a secret
 
@@ -73,8 +72,7 @@ func (AverageClearing) Clear(bids, asks []Order, rng *rand.Rand) []Trade {
 
 // codeReasons maps the admission codes of internal/clearing to the rejection
 // reasons of event.go, indexed by code (spec-clearing.md 3.2). It is never
-// mutated. The rows of the modules (not_permitted, no_room) are added with
-// their codes.
+// mutated. The row of a module is added with its code, at the end.
 var codeReasons = [...]Reason{
 	clearing.UnknownAgent:      ReasonUnknownAgent,
 	clearing.SideNotAllowed:    ReasonSideNotAllowed,
@@ -88,6 +86,8 @@ var codeReasons = [...]Reason{
 	clearing.ReceiptLimit:      ReasonReceiptLimit,
 	clearing.InsufficientFunds: ReasonInsufficientFunds,
 	clearing.InsufficientStock: ReasonInsufficientStock,
+	clearing.NoRoom:            ReasonNoRoom,
+	clearing.NotPermitted:      ReasonNotPermitted,
 }
 
 // reasonOfCode returns the Reason of a rejection code, and false for Admitted
@@ -172,6 +172,17 @@ type orderFacts struct {
 	Tradable bool
 	// Tally is the world's receipt tally; required for an ask.
 	Tally *receiptTally
+	// Limited, FreeMass, FreeBulk, SizeMass and SizeBulk are the room facts of the
+	// storage module for a bid (spec-storage.md 5.2.1): whether the account has a
+	// room, its free room and the size of one unit of the commodity. They stay at
+	// their zero value with the module off.
+	Limited            bool
+	FreeMass, FreeBulk int64
+	SizeMass, SizeBulk int64
+	// NotPermitted is whether a right in force bars the agent from placing the order
+	// (institutions module, spec-institutions.md 5.6.2); false for a pseudo-agent and with
+	// the module off.
+	NotPermitted bool
 }
 
 // bookEntry is one admitted order and the reservation it holds.
@@ -185,6 +196,10 @@ type bookEntry struct {
 	// slot is the position of the order in Sums for the current clearing:
 	// bids first, then asks.
 	slot int
+	// roomed says the bid reserved room with its cash, sizeMass and sizeBulk being
+	// the size of one unit of the commodity (storage module, spec-storage.md 5.2).
+	roomed             bool
+	sizeMass, sizeBulk int64
 }
 
 // clearScratch is the working memory of one market step, owned by the world
@@ -230,6 +245,13 @@ type book struct {
 	// invalid is returned, by pointer, by a failed clearMarket so that the
 	// failure allocates nothing; it is overwritten by the next failure.
 	invalid tradeListError
+	// org is the institutions module, nil when it is off: the legal range of the market
+	// is read from it at each admission (spec-institutions.md 6.3). clamped says the
+	// last order admitted had its limit replaced by the range, and replaced is the limit it
+	// was admitted with, which OrderPlaced shows.
+	org      *institutions
+	clamped  bool
+	replaced Price
 }
 
 // newBook returns an empty book of the market (region, commodity) of a tick.
@@ -291,42 +313,77 @@ func (b *book) stock(l *ledger.Ledger, acct int, lot LotKey) (held, reserved, lo
 // named-lot ask of one commodity in one book is also a violated invariant, as
 // only an estate names a lot and it names one always (spec-clearing.md 3.1.2).
 func (b *book) admit(l *ledger.Ledger, f orderFacts, o Order) (Reason, bool) {
-	if o.Commodity != b.commodity {
-		invariant("an order of another commodity reached the book of a market")
-	}
-	if o.Side != Bid && o.Side != Ask {
-		invariant("an order has a side that is neither bid nor ask")
-	}
-	bid := o.Side == Bid
-	if bid {
+	b.checkRoute(o)
+	if o.Side == Bid {
 		o.Lot = LotKey{}
 	}
-	cf := clearing.Facts{
-		AgentKnown: f.AgentKnown, SideAllowed: f.SideAllowed,
-		CommodityKnown: f.CommodityKnown, Tradable: f.Tradable,
-		Bid: bid, Price: int64(o.Price), Qty: int64(o.Quantity),
-		MaxPrice: MaxPrice, MaxQuantity: MaxQuantity, MaxMoney: MaxMoney,
-		Duplicate: b.duplicate(o),
-	}
-	if f.AgentKnown {
-		b.readFacts(l, f, o, &cf)
-	}
-	if code := clearing.Admit(cf); code != clearing.Admitted {
+	cf := b.facts(l, f, o)
+	b.clamped = false
+	code, price, changed := clearing.AdmitClamp(cf)
+	if code != clearing.Admitted {
 		r, ok := reasonOfCode(code)
 		if !ok {
 			invariant("admission returned a code with no reason")
 		}
 		return r, false
 	}
+	if changed {
+		b.clampTo(&o, price)
+	}
 	// The check passed, so none of the products below can fail.
 	if r, ok := b.reserve(l, f, o, cf.Tally); !ok {
+		b.clamped = false
 		return r, false
+	}
+	if changed {
+		b.org.noteClamp(b.region, b.commodity, o.Side == Bid, int64(o.Quantity))
 	}
 	b.entries = append(b.entries, bookEntry{
 		agent: o.Agent, account: f.Account, side: o.Side,
 		price: o.Price, qty: o.Quantity, lot: o.Lot,
+		roomed: cf.Limited, sizeMass: f.SizeMass, sizeBulk: f.SizeBulk,
 	})
 	return "", true
+}
+
+// checkRoute panics on an order that was routed to the wrong book or has no side: the
+// world routes by commodity and rejects a bad side before the book sees it (D39).
+func (b *book) checkRoute(o Order) {
+	if o.Commodity != b.commodity {
+		invariant("an order of another commodity reached the book of a market")
+	}
+	if o.Side != Bid && o.Side != Ask {
+		invariant("an order has a side that is neither bid nor ask")
+	}
+}
+
+// facts is the Facts of an order for the admission: what the world resolved (f), the
+// order itself and, for a known agent, what the ledger holds.
+func (b *book) facts(l *ledger.Ledger, f orderFacts, o Order) clearing.Facts {
+	bid := o.Side == Bid
+	cf := clearing.Facts{
+		AgentKnown: f.AgentKnown, SideAllowed: f.SideAllowed,
+		CommodityKnown: f.CommodityKnown, Tradable: f.Tradable,
+		Bid: bid, Price: int64(o.Price), Qty: int64(o.Quantity),
+		MaxPrice: MaxPrice, MaxQuantity: MaxQuantity, MaxMoney: MaxMoney,
+		Duplicate: b.duplicate(o),
+		Limited:   f.Limited && bid, FreeMass: f.FreeMass, FreeBulk: f.FreeBulk, SizeMass: f.SizeMass, SizeBulk: f.SizeBulk,
+		NotPermitted: f.NotPermitted,
+	}
+	if f.AgentKnown {
+		b.readFacts(l, f, o, &cf)
+	}
+	if b.org != nil {
+		cf.Cap, cf.Floor = b.org.rangeAt(b.region, b.commodity)
+	}
+	return cf
+}
+
+// clampTo admits the order with the limit price the legal range replaced its own with
+// (spec-institutions.md 6.3.1): the reservation, the entry and the event OrderPlaced
+// carry it. admit counts the clamp for P7.2b once the reservation succeeds.
+func (b *book) clampTo(o *Order, price int64) {
+	o.Price, b.clamped, b.replaced = Price(price), true, Price(price)
 }
 
 // duplicate reports whether the book holds an order of the same (agent, lot,
@@ -393,6 +450,9 @@ func (b *book) reserve(l *ledger.Ledger, f orderFacts, o Order, tally int64) (Re
 		if err := l.ReserveMoney(f.Account, cost); err != nil {
 			invariant("the ledger refused the reservation of an admitted bid: " + err.Error())
 		}
+		if f.Limited {
+			b.reserveRoom(l, f, o)
+		}
 		return "", true
 	}
 	worst, ok := checked.Mul(int64(o.Quantity), MaxPrice)
@@ -413,11 +473,28 @@ func (b *book) reserve(l *ledger.Ledger, f orderFacts, o Order, tally int64) (Re
 	return "", true
 }
 
+// reserveRoom reserves the room of an admitted bid of a limited account with its
+// cash (spec-storage.md 5.2.1, FR-STO-009). Admission tested the room, so a refusal
+// is a violated invariant.
+func (b *book) reserveRoom(l *ledger.Ledger, f orderFacts, o Order) {
+	mass, okm := checked.Mul(int64(o.Quantity), f.SizeMass)
+	bulk, okb := checked.Mul(int64(o.Quantity), f.SizeBulk)
+	if !okm || !okb {
+		invariant("a bid that passed the room row has a load that overflows")
+	}
+	if err := l.ReserveRoom(f.Account, mass, bulk); err != nil {
+		invariant("the ledger refused the room of an admitted bid: " + err.Error())
+	}
+}
+
 // emitPlaced delivers OrderPlaced for an admitted order, when an observer was
 // supplied (spec-clearing.md 9.1).
 func (b *book) emitPlaced(obs *observers, o Order) {
 	if !obs.supplied {
 		return
+	}
+	if b.clamped {
+		o.Price = b.replaced
 	}
 	obs.deliver(OrderPlaced{
 		Tick: b.tick, Region: b.region, Commodity: o.Commodity, Agent: o.Agent,
@@ -473,87 +550,6 @@ func (sc *clearScratch) load(b *book) {
 		if e := &b.entries[i]; e.side != Bid {
 			e.slot += nb
 		}
-	}
-}
-
-// release returns the remainder of every reservation of the book: the money of
-// a bid not spent and the units of an ask not sold, given the units filled per
-// slot (nil: nothing was filled). A remainder of 0 is not released, because
-// the ledger refuses an amount below 1 (D33).
-func (b *book) release(l *ledger.Ledger, sums []int64) {
-	for i := range b.entries {
-		e := &b.entries[i]
-		var filled int64
-		if sums != nil {
-			filled = sums[e.slot]
-		}
-		rem := int64(e.qty) - filled
-		if rem < 1 {
-			continue
-		}
-		var err error
-		switch {
-		case e.side == Bid:
-			// limit * remaining <= limit * quantity, which fit at admission.
-			money, ok := checked.Mul(int64(e.price), rem)
-			if !ok {
-				invariant("the remainder of an admitted bid has a product that overflows")
-			}
-			err = l.ReleaseMoney(e.account, money)
-		case e.lot.Named:
-			err = l.ReleaseLot(e.account, ledger.Key{Commodity: int(b.commodity), Born: e.lot.Born, Durability: e.lot.Durability}, rem)
-		default:
-			err = l.ReleaseGoods(e.account, int(b.commodity), rem)
-		}
-		if err != nil {
-			invariant("the ledger refused the release of a reservation the book holds: " + err.Error())
-		}
-	}
-}
-
-// tradeListError is the error of a list of trades that fails the check of
-// spec-clearing.md 8.2. It wraps ErrInvalidTrade and names the market.
-type tradeListError struct {
-	tick      int64
-	region    RegionID
-	commodity CommodityID
-	what      string
-}
-
-// Error describes the market and the rule broken.
-func (e *tradeListError) Error() string {
-	return fmt.Sprintf("%s: tick %d region %d commodity %d: %s",
-		ErrInvalidTrade.Error(), e.tick, e.region, e.commodity, e.what)
-}
-
-// Unwrap returns ErrInvalidTrade.
-func (e *tradeListError) Unwrap() error { return ErrInvalidTrade }
-
-// listFailure describes a failure code of clearing.Check.
-func listFailure(c clearing.Code) string {
-	switch c {
-	case clearing.BadCommodity:
-		return "a trade names another commodity than the market's"
-	case clearing.NoOrder:
-		return "a trade names a buyer with no bid or a seller with no ask"
-	case clearing.BadQuantity:
-		return "a trade has a quantity below 1"
-	case clearing.BadPrice:
-		return "a trade price is outside the limits of its orders"
-	case clearing.SameOwner:
-		return "a trade has one agent as buyer and seller"
-	case clearing.OverFilled:
-		return "the trades of an order exceed its quantity"
-	}
-	return "unknown failure" // a Code Check does not return; kept so a new code is not silent
-}
-
-// mustSettle panics when the ledger refuses a step of settlement. The list
-// passed the check and admission closed the overflow cases (D33, D34), so a
-// refusal is a violated invariant, never an input.
-func mustSettle(err error, step string) {
-	if err != nil {
-		invariant("the ledger refused " + step + " of a checked trade: " + err.Error())
 	}
 }
 
@@ -656,11 +652,15 @@ func (b *book) settle(l *ledger.Ledger, m clearing.Match, tick int64, obs *obser
 	if refund := (int64(bid.price) - m.Price) * m.Qty; refund > 0 { // <= limit * qty, fits
 		mustSettle(l.ReleaseMoney(bid.account, refund), "the refund")
 	}
+	form := ledger.CreditFree
+	if bid.roomed {
+		form = ledger.CreditReserved // the goods draw on the room the bid reserved
+	}
 	if ask.lot.Named {
 		key := ledger.Key{Commodity: int(b.commodity), Born: ask.lot.Born, Durability: ask.lot.Durability}
-		mustSettle(l.MoveLotReserved(ask.account, bid.account, key, m.Qty, ledger.Trade), "the delivery of a lot")
+		mustSettle(l.MoveLotCredited(ask.account, bid.account, key, m.Qty, ledger.Trade, true, form), "the delivery of a lot")
 	} else {
-		mustSettle(l.MoveReserved(ask.account, bid.account, int(b.commodity), m.Qty, ledger.Trade), "the delivery")
+		mustSettle(l.MoveCredited(ask.account, bid.account, int(b.commodity), m.Qty, ledger.Trade, true, form), "the delivery")
 	}
 	t := Trade{
 		Commodity: b.commodity, Buyer: bid.agent, Seller: ask.agent,

@@ -92,7 +92,30 @@ func TestRefusal_UnsupportedCauseIsLast(t *testing.T) {
 			t.Errorf("Refusal %d = %d, want %d", i, r, i+1)
 		}
 	}
-	if occupation.OnJourney != occupation.UnsupportedCause+1 || occupation.RefusalEnd != occupation.OnJourney+1 {
-		t.Errorf("OnJourney = %d, RefusalEnd = %d, want %d and %d", occupation.OnJourney, occupation.RefusalEnd, occupation.UnsupportedCause+1, occupation.UnsupportedCause+2)
+	appended := []occupation.Refusal{occupation.OnJourney, occupation.InTraineeship, occupation.NeedsWeightOne,
+		occupation.NeedsTraineeship, occupation.AlreadyQueued}
+	for i, r := range appended {
+		if r != occupation.UnsupportedCause+occupation.Refusal(i+1) {
+			t.Errorf("appended refusal %d = %d, want %d", i, r, occupation.UnsupportedCause+occupation.Refusal(i+1))
+		}
+	}
+	if occupation.RefusalEnd != occupation.AlreadyQueued+1 {
+		t.Errorf("RefusalEnd = %d, want %d", occupation.RefusalEnd, occupation.AlreadyQueued+1)
+	}
+}
+
+// TestRefuse_UnknownKindIsNotRefused verifies that a decision kind the slice does
+// not know, or a negative one, passes the checks (RefusalNone): the root maps an
+// unknown kind to its own reason before it asks for the facts.
+//
+// Guard: Refuse ends in a RefusalNone fallthrough; a kind appended to the enumeration
+// without a case must not silently inherit the refusal of another.
+func TestRefuse_UnknownKindIsNotRefused(t *testing.T) {
+	t.Parallel()
+	all := occupation.Facts{AgentKnown: true, RoleKnown: true, External: true, SameRole: true, InTraineeship: true, OnJourney: true, Queued: true, Weight: 9}
+	for _, k := range []occupation.Kind{occupation.KindApply + 1, -1} {
+		if got := occupation.Refuse(k, all); got != occupation.RefusalNone {
+			t.Errorf("Refuse(%d, %+v) = %d, want RefusalNone", k, all, got)
+		}
 	}
 }

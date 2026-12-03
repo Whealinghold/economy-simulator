@@ -584,7 +584,7 @@ func TestMarkOverdue_SetsOnlyTheFirstTick(t *testing.T) {
 // reservation, then money or goods, then an open claim; and that an account
 // closes once its claims have ended, with no account opened for a claim.
 //
-// Requirement: FR-LED-009
+// Requirement: FR-LED-009, FR-CRD-007
 func TestClose_ChecksClaimLast(t *testing.T) {
 	t.Parallel()
 	c := newCfix(t)
@@ -848,4 +848,57 @@ func TestBalanceSheet_Refusals(t *testing.T) {
 			t.Errorf("BalanceSheet = %v, want ErrBalanceOverflow", err)
 		}
 	})
+}
+
+// TestClaim_ReadsOneOpenClaimByID verifies that Claim returns a copy of the open
+// claim with the ID, that a copy cannot change the list, and that an ID that was
+// never formed or that has ended reports false.
+//
+// Requirement: FR-CRD-008, NFR-CRD-003
+func TestClaim_ReadsOneOpenClaimByID(t *testing.T) {
+	t.Parallel()
+	c := newCfix(t)
+	id := c.lend(t)
+	got, ok := c.l.Claim(id)
+	if !ok || got.ID != id || got.PrincipalOwed != 60 || got.InterestOwed != 6 {
+		t.Fatalf("Claim(%d) = %+v, %v, want the loan of 60 and 6", id, got, ok)
+	}
+	got.PrincipalOwed = 1
+	if again, _ := c.l.Claim(id); again.PrincipalOwed != 60 {
+		t.Errorf("Claim(%d) after a change of the copy = %d owed, want 60", id, again.PrincipalOwed)
+	}
+	if _, ok := c.l.Claim(id + 1); ok {
+		t.Errorf("Claim(%d) = true for an ID never formed, want false", id+1)
+	}
+	if _, _, err := c.l.WriteOff(id); err != nil {
+		t.Fatalf("setup: WriteOff: %v", err)
+	}
+	if _, ok := c.l.Claim(id); ok {
+		t.Errorf("Claim(%d) = true after the claim ended, want false", id)
+	}
+}
+
+// TestOpenClaims verifies the count of open claims the credit round reads: it rises
+// with a loan and a payout claim, and falls when a claim ends.
+//
+// Requirement: FR-CRD-005
+func TestOpenClaims(t *testing.T) {
+	t.Parallel()
+	c := newCfix(t)
+	if got := c.l.OpenClaims(); got != 0 {
+		t.Fatalf("OpenClaims() = %d on a new ledger, want 0", got)
+	}
+	id := c.lend(t)
+	if _, err := c.l.Obligate(c.lender, c.borrower, 50, 9); err != nil {
+		t.Fatalf("Obligate() error = %v, want nil", err)
+	}
+	if got := c.l.OpenClaims(); got != 2 {
+		t.Errorf("OpenClaims() = %d after a loan and a payout claim, want 2", got)
+	}
+	if _, _, err := c.l.WriteOff(id); err != nil {
+		t.Fatalf("WriteOff() error = %v, want nil", err)
+	}
+	if got := c.l.OpenClaims(); got != 1 {
+		t.Errorf("OpenClaims() = %d after a write-off, want 1", got)
+	}
 }

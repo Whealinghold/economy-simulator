@@ -55,6 +55,14 @@ var skipFields = []string{
 	// lots of the account being read, exitTick.sets, sums and unskilled the role
 	// summaries it fills through fillRoles. All are rebuilt before each use.
 	"World.lotBuf", "estates.lots", "exitTick.sets", "exitTick.sums", "exitTick.unskilled",
+	// storage.world is the back pointer to the world, and storage.jobLoad, jobPrin and
+	// held are the pledge of the jobs, derived from the jobs the walk already hashes
+	// and never saved (storage_commit.go).
+	"storage.world", "storage.jobLoad", "storage.jobPrin", "storage.held",
+	// storage.lots is the scratch of the lots a role change cuts to its room, and
+	// Ledger.rooms the block the next Room is cut from: allocation scratch with no state
+	// of its own (the rooms are hashed through the accounts that hold them).
+	"storage.lots", "Ledger.rooms",
 	// popState.snap is the snapshot's scratch, rebuilt before each use, and
 	// popState.figures is derived from cfg alone (population.go).
 	"popState.snap", "popState.figures",
@@ -85,6 +93,14 @@ var skipFields = []string{
 	// rebuilt at P2.3 and P2.6 from the stocks and the requests; a restored world
 	// has them empty until then (spec-resources.md 15).
 	"resourcesState.snapStock", "resourcesState.snapAbundance", "resourcesState.grants",
+	// resRequest.principal and recipe are the principal and the recipe of a request of
+	// the tick, read by the tenure module and derived from the job request the walk
+	// already hashes; they were appended after the off golden was recorded and must not
+	// move it (testing.md 7.1.1). tenure.world is the back pointer to the world and
+	// tenure.rt the module's scratch of a tick (the entitlements, the grants, the
+	// reservations and the starts of the tick), derived and never saved
+	// (tenure_ration.go); productionScratch.rents is the rents in force for the cost anchor of P1.2.
+	"resRequest.principal", "resRequest.recipe", "tenure.world", "tenure.rt", "productionScratch.rents",
 	// roleRow.jobs is the union of roleRow.recipes and roleRow.ownUse, both walked,
 	// and is the same slice as recipes while the subsistence module is off: a derived
 	// list that existed after the golden was recorded must not move the off files
@@ -96,6 +112,12 @@ var skipFields = []string{
 	// was loaded from a checkpoint, which is not state: a restored world and one that
 	// ran on hold the same ticks (information.go).
 	"information.buf", "information.tally", "Record.restored",
+	// infrastructure.limits are the per-tick counts of FacilityLimited, kept only when an
+	// observer is attached and cleared at P8.6; infrastructure.world is the back pointer to
+	// the world (which reaches the observer), and productionScratch.free and facCut are the
+	// scratch of the Cut count, filled only under an observer: an observed world holds what a
+	// bare one does not, and none is state or saved (spec-infrastructure.md 14.1, 14.6).
+	"infrastructure.limits", "infrastructure.world", "productionScratch.free", "productionScratch.facCut",
 	// The merchants module's tables are derived from the configuration (rows), or
 	// scratch cleared by the position that fills it (tally, goods, lots, and the
 	// round's submitted, admitted and sorted entities and its counts): none is
@@ -112,6 +134,13 @@ var skipFields = []string{
 	// viewCtx.refs is World.refs again, assembled with the rest of the view context
 	// at the start of P2.5 and P3.2 (market.go refreshViewCtx).
 	"viewCtx.refs",
+	// The institutions module's counts of the refusals of a right and of the clamps of a
+	// legal price are allocated only when an observer is attached, cleared as P7.2b tells
+	// them, and not saved; order is the scratch of the events of one region.
+	"rightTable.refused", "legalTable.tally", "legalTable.rateTally", "legalTable.order",
+	// The saving module's counts of SavingPlanned are allocated only when an observer is attached
+	// and cleared at P8.6, and its log is the world's logger; neither is saved (spec 13).
+	"saving.counts", "saving.log",
 }
 
 // maxWalkDepth bounds the nesting of the walk; a deeper value is an error.
@@ -402,8 +431,19 @@ func demandOn(w *World) bool { return w.demand != nil }
 // subsistenceOn is the guard of the rows of the subsistence module (plan 2-10).
 func subsistenceOn(w *World) bool { return w.sub != nil }
 
+// infraOn is the guard of the row of the infrastructure module.
+func infraOn(w *World) bool { return w.infra != nil }
+
 // resourcesOn is the guard of the rows of the resources module (D177).
 func resourcesOn(w *World) bool { return w.res != nil }
+
+// techOn is the guard of the row of the technology module: an off world records no
+// P8.3c line, so the off position hashes do not move.
+func techOn(w *World) bool { return w.tec != nil }
+
+// tenureOn is the guard of the P8.3a row of the tenure module: an off world records no
+// line, so the off position hashes do not move.
+func tenureOn(w *World) bool { return w.tenure != nil }
 
 // moneyOn is the guard of the row of the money supply module: an off world
 // records no P1.7 line, so the off position hashes do not move (plan 2-6 D331).
@@ -412,6 +452,10 @@ func moneyOn(w *World) bool { return w.money != nil }
 // wantsOrInformationOn is the guard of the P3.6 row, which two modules fill: the
 // demand module's WantShortfall and the information module's RumoursServed.
 func wantsOrInformationOn(w *World) bool { return w.demand != nil || w.info != nil }
+
+// storageOn is the guard of the P3.6a row of the storage module: an off world records
+// no line, so the off position hashes do not move.
+func storageOn(w *World) bool { return w.sto != nil }
 
 // informationOn is the guard of the row of the information module (P5.2).
 func informationOn(w *World) bool { return w.info != nil }
@@ -430,6 +474,15 @@ func merchantRolesOn(w *World) bool { return w.mer != nil && w.mer.roles > 0 }
 // plan 2-14): an off world records no line for them.
 func migrationOn(w *World) bool { return w.migration != nil }
 
+// riskOn is the guard of the rows of the risk module (P3.1a and P8.1a).
+func riskOn(w *World) bool { return w.risk != nil }
+
+// settlementsOn is the guard of the row of the settlements module (P7.2a).
+func settlementsOn(w *World) bool { return w.set != nil }
+
+// institutionsOn is the guard of the rows of the institutions module (P1.9a, P7.2b).
+func institutionsOn(w *World) bool { return w.org != nil }
+
 // externalOn is the guard of the rows of the external module (P1.8, P3.5 and P4.2,
 // plan 2-16): an off world records no line for them.
 func externalOn(w *World) bool { return w.external != nil }
@@ -446,6 +499,33 @@ func reliefOn(w *World) bool { return w.relief != nil }
 // module off has no pass, and the replay leaves the row out.
 func employmentOn(w *World) bool { return w.employment != nil }
 
+// hireOn is the guard of the row of the labour round: only a world in the hire form
+// has the round, so the position hashes of the payroll form do not move.
+func hireOn(w *World) bool { return w.employment.isHire() }
+
+// skillsOn is the guard of the row of the teaching step: a world with no role that
+// trains has no state, and the replay leaves the row out.
+func skillsOn(w *World) bool { return w.skills != nil }
+
+// creditOn is the guard of the rows of the credit module (P1.7a, plan 3-crd): an off
+// world records no line for them.
+func creditOn(w *World) bool { return w.credit != nil }
+
+// insuranceOn is the gate of the insurance module's positions.
+func insuranceOn(w *World) bool { return w.insurance != nil }
+
+// savingOn is the guard of the P3.6b row of the saving module: an off world records no line,
+// so the off position hashes do not move.
+func savingOn(w *World) bool { return w.saving != nil }
+
+// fiscalOn is the guard of the rows of the fiscal module (P1.7b, plan 3-fis): an off
+// world records no line for them.
+func fiscalOn(w *World) bool { return w.fiscal != nil }
+
+// policyOn is the guard of the row of the policy module (P0.3a, plan 3-plc): an off world
+// records no line for it.
+func policyOn(w *World) bool { return w.policy != nil }
+
 // noErr adapts a position method with no error result.
 func noErr(f func(*World)) func(*World) error {
 	return func(w *World) error { f(w); return nil }
@@ -458,31 +538,47 @@ func noErr(f func(*World)) func(*World) error {
 var replayRows = []replayRow{
 	{id: "begin", covers: []string{"P0.1", "P0.2a", "P0.3"}, run: (*World).beginStep},
 	{id: "P0.2", run: noErr((*World).p02)},
+	{id: "P0.3a", run: noErr((*World).p03aPolicy), on: policyOn},
 	{id: "P1.1", run: (*World).p11Moment},
 	{id: "P1.2", run: noErr((*World).p12Anchors)},
 	{id: "P1.3", run: noErr((*World).p13Arrivals), on: transportOn},
+	{id: "P1.3a", run: noErr((*World).p13aSettleRoutes), on: insuranceOn},
 	{id: "P1.4", run: (*World).p14Settle, on: contractsOn},
 	{id: "P1.5", run: noErr((*World).p15Arrivals), on: migrationOn},
 	{id: "P1.6", run: (*World).p16Relief, on: reliefOn},
 	{id: "P1.7", run: noErr((*World).p17Flows), on: moneyOn},
+	{id: "P1.7a", run: noErr((*World).p17aSettle), on: creditOn},
+	{id: "P1.7b", run: noErr((*World).p17bFiscal), on: fiscalOn},
 	{id: "P1.8", run: noErr((*World).p18Walk), on: externalOn},
 	{id: "P1.9", run: noErr((*World).p19Directives), on: externalAgentOn},
+	{id: "P1.9a", run: noErr((*World).p19aMembership), on: institutionsOn},
 	{id: "P2.1", run: noErr((*World).p21Complete)},
+	{id: "P2.2", run: noErr((*World).p22Teaching), on: skillsOn},
 	{id: "P2.3", run: noErr((*World).p23Snapshot), on: resourcesOn},
 	{id: "P2.4", run: noErr((*World).p24OwnUse), on: subsistenceOn},
 	{id: "P2.5", run: (*World).p25Work},
+	{id: "P2.5a", run: noErr((*World).p25aLabour), on: hireOn},
 	{id: "P2.6", run: noErr((*World).p26Ration), on: resourcesOn},
 	{id: "P2.7", run: (*World).p27Start},
 	{id: "P2.8", run: noErr((*World).p28OwnUse), on: subsistenceOn},
 	{id: "P2.8a", run: noErr((*World).p28aHalted)},
+	{id: "P2.8b", run: noErr((*World).p28bLabour), on: hireOn},
 	{id: "P3.1", run: noErr((*World).p31Fix), on: transportOn},
+	{id: "P3.1a", run: noErr((*World).p31aCommon), on: riskOn},
 	{id: "P3.2", run: (*World).p32Trade},
 	{id: "P3.3", run: noErr((*World).p33Round), on: contractsOn},
 	{id: "P3.3a", run: noErr((*World).p33aPlanned), on: merchantRolesOn},
+	{id: "P3.3b", run: noErr((*World).p33bRound), on: creditOn},
+	{id: "P3.3c", run: noErr((*World).p33cCoverRound), on: insuranceOn},
 	{id: "P3.4", run: (*World).p34Estates},
+	{id: "P3.4a", run: noErr((*World).p34aOrders), on: fiscalOn},
 	{id: "P3.5", run: (*World).p35Orders, on: externalOn},
 	{id: "P3.6", run: noErr((*World).p36Aggregates), on: wantsOrInformationOn},
+	{id: "P3.6a", run: noErr((*World).p36aRoomLimited), on: storageOn},
+	{id: "P3.6b", run: noErr((*World).p36bSaving), on: savingOn},
+	{id: "P3.6c", run: noErr((*World).p36cTolls), on: fiscalOn},
 	{id: "P4.1", run: (*World).p41Clear},
+	{id: "P4.1a", run: noErr((*World).p41aDuties), on: fiscalOn},
 	{id: "P4.1b", run: (*World).p41bPayroll, on: employmentOn},
 	{id: "P4.2", run: (*World).p42Sweep, on: externalOn},
 	{id: "P5.1", run: noErr((*World).p51Window)},
@@ -495,9 +591,16 @@ var replayRows = []replayRow{
 	{id: "P6.4", run: noErr((*World).p64Shortfall)},
 	{id: "P7.1", run: (*World).p71Entry},
 	{id: "P7.2", run: noErr((*World).p72Migration), on: migrationOn},
+	{id: "P7.2a", run: noErr((*World).p72aSettlement), on: settlementsOn},
+	{id: "P7.2b", run: noErr((*World).p72bInstitutions), on: institutionsOn},
 	{id: "P8.1", run: (*World).p81Age},
+	{id: "P8.1a", run: noErr((*World).p81aStores), on: riskOn},
+	{id: "P8.1b", run: noErr((*World).p81bSettleStores), on: insuranceOn},
 	{id: "P8.2", run: noErr((*World).p82Flows)},
 	{id: "P8.3", run: noErr((*World).p83Regen), on: resourcesOn},
+	{id: "P8.3a", run: noErr((*World).p83aRent), on: tenureOn},
+	{id: "P8.3b", run: noErr((*World).p83bFacilities), on: infraOn},
+	{id: "P8.3c", run: noErr((*World).p83cTechnology), on: techOn},
 }
 
 // endCovers are the positions of positionList that run inside endStep.
@@ -798,7 +901,7 @@ func TestReplayRows_Guard(t *testing.T) {
 	if err := checkReplayRows(); err != nil {
 		t.Fatalf("checkReplayRows error = %v, want nil", err)
 	}
-	if err := checkRows(slices.Delete(slices.Clone(replayRows), 2, 3)); err == nil || !strings.Contains(err.Error(), "P1.1") {
+	if err := checkRows(slices.Delete(slices.Clone(replayRows), 3, 4)); err == nil || !strings.Contains(err.Error(), "P1.1") {
 		t.Errorf("checkRows with P1.1 missing error = %v, want one naming P1.1", err)
 	}
 	if err := checkRows(append(slices.Clone(replayRows), replayRow{id: "P9.9", run: noErr((*World).p02)})); err == nil {

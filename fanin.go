@@ -16,6 +16,19 @@ func (w *World) fillAgentView(v *AgentView, a *agent, kind viewKind) error {
 	if err := w.views.fillCore(v, a, &w.tk.vctx); err != nil {
 		return err
 	}
+	w.fillEarlyGroups(v, a, kind)
+	if w.sub != nil {
+		if err := w.sub.fillView(w, v, a, &w.tk.vctx); err != nil {
+			return err
+		}
+	}
+	w.fillLateGroups(v, a, kind)
+	return nil
+}
+
+// fillEarlyGroups is the module fillers of fillAgentView that come before the
+// subsistence group, in module order.
+func (w *World) fillEarlyGroups(v *AgentView, a *agent, kind viewKind) {
 	if w.demand != nil {
 		w.fillWants(v, a)
 	}
@@ -25,17 +38,42 @@ func (w *World) fillAgentView(v *AgentView, a *agent, kind viewKind) error {
 	if w.transport != nil {
 		w.fillTransport(v, a)
 	}
-	if w.info != nil && kind == viewTrade {
+	if kind == viewTrade {
+		w.fillTradeOnly(v, a)
+	}
+}
+
+// fillLateGroups is the module fillers of fillAgentView that come after the
+// subsistence group, in module order.
+func (w *World) fillLateGroups(v *AgentView, a *agent, kind viewKind) {
+	w.fillBoard(v, a)
+	if w.sto != nil {
+		w.fillRoomView(v, a, kind)
+	}
+	if w.tenure != nil {
+		w.tenure.fillTenure(v, a)
+	}
+	if w.employment.isHire() {
+		w.fillEmployment(v, a)
+	}
+	w.infra.fillView(v, a, kind)
+	w.saving.fillView(v, a, kind) // nil-safe, after the infrastructure filler it reads: a role with no block gets no group
+}
+
+// fillTradeOnly is the module fillers that are an input to Trade only: the
+// rumours of the information module and the merchant view.
+func (w *World) fillTradeOnly(v *AgentView, a *agent) {
+	if w.info != nil {
 		w.fillRumours(v, a)
 		w.recordRumours(v, a)
 	}
-	if w.mer != nil && kind == viewTrade {
+	if w.mer != nil {
 		w.fillMerchantView(v, a)
 	}
-	if w.sub != nil {
-		return w.sub.fillView(w, v, a, &w.tk.vctx)
+	if w.credit != nil {
+		w.fillCreditView(v, a)
 	}
-	return nil
+	w.fillCoverView(v, a) // nil-safe: a role with no cover block gets no group
 }
 
 // viewKind says which call a view is built for: the rumours of the information
@@ -65,19 +103,25 @@ func (w *World) checkTradePlan(a *agent, p *TradePlan) {
 	if w.mer != nil {
 		w.checkMerchantPlan(a, p)
 	}
+	if w.sto != nil {
+		w.checkRoomPlan(a, p)
+	}
+	w.checkCreditPlan(a, p) // nil-safe: with the module off a request or an offer is only a Debug line
+	w.checkCoverPlan(a, p)  // nil-safe: the same for a cover request or offer
 }
 
 // removeAgent is the one removal path of an agent (spec-agents.md 3.6,
 // architecture.md 2.10.4): the job abandoned with agent_removed, the steps of the
-// modules (2b to 2g: none in the slice), the money and the lots to the estate of
-// the region the account is in (steps 3 and 4, counted in lots), the account
-// closed, the events in the order of spec-world.md 6.11 item 8 (RecipeAbandoned,
+// modules (2b to 2g; the ones built include the credit claims, 2d and 2e), the money
+// and the lots to the estate of the region the account is in (steps 3 and 4, counted
+// in lots), the account closed, the events in the order of spec-world.md 6.11 item 8 (RecipeAbandoned,
 // then AgentBankrupted, then EstateOpened) and the counters. The cause is the
 // caller's and is never recomputed here. The error is the estate's balance
 // overflow, which fails the step; every other refusal is a violated invariant.
 // A module's step is appended below its slot, and the events stay last.
 func (w *World) removeAgent(a *agent, cause Cause) error {
 	tick, region := w.Tick(), w.regionOf(a)
+	w.dropAgent(a) // step 2 of the traineeships, nil-safe: a queue entry goes, a trainer's trainees return before its own events
 	if a.hasJob() {
 		w.abandonJob(a, region, ReasonAgentRemoved)
 	}
@@ -90,6 +134,14 @@ func (w *World) removeAgent(a *agent, cause Cause) error {
 	if err := w.dropContracts(a); err != nil { // the contracts it delivers end, the escrow returned
 		return fmt.Errorf("remove agent %d at tick %d: %w", a.id, tick, err)
 	}
+	if w.tenure != nil {
+		w.tenure.dropAgent(a) // step 2b: the titles go to the pool of each endowment's region, before the money moves
+	}
+	w.dropHires(a)    // step 2c, nil-safe: the hires of the agent end and the escrow returns to the employer's own account
+	w.dropClaims(a)   // steps 2d and 2e, nil-safe: a debtor's creditors are paid from its whole balance, a creditor's claims pass to the estate
+	w.dropPolicies(a) // step 2f, nil-safe: the open policies of the agent end, no money moves
+	// Step 2g, nil-safe: its facilities pass to the estate of their region, a store facility is ruined, before the money moves.
+	w.dropFacilities(a)
 	money, lots, err := w.estates.receive(w.ledger, a.account, region)
 	// Excluded from coverage (testing.md 9.5): the error is a ledger or overflow
 	// refusal of the world's own accounts, which a valid configuration cannot cause
@@ -103,6 +155,15 @@ func (w *World) removeAgent(a *agent, cause Cause) error {
 		w.obs.deliver(AgentBankrupted{Tick: tick, Agent: a.id, Region: region, Role: a.role, Weight: a.weight, Cause: cause, Money: money, GoodsListed: lots})
 		w.obs.deliver(EstateOpened{Tick: tick, Agent: a.id, Region: region, Balance: w.estates.pool(w.ledger, region), GoodsListed: lots})
 	}
+	w.dropModules(a)
+	w.logRemoval(a, cause)
+	w.forget(a, region)
+	return nil
+}
+
+// dropModules is the step of a removal that each module takes for the agent it
+// held state for, in module order, after the events (spec-agents.md 3.6).
+func (w *World) dropModules(a *agent) {
 	if w.demand != nil {
 		w.demand.dropAgent(a)
 	}
@@ -113,9 +174,9 @@ func (w *World) removeAgent(a *agent, cause Cause) error {
 		w.sub.drop(a.id)
 	}
 	w.dropExternal(a)
-	w.logRemoval(a, cause)
-	w.forget(a, region)
-	return nil
+	if w.sto != nil {
+		w.dropStorage(a)
+	}
 }
 
 // agentJoined is the first agent-lifecycle fan-in (architecture.md 2.10.4, ADR
@@ -125,6 +186,9 @@ func (w *World) removeAgent(a *agent, cause Cause) error {
 func (w *World) agentJoined(a *agent, region RegionID) {
 	if w.demand != nil {
 		w.joinedDemand(a, region)
+	}
+	if w.sto != nil {
+		w.joinedStorage(a)
 	}
 }
 
@@ -138,8 +202,14 @@ func (w *World) agentRoleChanged(a *agent, from RoleID, region RegionID) {
 	if w.sub != nil {
 		w.sub.roleChanged(a)
 	}
+	if w.skills != nil {
+		w.skills.dequeue(a.id) // a queued applicant that changes role leaves its queue (spec-spawner.md 6.2)
+	}
 	if a.external {
 		w.externalRoleChanged(a)
+	}
+	if w.sto != nil {
+		w.roleChangedStorage(a, region)
 	}
 }
 

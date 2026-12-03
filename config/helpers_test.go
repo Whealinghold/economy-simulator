@@ -29,7 +29,12 @@ var validationSentinels = []error{
 	economysim.ErrWarmStartPrice, economysim.ErrWarmStartJob, economysim.ErrSelfEdge,
 	economysim.ErrUnknownWant, economysim.ErrWantItems, economysim.ErrWantDurable,
 	economysim.ErrUnknownMode, economysim.ErrMerchantShape, economysim.ErrMerchantWeight,
-	economysim.ErrEmploymentShape,
+	economysim.ErrEmploymentShape, economysim.ErrEmployerWeight, economysim.ErrFlowShape, economysim.ErrStoreShape,
+	economysim.ErrRoomShape, economysim.ErrNotLimited, economysim.ErrUnknownStoreClass,
+	economysim.ErrUnknownSettlementClass, economysim.ErrUnknownSettlementFlag, economysim.ErrUnknownLimit,
+	economysim.ErrTechShape, economysim.ErrTechRecipeOverlap,
+	economysim.ErrCreditShape, economysim.ErrModeShape,
+	economysim.ErrTitleShares, economysim.ErrTitleCap, economysim.ErrRiskShape, economysim.ErrCoverShape,
 }
 
 // validationErrors returns every *ValidationError of an error, in the order of

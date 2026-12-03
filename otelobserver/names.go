@@ -1,6 +1,8 @@
 package otelobserver
 
 import (
+	"strconv"
+
 	economysim "github.com/Whealinghold/economy-sim"
 	"go.opentelemetry.io/otel/attribute"
 )
@@ -31,7 +33,9 @@ type names struct {
 // newNames builds the attribute table of the names of an event.
 func newNames(n economysim.Names) names {
 	strs := map[string][]string{keyCommodity: n.Commodities, keyRegion: n.Regions, keyRole: n.Roles,
-		keyRecipe: n.Recipes, keyWant: n.Wants, keyResource: n.Resources, keyMode: n.Modes}
+		keyRecipe: n.Recipes, keyWant: n.Wants, keyResource: n.Resources, keyMode: n.Modes,
+		keyStoreClass: n.StoreClasses, keyFacilityClass: n.FacilityClasses, keyBody: n.Bodies, keyRight: n.Rights,
+		keyControl: n.Controls, keyField: n.TechFields, keyActor: actorNames()}
 	nm := names{
 		commodity: kvs(keyCommodity, n.Commodities),
 		region:    kvs(keyRegion, n.Regions),
@@ -92,4 +96,14 @@ func (t *intern) id(s string) int {
 var sideAttr = [2]attribute.KeyValue{
 	attribute.String(keySide, economysim.Bid.String()),
 	attribute.String(keySide, economysim.Ask.String()),
+}
+
+// actorNames are the decimal IDs of the policy actors up to the most there can be:
+// the names table of an event carries no actor names, so an actor is named by its ID.
+func actorNames() []string {
+	out := make([]string, economysim.MaxActors)
+	for i := range out {
+		out[i] = strconv.Itoa(i)
+	}
+	return out
 }

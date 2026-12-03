@@ -1,0 +1,21 @@
+# The risk module on the variant five (spec-risk.md 16; plan 3-rsk; Stage 3 all-on pack): overlay/risk.toml with its
+# route rows on the two edges between the centre and the north, in both directions, since the variant has no edge between
+# north and south (REF 7.3). One common row, as in the overlay. Layer it after overlay/transport-five.toml, which gives the
+# edges and the modes. A test double, not a design: every number is a placeholder (N-015, N-027).
+
+[modules.risk.route.centre.north.foot]
+strike_bp = 4000
+severity_bp = 8000
+
+[modules.risk.route.north.centre.foot]
+strike_bp = 3000
+severity_bp = 8000
+common = true
+
+[modules.risk.route.centre.north.coach]
+strike_bp = 1000
+severity_bp = 5000
+
+[modules.risk.route.north.centre.coach]
+strike_bp = 1000
+severity_bp = 5000

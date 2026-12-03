@@ -859,8 +859,11 @@ ascending `FacilityID`:
   improvement go on working: their effect does not ask who owns them. A site is
   **idle**: the estate has no strategy and runs no recipe, and the facility decays;
 - a **store** facility is ruined with cause `owner_removed`: the store is part of the
-  account, which is closed (its goods go to the estate at step 4 like any goods; storage's `StoreChanged` comes
-  first, `spec-world.md` 6.11 item 8).
+  account, which is closed (its goods go to the estate at step 4 like any goods). Storage's step of a removal
+  ends the stores with the account and emits no event (`spec-storage.md` 3.5.1, `dropStorage`), so the
+  removal emits one `FacilityChanged` (`ruined`, cause `owner_removed`, `GoodsListed` 0) and **no
+  `StoreChanged`**. This differs from the ruin at P8.3b (6.3.2), where the account stays open and storage's
+  `StoreChanged` comes first (settled in favour of the merged storage code, plan 3-cap Phase 1).
 
 The events come **before** `AgentBankrupted` and `EstateOpened` (every event of a removal
 precedes `AgentBankrupted`, `spec-world.md` 6.11 item 8, ruling C28), in ascending
@@ -1115,8 +1118,9 @@ negative delta is a damage and a positive one a restoration; the result is clamp
 result of 0 ruins the facility at once (cause `consumer`), with the table rebuild, the
 ground clamp and the forced `removeStore` of a store (5.4.3: storage's `StoreChanged` `removed`, cause `facility`, comes first, and `FacilityChanged` `ruined` carries `GoodsListed`). It is also how a consumer ends a store facility, since `RemoveStore` is refused `ErrStoreInUse` for one (5.4.3). Errors: `ErrModuleOff`,
 `ErrUnknownFacility` (new), `ErrOutOfBounds` (a delta above the bound
-`MaxDurability` in magnitude), `ErrDuplicateID`. An entry whose result equals the
-current condition is accepted and is not a change. It is the only call that RSK will
+`MaxDurability` in magnitude), `ErrDuplicateID`. A result above 0 that differs from the current condition emits `FacilityChanged` of kind
+`adjusted` (cause `consumer`, `Before` and `After` the condition, in either direction); an entry whose
+result equals the current condition is accepted and is not a change. It is the only call that RSK will
 need for a loss of capital (open question 7), and it creates and destroys nothing in
 the ledger.
 
@@ -1340,13 +1344,16 @@ map or a pointer, and both are built only when an observer was supplied
 
 | Event | Position | Class | Fields (besides `Tick`) |
 |-------|----------|-------|-------------------------|
-| `FacilityChanged` | construction (after the last `AgentSpawned`), P2.1, P2.7 (a job of duration 1), P7.1(d), the role change of `spec-world.md` 6.11 item 8 (`ruined`, `role_changed`), P8.3b, and the calls of 11 | E (per transition) | `Facility FacilityID`, `Class FacilityClassID`, `Region`, `To` (`NoRegion` unless a route with a target), `Owner AgentID` (after), `Kind` (`added`, `built`, `repaired`, `installed`, `transferred`, `ruined`), `Cause` (the causes below), `Before` and `After` (the condition; `Before` is 0 for a creation and `After` is 0 for a ruin), `Effect` (`eff` or `cap` after, 0 for a store), `GoodsListed` (lots moved to the estate by the forced removal of a store at a ruin, `estate_goods`; 0 otherwise) |
+| `FacilityChanged` | construction (after the last `AgentSpawned`), P2.1, P2.7 (a job of duration 1), P7.1(d), the role change of `spec-world.md` 6.11 item 8 (`ruined`, `role_changed`), P8.3b, and the calls of 11 | E (per transition) | `Facility FacilityID`, `Class FacilityClassID`, `Region`, `To` (`NoRegion` unless a route with a target), `Owner AgentID` (after), `Kind` (`added`, `built`, `repaired`, `installed`, `transferred`, `ruined`, `adjusted`), `Cause` (the causes below), `Before` and `After` (the condition; `Before` is 0 for a creation and `After` is 0 for a ruin), `Effect` (`eff` or `cap` after, 0 for a store), `GoodsListed` (lots moved to the estate by the forced removal of a store at a ruin, `estate_goods`; 0 otherwise) |
 | `FacilityLimited` | P8.3b step 5, per region ascending then class; never when `Cut`, `Refused`, `Voided` and `Pending` are all 0 | A (aggregate) | `Region`, `Class`, `Served` (executions started that used a facility of the class), `Cut` (executions not started for capacity though inputs and weight allowed them), `Refused` (starts refused whole, with a reason of 4.2.2), `Voided` (executions of a build or repair that did nothing at the completion, 4.3.4), `Pending` (store facilities waiting for `addStore`) |
 | `EndowmentAdjusted` (a new `Kind`) | P8.3b step 4 and the calls of 11 | C at a call; at P8.3b one per clamped endowment at most, bounded by regions times resources (an owed row to `spec-observability.md` 3.3.9) | `Kind` `facility`; the fields of `spec-resources.md` 14: the scales after, stock before and after, units lost |
 | `WorldCreated` (the names table gains) | construction | | the `FacilityClassID`s with their strings (`spec-observability.md` 3.2.4) |
 
 The **causes** of `FacilityChanged` are constants of the root package (`event.go`):
-`recipe` (a `built` or `repaired` at a completion), `initial` (3.4.3), `consumer` (a
+`recipe` (a `built` or `repaired` at a completion, and every `installed`: the install of
+a pending store facility at P8.3b, also an initial store row that was pending at
+construction, carries `recipe` too, so no cause names a retry; owner decision, N-387),
+`initial` (3.4.3), `consumer` (a
 call), `decay`, `use` (6.2.1), `role_changed`, `owner_removed` (7.1, 5.4.3).
 `FacilityLimited` is **bounded by the configuration** (regions times classes), not by
 agents or executions: it is an aggregate of the kind of `WantShortfall`.
@@ -1393,7 +1400,8 @@ class ID, `facilities` and `facility_classes`, counts in the construction summar
 |-------|---------|------------|------|
 | `Info` | "world created" gains `facility_classes`, `facilities` and the module name `infrastructure` in `modules` | | once, at construction |
 | `Warn` | the warnings of 13.2 | `rule`, `path` | once each at construction |
-| `Debug` | "facility built", "facility repaired", "facility ruined", "facility installed" (constant messages) | `tick`, `facility`, `facility_class`, `agent`, `condition` | per transition, guarded by `Enabled` |
+| `Debug` | "facility built", "facility repaired", "facility ruined", "facility installed" (constant messages) | `tick`, `facility`, `facility_class`, `agent`, `condition`, `cause` (so a ruin by `decay` is told from one by `use` without an observer) | per transition, guarded by `Enabled` |
+| `Debug` | "facility executions voided" | `tick`, `region`, `facility_class`, `executions` | per completion that voided executions (4.3.4), guarded; the count of `FacilityLimited.Voided` exists only under an observer |
 | `Debug` | "facility start refused" | `tick`, `agent`, `recipe`, `reason` | per refusal, guarded |
 
 No `Info` and no `Warn` is emitted inside the tick: `FacilityLimited` is the counter
@@ -1407,7 +1415,7 @@ bounded attributes (5.4). Section 19 gives the rows.
 
 | Name | Instrument | Unit | Attributes | Fed by |
 |------|-----------|------|------------|--------|
-| `economysim.facility.count` | UpDownCounter | `{facility}` | `economysim.facility_class`, `economysim.region` | `FacilityChanged` (+1 for `added` and `built`, -1 for `ruined`; `repaired`, `installed` and `transferred` change no count) |
+| `economysim.facility.count` | UpDownCounter | `{facility}` | `economysim.facility_class`, `economysim.region` | `FacilityChanged` (+1 for `added` and `built`, -1 for `ruined`; `repaired`, `installed`, `transferred` and `adjusted` change no count) |
 | `economysim.facility.limited` | Counter | `{execution}` | `economysim.facility_class`, `economysim.region`, `economysim.facility_limit` | `FacilityLimited` (`Cut` as `cut`, `Voided` as `voided`) |
 | `economysim.facility.refused` | Counter | `{start}` | `economysim.facility_class`, `economysim.region` | `FacilityLimited` (`Refused`: starts refused whole, one unit per start) |
 | `economysim.facility.pending` | Gauge | `{facility}` | `economysim.facility_class`, `economysim.region` | the snapshot's facility rows, `Pending` (store facilities not installed) |
@@ -1478,9 +1486,11 @@ the owner holds (`spec-storage.md` 15.1; `RemoveStore` keeps it so, 5.4.3), and 
 account of an installed facility is in the facility's `Region` (5.4.3); a store
 facility's owner is not an estate.
 
-15.4. **Format version.** The checkpoint gains a section with the module on, so the
-format version changes with the first release that has the module
-(`spec-checkpoint.md` 9.3), and a fixture of it joins `testdata/checkpoints/`.
+15.4. **Format version.** The checkpoint gains a section (tag 27) with the module on and none with it
+off, so a world with the module off writes the bytes it wrote before (N-318). Nothing has been released,
+so the section is written into format 1 and the format version is not bumped before the first release
+that has a later-stage module (`spec-checkpoint.md` 9.3); the fixtures of `testdata/checkpoints/` do not
+move for this module, and its own restore test builds its world from its overlay.
 
 15.5. **Not state:** the effect tables, the per-tick counters, the events, the
 warnings, and the recipes' `Needs`, `Builds` and `Repairs` (configuration, hashed). The
@@ -1866,7 +1876,7 @@ placeholders (N-015, N-027).
 | FR-CAP-027 | A store facility MUST NOT be transferable; it MUST be ruined (cause `role_changed`) when its owner's role has no base room and (cause `owner_removed`) when its owner is removed. |
 | FR-CAP-028 | P8.3b MUST run, in this order and in ascending ID, the decay, the ruin, the install, the rebuild of the effect tables with the ground clamp, and the report, after P8.3 and before the audit. |
 | FR-CAP-029 | The effect tables MUST be derived from the facility records and the configuration alone, rebuilt in full at P8.3b and at each call that changed a facility, and not saved. |
-| FR-CAP-030 | On the removal of an owner a site, route or ground facility MUST pass to the estate of its region with `FacilityChanged` (kind `transferred`, cause `owner_removed`) at step 2g of the removal, before `AgentBankrupted` and `EstateOpened`, in ascending ID. |
+| FR-CAP-030 | On the removal of an owner a site, route or ground facility MUST pass to the estate of its region with `FacilityChanged` (kind `transferred`, cause `owner_removed`) at step 2g of the removal, before `AgentBankrupted` and `EstateOpened`, in ascending ID; a store facility MUST be ruined at the same step with `FacilityChanged` (kind `ruined`, cause `owner_removed`) and no `StoreChanged` (7.1.1). |
 | FR-CAP-031 | A facility MUST NOT scale with its owner's weight, MUST stay in place when its owner relocates or changes role, and the module MUST register no `region_bound` refusal for a site, route or ground facility. |
 | FR-CAP-032 | The class's `Needs` flag MUST be tested only at the start of a build and at `AddFacilities`, MUST NOT remove or disable a facility, and MUST NOT gate an initial row (warning `facility_gate_closed`). |
 | FR-CAP-033 | The `Work` view MUST carry the agent's own facilities in its region in ascending ID, at most `MaxFacilitiesPerAgent`, and the per-recipe `MaxExecutions` MUST be the `k0` of 4.2.2. |

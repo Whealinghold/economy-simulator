@@ -110,7 +110,8 @@ func (w *World) buildRoutes() {
 			}
 			for m := range modes {
 				ticks, haul, ok := w.travel(RegionID(g), RegionID(to), ModeID(m))
-				v.routes[g] = append(v.routes[g], RouteRow{To: RegionID(to), Mode: ModeID(m), Has: ok && !w.isOutsideNode(RegionID(to)), Ticks: ticks, HaulPerUnit: haul})
+				has := ok && !w.isOutsideNode(RegionID(to))
+				v.routes[g] = append(v.routes[g], RouteRow{To: RegionID(to), Mode: ModeID(m), Has: has, Ticks: ticks, HaulPerUnit: haul, LossBP: w.risk.viewLoss(RegionID(g), RegionID(to), ModeID(m), has), Toll: w.viewToll(RegionID(g), RegionID(to), ModeID(m), has)})
 			}
 		}
 	}
@@ -178,7 +179,7 @@ func (w *World) travel(from, to RegionID, mode ModeID) (ticks, haulPerUnit int64
 		return 0, 0, false
 	}
 	d, ok := w.geo.distance(from, to)
-	f := w.transport.factorOf(from, to, mode)
+	f := w.transport.effective(from, to, mode)
 	md := &w.cfg.Modules.Transport.Modes[mode]
 	if !ok || f == 0 {
 		return 0, 0, false
@@ -236,11 +237,12 @@ func (w *World) Away(agent AgentID) bool {
 }
 
 // RouteLoss returns the expected loss in basis points of a route: 0 with ok true
-// for a route while the risk module is off, and ok false when there is no route
-// (the formula is the risk module's, which replaces the body).
+// for a route while the risk module is off, and ok false when there is no route;
+// with the module on it is the expected loss of the route at the scales in force
+// (spec-risk.md 8.3).
 func (w *World) RouteLoss(from, to RegionID, mode ModeID) (bp int64, ok bool) {
 	_, _, ok = w.travel(from, to, mode)
-	return 0, ok
+	return w.risk.viewLoss(from, to, mode, ok), ok
 }
 
 // factorKey checks that the module is on and the mode and both regions are

@@ -29,12 +29,16 @@ type viewScratch struct {
 	outputs     []RecipeOutput
 	tools       []RecipeTool
 	endowments  []EndowmentView
+	facilities  []FacilityView
+	stores      []StoreCount
 
 	// The copy of the agent's pending directive (D97).
 	dirJob      JobRequest
 	dirIntents  []Intent
 	dirDiscards []Discard
 	dirHold     []CommodityID
+	dirBorrow   CreditRequest
+	dirLend     CreditOffer
 
 	// costQ and costP hold the upkeep rows and their prices for the welfare cost.
 	costQ, costP []int64
@@ -63,7 +67,7 @@ func newViewScratch(cfg *Config, rt *roleTable, rc *recipeTable) *viewScratch {
 		}
 		in, out, tl = max(in, ni), max(out, no), max(tl, nt)
 	}
-	return &viewScratch{
+	sc := &viewScratch{
 		trade:       tradeScratch{rows: make([]tradeRow, 0, com)},
 		commodities: make([]CommodityView, 0, com),
 		recipes:     make([]RecipeView, 0, rec),
@@ -75,13 +79,19 @@ func newViewScratch(cfg *Config, rt *roleTable, rc *recipeTable) *viewScratch {
 		costP:       make([]int64, 0, len(cfg.Commodities)),
 		plan:        TradePlan{Intents: make([]Intent, 0, com)},
 	}
+	if n := storeClassCount(cfg); n > 0 {
+		sc.stores = make([]StoreCount, 0, n)
+	}
+	return sc
 }
 
 // tradePlan returns the empty, reused plan Trade appends to.
 func (sc *viewScratch) tradePlan() *TradePlan {
 	sc.plan.Intents, sc.plan.Discards, sc.plan.WantFunded = sc.plan.Intents[:0], sc.plan.Discards[:0], sc.plan.WantFunded[:0]
-	sc.plan.Shipments = sc.plan.Shipments[:0]
+	sc.plan.Shipments, sc.plan.Cuts, sc.plan.roomDiscarded = sc.plan.Shipments[:0], sc.plan.Cuts[:0], 0
 	sc.plan.Offers, sc.plan.Takes, sc.plan.Notes = sc.plan.Offers[:0], sc.plan.Takes[:0], PlanNotes{}
+	sc.plan.Borrow, sc.plan.Lend = sc.plan.Borrow[:0], sc.plan.Lend[:0]
+	sc.plan.Cover, sc.plan.Store, sc.plan.Offer = sc.plan.Cover[:0], sc.plan.Store[:0], sc.plan.Offer[:0]
 	return &sc.plan
 }
 
@@ -232,11 +242,11 @@ func (sc *viewScratch) appendRecipe(v *AgentView, a *agent, c *viewCtx, id Recip
 	// Untested: the yield, shock and profile bounds of validation keep the
 	// effective yield in range, and an unknown account is refused in fillCore
 	// before this loop, so neither error below is reachable from a built world.
-	e, has, ok := c.yields.effectiveAt(c.shocks, region, id, c.moment.Season, cr.Sited, c.prod.abundance(region, id, false))
+	e, has, ok := c.yields.effectiveAt(c.shocks, region, id, c.moment.Season, cr.Sited, c.prod.abundance(region, id, false), c.prod.techFactor(region, id))
 	if !ok {
 		return fmt.Errorf("fill view of agent %d: effective yield of recipe %d does not fit", a.id, id)
 	}
-	q := startReq{recipe: id, account: a.account, principal: a.id, weight: a.weight, effective: e, hasProfile: has}
+	q := startReq{recipe: id, account: a.account, principal: a.id, weight: a.weight, effective: e, hasProfile: has, exec: a, region: region}
 	if c.prod.res != nil {
 		q.drawCap, q.capped = c.prod.res.viewCap(region, id)
 	}
@@ -337,6 +347,14 @@ func (sc *viewScratch) fillDirective(v *AgentView, a *agent) {
 	if d.Job != nil {
 		sc.dirJob = *d.Job
 		v.Directive.Job = &sc.dirJob
+	}
+	if d.Borrow != nil {
+		sc.dirBorrow = *d.Borrow
+		v.Directive.Borrow = &sc.dirBorrow
+	}
+	if d.Lend != nil {
+		sc.dirLend = *d.Lend
+		v.Directive.Lend = &sc.dirLend
 	}
 }
 

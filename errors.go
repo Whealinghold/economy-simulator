@@ -522,6 +522,274 @@ var (
 var (
 	// ErrEmploymentShape is a role that is both Hireable and an employer, or the
 	// employment module on with no role that has an employer block or with no
-	// Hireable role.
+	// Hireable role (payroll form); in the hire form also a mixed form, an empty
+	// hire list or one off Role.Recipes, and MaxOpen set without Hire.
 	ErrEmploymentShape = errors.New("employment has the wrong shape")
+	// ErrEmployerWeight is an employer role with a group of scale above 1, or
+	// whose households exceed one per agent: an employer has weight 1
+	// (spec-employment.md 3.6, 14.1).
+	ErrEmployerWeight = errors.New("employer role has a weight above 1")
+)
+
+// The sentinels of the polity module (spec-polity.md 9.1). They are root sentinels
+// matched with errors.Is. The module reuses ErrInvalidID, ErrDuplicateID,
+// ErrTooMany, ErrOutOfBounds and ErrUnknownRegion.
+var (
+	// ErrUnknownJurisdiction is a Parent or a membership row that names a
+	// jurisdiction that is not defined.
+	ErrUnknownJurisdiction = errors.New("unknown jurisdiction")
+	// ErrJurisdictionCycle is a parent chain that returns to the jurisdiction it
+	// started from, a self-parent included.
+	ErrJurisdictionCycle = errors.New("jurisdiction parent chain has a cycle")
+	// ErrSeatNotCovered is a Seat that is not a direct member of the jurisdiction or
+	// of one of its descendants.
+	ErrSeatNotCovered = errors.New("seat is not covered by the jurisdiction")
+	// ErrSeatOutsideNode is a Seat that is an outside node of the external module;
+	// it arises only with that module on.
+	ErrSeatOutsideNode = errors.New("seat is an outside node")
+	// ErrStartWithoutSeat is a StartMoney above 0 on a jurisdiction with no seat.
+	ErrStartWithoutSeat = errors.New("start money without a seat")
+)
+
+// The sentinels of the storage module (spec-storage.md 3.6.2, 13.1). They are root
+// sentinels matched with errors.Is; the module reuses ErrDuplicateID,
+// ErrUnknownRole, ErrOutOfBounds, ErrModuleDependency, ErrUnknownAgent and
+// ErrAgentRemoved. ErrNoRoom is the root form of the ledger's refusal, mapped at
+// the call (N-075).
+var (
+	// ErrStoreShape is a store class with both capacities 0 or a capacity outside
+	// 0 to MaxRoom.
+	ErrStoreShape = errors.New("store class has the wrong shape")
+	// ErrRoomShape is a room too small for what a role needs to hold: below one
+	// tick's upkeep, below its start stock or, at construction, below its warm job.
+	ErrRoomShape = errors.New("room is too small for the role")
+	// ErrNotLimited is a store given to a role whose base room is nil: a store on an
+	// unlimited account adds nothing.
+	ErrNotLimited = errors.New("role is not limited")
+	// ErrUnknownStoreClass is a store class that is not configured, named by a role
+	// row, a stores target or a call.
+	ErrUnknownStoreClass = errors.New("unknown store class")
+	// ErrStoreLocked is AddStore of a class whose Needs flag the agent's region lacks.
+	ErrStoreLocked = errors.New("store class is locked in the region")
+	// ErrAgentAway is AddStore for an agent that is away on a self-carried trip or on
+	// a migration journey.
+	ErrAgentAway = errors.New("agent is away")
+	// ErrStoreInUse is RemoveStore of a store that is the installed store of a
+	// facility.
+	ErrStoreInUse = errors.New("store is in use by a facility")
+	// ErrNoRoom is goods that do not fit the free room of a limited account: a
+	// removal that would leave the load above the room, or goods an agent is added
+	// with that do not fit.
+	ErrNoRoom = errors.New("no room")
+)
+
+// The sentinels of the settlements module (spec-settlements.md 9.1). They are root
+// sentinels matched with errors.Is; the module reuses ErrOutOfBounds,
+// ErrInvalidID, ErrDuplicateID, ErrTooMany, ErrUnknownRegion, ErrOutsideNode and
+// ErrModuleDependency.
+var (
+	// ErrUnknownSettlementClass is a region row's Floor naming a class that is not
+	// defined.
+	ErrUnknownSettlementClass = errors.New("unknown settlement class")
+	// ErrUnknownSettlementFlag is a Role.Needs or a StoreClass.Needs naming a flag
+	// that no class carries.
+	ErrUnknownSettlementFlag = errors.New("unknown settlement flag")
+	// ErrUnknownLimit is a Role.Ceiling naming a limit that no class carries.
+	ErrUnknownLimit = errors.New("unknown settlement limit")
+)
+
+// The sentinels of the technology module (spec-technology.md 10.1). They are root
+// sentinels matched with errors.Is; the module reuses ErrUnknownRecipe,
+// ErrDuplicateID, ErrOutOfBounds, ErrTooMany, ErrModuleOff, ErrUnknownRegion and
+// ErrOutsideNode.
+var (
+	// ErrTechShape is a technology field of the wrong shape: no recipe, a cap of 0,
+	// a value that an off mechanism does not use that is not 0, or one an on
+	// mechanism needs that is 0 (spec-technology.md 3.1.2).
+	ErrTechShape = errors.New("technology field has the wrong shape")
+	// ErrTechRecipeOverlap is a recipe in two technology fields.
+	ErrTechRecipeOverlap = errors.New("recipe is in two technology fields")
+	// ErrUnknownTechField is a technology field that is not configured, named by a
+	// call.
+	ErrUnknownTechField = errors.New("unknown technology field")
+)
+
+// The sentinels of the credit module (spec-credit.md 15.1, FR-CRD-010). The module
+// reuses ErrOutOfBounds, ErrModuleDependency, ErrReasonCollision, ErrMissingField,
+// ErrUnknownRole, ErrDuplicateID and ErrModuleOff. The ledger's ErrOpenClaim and
+// ErrTooManyClaims are mapped at the call that raises them, with the module's
+// calls (N-075).
+var (
+	// ErrCreditShape is a CreditTerms with both Lend and Borrow, or with neither: a
+	// role lends or borrows, never both.
+	ErrCreditShape = errors.New("credit block has the wrong shape")
+)
+
+// The sentinels of the insurance module (spec-insurance.md 14.1, FR-INS-010). The
+// module reuses ErrOutOfBounds, ErrModuleDependency, ErrReasonCollision,
+// ErrMissingField, ErrUnknownRole, ErrDuplicateID and ErrModuleOff.
+var (
+	// ErrCoverShape is a CoverTerms with both Underwrite and Insure, or with neither: a
+	// role underwrites or insures, never both.
+	ErrCoverShape = errors.New("cover block has the wrong shape")
+)
+
+// The sentinels of the tenure module (spec-land.md 9.4, 11.1, FR-LND-038). The module
+// reuses ErrModuleDependency, ErrUnknownRegion, ErrUnknownResource, ErrUnknownRole,
+// ErrOutsideNode, ErrDuplicateID, ErrOutOfBounds, ErrReasonCollision, ErrOverflow,
+// ErrModuleOff and ErrTooMany.
+var (
+	// ErrTitleShares is a share outside 1 to 10 000, or titles of one endowment whose
+	// total exceeds 10 000 (spec-land.md 3.1.2).
+	ErrTitleShares = errors.New("title shares are outside their bound")
+	// ErrTitleCap is a holding or a transfer that would give one agent more than
+	// MaxHolderShareBP of an endowment (spec-land.md 6.1.2).
+	ErrTitleCap = errors.New("title would exceed the holder share cap")
+	// ErrNoTitle is a transfer of a share that the sender does not hold.
+	ErrNoTitle = errors.New("sender holds no such title")
+	// ErrNotAHolder is a transfer to or from an agent that cannot hold a title: a
+	// pseudo-agent other than the estate of the endowment's region.
+	ErrNotAHolder = errors.New("agent cannot hold a title")
+)
+
+// The sentinels of the risk module (spec-risk.md 13.1, 9.2). The module reuses
+// ErrModuleDependency, ErrUnknownRegion, ErrUnknownEdge, ErrUnknownMode,
+// ErrUnknownStoreClass, ErrOutsideNode, ErrDuplicateID, ErrOutOfBounds, ErrInStep,
+// ErrWorldFailed and ErrModuleOff.
+var (
+	// ErrRiskShape is a risk row whose StrikeBP or SeverityBP is outside 1 to 10 000.
+	ErrRiskShape = errors.New("risk row has the wrong shape")
+	// ErrUnknownRiskRow is a risk scale that names a key with no row, in a call of
+	// SetRouteRiskScales or SetStoreRiskScales.
+	ErrUnknownRiskRow = errors.New("unknown risk row")
+)
+
+// The sentinels of the infrastructure module (spec-infrastructure.md 13.1,
+// FR-CAP-003, FR-CAP-004), matched with errors.Is (N-075). The module reuses
+// ErrOutOfBounds, ErrDuplicateID, ErrUnknownMode, ErrUnknownResource,
+// ErrUnknownStoreClass, ErrUnknownRegion, ErrUnknownRole, ErrSameRegion,
+// ErrOutsideNode, ErrUnknownEdge, ErrModuleDependency, ErrEligibleHasTool,
+// ErrRecipeNoOutput and ErrOverflow.
+var (
+	// ErrFacilityShape is a facility class with a field its kind does not use or
+	// without one it requires, a clause that does not fit its class, both Builds and
+	// Repairs on a recipe, a Needs class that is not a site or is listed twice, an
+	// output of a Builds or Repairs recipe that is not a discard, or a store row with no
+	// role (spec-infrastructure.md 3.1.2, 4.1.2).
+	ErrFacilityShape = errors.New("facility configuration has the wrong shape")
+	// ErrFacilityNoCost is a recipe with Builds or Repairs and no input: capital is
+	// never free (spec-infrastructure.md 4.1.2 B2).
+	ErrFacilityNoCost = errors.New("build or repair recipe has no input")
+	// ErrFacilityHolder is an initial row whose role has no agent in the region, or a
+	// store row whose role has no base room (spec-infrastructure.md 3.4.2).
+	ErrFacilityHolder = errors.New("initial facilities have no holder")
+	// ErrFacilityCount is initial rows that add up to more than MaxFacilities, or a
+	// round robin that would give an agent more than MaxFacilitiesPerAgent
+	// (spec-infrastructure.md 3.2.3).
+	ErrFacilityCount = errors.New("too many facilities")
+	// ErrUnknownFacilityClass is a recipe clause or an initial row that names a
+	// facility class that is not configured.
+	ErrUnknownFacilityClass = errors.New("unknown facility class")
+	// ErrFacilityCap is an AddFacilities or TransferFacilities call that would give an
+	// owner more than MaxFacilitiesPerAgent or the world more than MaxFacilities
+	// (spec-infrastructure.md 11.1).
+	ErrFacilityCap = errors.New("facility count over the bound")
+	// ErrFacilityLocked is an AddFacilities for a class whose Needs flag the region's
+	// settlement class does not carry (spec-infrastructure.md 8.2).
+	ErrFacilityLocked = errors.New("facility class is locked in the region")
+	// ErrFacilityTarget is an AddFacilities of a ground class on a region with no
+	// endowment of its resource with a capacity above 0.
+	ErrFacilityTarget = errors.New("facility has no target")
+	// ErrFacilityRegion is an AddFacilities of a store class whose owner's account is
+	// not in the region (spec-infrastructure.md 5.4.3).
+	ErrFacilityRegion = errors.New("owner of a store facility is not in its region")
+	// ErrFacilityOwner is an owner that is a pseudo-agent other than the estate of the
+	// facility's region (an estate owner of a store facility is ErrFacilityShape).
+	ErrFacilityOwner = errors.New("invalid facility owner")
+	// ErrFacilityNotTransferable is a TransferFacilities of a store facility
+	// (spec-infrastructure.md 5.4.4).
+	ErrFacilityNotTransferable = errors.New("store facility is not transferable")
+	// ErrUnknownFacility is a call that names a facility that does not exist.
+	ErrUnknownFacility = errors.New("unknown facility")
+)
+
+// The sentinels of the institutions module (spec-institutions.md 10.1, 7.1.1). They
+// are root sentinels matched with errors.Is; the module reuses ErrInvalidID,
+// ErrDuplicateID, ErrTooMany, ErrModuleDependency, ErrUnknownRole, ErrUnknownRegion,
+// ErrUnknownJurisdiction, ErrUnknownRecipe, ErrUnknownCommodity,
+// ErrUnknownSettlementFlag, ErrOutsideNode, ErrOutOfBounds and ErrModuleOff.
+var (
+	// ErrUnknownBody is a right's Body that names no body.
+	ErrUnknownBody = errors.New("unknown body")
+	// ErrBodyShape is a body with no role, or with no region in its scope (no
+	// Regions and no covering Jurisdictions).
+	ErrBodyShape = errors.New("body has the wrong shape")
+	// ErrBodyOverlap is a (role, region) that is in the scope of two bodies.
+	ErrBodyOverlap = errors.New("role and region are in two bodies")
+	// ErrRightShape is a right of the wrong shape: an activity outside the four, a
+	// subject of the wrong kind for the activity, both or neither of Region and
+	// Jurisdiction, or a Who other than principal on an activity other than produce.
+	ErrRightShape = errors.New("right has the wrong shape")
+	// ErrControlShape is a control or rate limit of the wrong shape: both or neither
+	// of Region and Jurisdiction, a FloorBP above a CapBP when both are set.
+	ErrControlShape = errors.New("control has the wrong shape")
+	// ErrUnknownControl is a control or rate limit that is not configured, named by a
+	// call (spec-institutions.md 7.1.1).
+	ErrUnknownControl = errors.New("unknown control")
+	// ErrUnknownRight is a right that is not configured, named by a call
+	// (spec-institutions.md 7.1.1).
+	ErrUnknownRight = errors.New("unknown right")
+)
+
+// The sentinels of the fiscal module (spec-fiscal.md 15.1, FR-FIS-012). They are root
+// sentinels matched with errors.Is (N-075). The module reuses ErrModuleDependency,
+// ErrTooMany, ErrInvalidID, ErrDuplicateID, ErrReasonCollision,
+// ErrUnknownJurisdiction, ErrUnknownRole, ErrUnknownRegion, ErrUnknownCommodity,
+// ErrUnknownMode, ErrUnknownSeason, ErrOutOfBounds, ErrUnknownFlow and ErrModuleOff.
+var (
+	// ErrNotGoverned is an Authority, or a target treasury, with no seat: a grouping
+	// jurisdiction has no treasury.
+	ErrNotGoverned = errors.New("jurisdiction is not governed")
+	// ErrNotCovered is a Region the authority does not cover, or a target treasury that
+	// is not a proper descendant of the authority.
+	ErrNotCovered = errors.New("region or treasury is not covered by the authority")
+	// ErrFiscalShape is a fiscal flow of the wrong shape: a wrong combination of its
+	// fields (spec-fiscal.md 15.1).
+	ErrFiscalShape = errors.New("fiscal flow has the wrong shape")
+)
+
+// The sentinels of the policy module (spec-policy.md 11.1). They are root sentinels
+// matched with errors.Is (N-075). The module reuses ErrModuleDependency, ErrTooMany,
+// ErrInvalidID, ErrDuplicateID, ErrUnknownJurisdiction, ErrUnknownFlow,
+// ErrUnknownEdge, ErrUnknownRegion, ErrUnknownMode, ErrUnknownCommodity,
+// ErrOutOfBounds, ErrNotGoverned, ErrNotDirected, ErrNilExtension and ErrModuleOff.
+var (
+	// ErrPolicyShape is a policy actor, lever, schedule or reaction of the wrong
+	// shape: a wrong combination of its fields; the rule names which (spec-policy.md
+	// 11.1).
+	ErrPolicyShape = errors.New("policy actor has the wrong shape")
+	// ErrLeverNotInReach is a lever whose key is outside the reach of the actor's
+	// jurisdiction (spec-policy.md 3.5).
+	ErrLeverNotInReach = errors.New("lever key is outside the reach of the jurisdiction")
+	// ErrLeverShared is a key held by levers of two actors, after the expansion of every
+	// Against (spec-policy.md 3.5.2).
+	ErrLeverShared = errors.New("lever key is held by two actors")
+	// ErrUnknownPolicy is a Policy name that is neither built in nor registered with
+	// WithPolicy; NewWorld reports it after Validate succeeds (spec-policy.md 4.5.1).
+	ErrUnknownPolicy = errors.New("unknown policy")
+	// ErrUnknownActor is a call that names an ActorID that is not an actor
+	// (spec-policy.md 9.1.2).
+	ErrUnknownActor = errors.New("unknown policy actor")
+	// ErrUnknownLever is a call that names a LeverID that is not a lever of the actor
+	// (spec-policy.md 9.1.2).
+	ErrUnknownLever = errors.New("unknown policy lever")
+)
+
+// The sentinels of the saving module (spec-saving-and-investment.md 11.1). They are root
+// sentinels matched with errors.Is (N-075). The module reuses ErrOutOfBounds,
+// ErrModuleDependency, ErrUnknownFacilityClass and ErrDuplicateID.
+var (
+	// ErrNotSaver is the query Saving for an agent whose role has no Saver block
+	// (spec-saving-and-investment.md 7.3).
+	ErrNotSaver = errors.New("agent's role has no saver block")
 )

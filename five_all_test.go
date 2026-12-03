@@ -173,10 +173,10 @@ func TestGolden_FivePositions(t *testing.T) {
 	fiveOff.goldenPositions(t, 22)
 }
 
-// allPosLines is the number of positions that run per tick with every module on: the 22 of
-// the off set and the 20 of the modules (the hash of a 5 000-household state is slow, so the
+// allPosLines is the number of positions that run per tick with every module on, Stage 3 included: the 22 of
+// the off set and the 44 of the modules (the hash of a 5 000-household state is slow, so the
 // positions golden of these two worlds covers fiveSizedPosTicks ticks, not posTicks).
-const allPosLines = 42
+const allPosLines = 66
 
 // TestGolden_AllOn verifies the all-on golden: the all-on pack of allLayers, seed 1, 400
 // ticks, as a Step loop with the recorder and WithAudit, against testdata/golden/all/all.txt.

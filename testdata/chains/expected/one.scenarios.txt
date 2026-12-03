@@ -78,6 +78,56 @@ check price within belief bounds (FR-STB-008): 10/10 pass
 
 
 
+## S06 one+imbalance-cook notool seeds 1-10, 1095 ticks
+measure Warns no places open: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure cook share at end (balanced 2267) bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure cook share swing over the last 730 ticks bp: 1=7854 2=6037 3=6217 4=4905 5=5308 6=7697 7=4930 8=5028 9=7703 10=6250 | median=6127 n=10
+measure households at end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure observed premium of the cook bp (check A reports, the band 14100 to 19300): 1=absent 2=absent 3=absent 4=absent 5=absent 6=absent 7=absent 8=absent 9=absent 10=absent
+measure trainees at the end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships completed: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships ended without completing: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships started: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+check no traineeship without the overlay: 10/10 pass
+
+## S06 one+imbalance-cook notool+skill seeds 1-10, 1095 ticks
+measure Warns no places open: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure cook share at end (balanced 2267) bp: 1=absent 2=absent 3=0 4=absent 5=0 6=absent 7=absent 8=absent 9=0 10=0 | median=0 n=4
+measure cook share swing over the last 730 ticks bp: 3=0 5=0 9=0 10=0 | median=0 n=4
+measure households at end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure observed premium of the cook bp (check A reports, the band 14100 to 19300): 1=absent 2=absent 3=absent 4=absent 5=absent 6=absent 7=absent 8=absent 9=absent 10=absent
+measure trainees at the end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships completed: 1=239 2=273 3=240 4=254 5=227 6=194 7=214 8=200 9=223 10=223 | median=225 n=10
+measure traineeships ended without completing: 1=508 2=529 3=410 4=604 5=417 6=194 7=377 8=321 9=421 10=471 | median=419 n=10
+measure traineeships started: 1=747 2=802 3=650 4=858 5=644 6=388 7=591 8=521 9=644 10=694 | median=647 n=10
+check every start is completed, ended or still in training: 10/10 pass
+check places are filled: 10/10 pass
+
+## S06 one+imbalance-cook tool seeds 1-10, 1095 ticks
+measure Warns no places open: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure cook share at end (balanced 2267) bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure cook share swing over the last 730 ticks bp: 1=7235 2=6153 3=7878 4=4365 5=5760 6=3908 7=8846 8=2574 9=7236 10=7155 | median=6654 n=10
+measure households at end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure observed premium of the cook bp (check A reports, the band 14100 to 19300): 1=absent 2=absent 3=absent 4=absent 5=absent 6=absent 7=absent 8=absent 9=absent 10=absent
+measure trainees at the end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships completed: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships ended without completing: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships started: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+check no traineeship without the overlay: 10/10 pass
+
+## S06 one+imbalance-cook tool+skill seeds 1-10, 1095 ticks
+measure Warns no places open: 1=0 2=0 3=0 4=0 5=5 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure cook share at end (balanced 2267) bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure cook share swing over the last 730 ticks bp: 1=6819 2=5735 3=4385 4=4821 5=5564 6=8276 7=4375 8=4927 9=4951 10=3757 | median=4939 n=10
+measure households at end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure observed premium of the cook bp (check A reports, the band 14100 to 19300): 1=absent 2=absent 3=absent 4=absent 5=absent 6=absent 7=absent 8=absent 9=absent 10=absent
+measure trainees at the end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure traineeships completed: 1=328 2=411 3=399 4=344 5=327 6=357 7=387 8=423 9=404 10=388 | median=388 n=10
+measure traineeships ended without completing: 1=254 2=155 3=285 4=410 5=199 6=405 7=417 8=493 9=328 10=407 | median=366 n=10
+measure traineeships started: 1=582 2=566 3=684 4=754 5=526 6=762 7=804 8=916 9=732 10=795 | median=743 n=10
+check every start is completed, ended or still in training: 10/10 pass
+check places are filled: 10/10 pass
+
 ## S07 one+glut-prepared seeds 1-10, 400 ticks, cost_floor 10000/9000/7000/5000
 measure floor 10000 households at end: 1=190 2=245 3=249 4=236 5=195 6=197 7=185 8=206 9=215 10=181 | median=202 n=10
 measure floor 10000 longest freeze, prepared: 1=1 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
@@ -184,12 +234,208 @@ measure households at end scale 10: 1=160 | median=160 n=1
 measure households at end scale 4: 1=413 | median=413 n=1
 measure largest absolute gap bp: 1=15955 | median=15955 n=1
 
+## S135 one+fiscal buffer store under a held shortfall, 200 ticks seeds 1-10
+measure highest stock: 1=293 2=255 3=296 4=298 5=295 6=298 7=297 8=295 9=320 10=298 | median=296 n=10
+measure treasury money end: 1=38432 2=33460 3=18703 4=39949 5=42114 6=22387 7=36984 8=31422 9=15047 10=41977 | median=35222 n=10
+measure units bought: 1=297 2=295 3=556 4=298 5=295 6=558 7=317 8=455 9=616 10=298 | median=308 n=10
+measure units paid in kind: 1=50 2=50 3=50 4=50 5=50 6=50 7=50 8=50 9=50 10=50 | median=50 n=10
+measure units sold: 1=227 2=205 3=226 4=248 5=245 6=248 7=227 8=265 9=226 10=248 | median=236 n=10
+measure units spoiled: 1=20 2=40 3=20 4=0 5=0 6=0 7=20 8=20 9=20 10=0 | median=20 n=10
+check money = start - bought + sold: 10/10 pass
+check never traded with itself: 10/10 pass
+check stock + spoiled = bought - sold - paid in kind, spoiled >= 0: 10/10 pass
+check stock never above the hold: 10/10 pass
+check treasury money never negative: 10/10 pass
+
+## S142 one+saving without a block equals off, 100 ticks seeds 1-3
+measure events: 1=319235 2=322207 3=329435 | median=322207 n=3
+check no SavingPlanned with no block: 3/3 pass
+check the events are equal: 3/3 pass
+check the snapshots are equal: 3/3 pass
+
+## S143 one+saving the grower's buffer by share, 200 ticks seeds 1-10
+measure share 0: buffer, summed over the events: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure share 0: unfed household samples: 1=1330 2=1496 3=1432 4=1571 5=944 6=1257 7=1275 8=1369 9=1265 10=1370 | median=1350 n=10
+measure share 10000: buffer, summed over the events: 1=920447752 2=927314889 3=904441727 4=915101936 5=896127422 6=909565706 7=946720089 8=942922668 9=946038878 10=935761112 | median=923881320 n=10
+measure share 10000: unfed household samples: 1=1345 2=1324 3=1186 4=1514 5=1002 6=1325 7=1288 8=1574 9=1293 10=1356 | median=1324 n=10
+measure share 20000: buffer, summed over the events: 1=1016090607 2=1014240712 3=985337856 4=992050009 5=999974808 6=997309564 7=1029868321 8=1000722154 9=1021152365 10=957683511 | median=1000348481 n=10
+measure share 20000: unfed household samples: 1=1358 2=1183 3=1353 4=1515 5=1031 6=891 7=1387 8=1514 9=1261 10=1327 | median=1340 n=10
+check share 0: the buffer exists exactly when the share is above 0: 10/10 pass
+check share 10000: the buffer exists exactly when the share is above 0: 10/10 pass
+check share 20000: the buffer exists exactly when the share is above 0: 10/10 pass
+
+## S144 one+saving build and repair by spread, band and gate, 200 ticks seeds 1-10
+measure spread 0 band 0 gate 5000: built: 1=161 2=161 3=171 4=157 5=151 6=158 7=159 8=166 9=155 10=160 | median=160 n=10
+measure spread 0 band 0 gate 5000: no return household-ticks: 1=28063 2=28948 3=29560 4=27174 5=28322 6=28009 7=28930 8=29357 9=27907 10=27025 | median=28192 n=10
+measure spread 0 band 0 gate 5000: repaired: 1=53 2=55 3=49 4=51 5=67 6=51 7=52 8=50 9=53 10=47 | median=52 n=10
+measure spread 0 band 0 gate 5000: unreachable household-ticks: 1=72 2=106 3=104 4=4 5=15 6=35 7=0 8=156 9=106 10=0 | median=54 n=10
+measure spread 0 band 2000 gate 5000: built: 1=153 2=162 3=166 4=158 5=151 6=158 7=166 8=166 9=156 10=160 | median=159 n=10
+measure spread 0 band 2000 gate 5000: no return household-ticks: 1=27074 2=29270 3=29191 4=27406 5=28530 6=28569 7=29134 8=29357 9=27772 10=27025 | median=28550 n=10
+measure spread 0 band 2000 gate 5000: repaired: 1=53 2=55 3=50 4=51 5=66 6=51 7=52 8=50 9=52 10=47 | median=52 n=10
+measure spread 0 band 2000 gate 5000: unreachable household-ticks: 1=49 2=106 3=120 4=7 5=10 6=34 7=0 8=156 9=134 10=0 | median=42 n=10
+measure spread 40000 band 0 gate 5000: built: 1=161 2=161 3=172 4=160 5=151 6=158 7=161 8=162 9=160 10=167 | median=161 n=10
+measure spread 40000 band 0 gate 5000: no return household-ticks: 1=27572 2=29170 3=29225 4=27425 5=28568 6=28991 7=28135 8=28582 9=28156 10=28277 | median=28422 n=10
+measure spread 40000 band 0 gate 5000: repaired: 1=55 2=55 3=49 4=50 5=68 6=51 7=52 8=49 9=54 10=51 | median=52 n=10
+measure spread 40000 band 0 gate 5000: unreachable household-ticks: 1=64 2=100 3=81 4=7 5=28 6=53 7=0 8=81 9=134 10=4 | median=58 n=10
+measure spread 40000 band 2000 gate 0: built: 1=162 2=161 3=171 4=159 5=157 6=158 7=168 8=167 9=155 10=159 | median=160 n=10
+measure spread 40000 band 2000 gate 0: no return household-ticks: 1=27860 2=29561 3=29254 4=26496 5=28491 6=28562 7=29308 8=28898 9=28109 10=28135 | median=28526 n=10
+measure spread 40000 band 2000 gate 0: repaired: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure spread 40000 band 2000 gate 0: unreachable household-ticks: 1=7 2=115 3=71 4=4 5=52 6=73 7=0 8=36 9=64 10=4 | median=44 n=10
+measure spread 40000 band 2000 gate 5000: built: 1=161 2=161 3=167 4=158 5=165 6=159 7=163 8=159 9=158 10=160 | median=160 n=10
+measure spread 40000 band 2000 gate 5000: no return household-ticks: 1=27937 2=29475 3=29285 4=27369 5=28333 6=28047 7=29317 8=28679 9=27621 10=28031 | median=28190 n=10
+measure spread 40000 band 2000 gate 5000: repaired: 1=55 2=55 3=48 4=49 5=64 6=50 7=53 8=49 9=52 10=52 | median=52 n=10
+measure spread 40000 band 2000 gate 5000: unreachable household-ticks: 1=64 2=104 3=84 4=0 5=44 6=62 7=0 8=0 9=135 10=4 | median=53 n=10
+measure spread 5000 band 2000 gate 5000: built: 1=158 2=161 3=171 4=157 5=151 6=158 7=160 8=166 9=155 10=160 | median=159 n=10
+measure spread 5000 band 2000 gate 5000: no return household-ticks: 1=27816 2=28948 3=29560 4=27174 5=28530 6=28009 7=29220 8=29357 9=27907 10=27025 | median=28270 n=10
+measure spread 5000 band 2000 gate 5000: repaired: 1=54 2=55 3=49 4=51 5=66 6=51 7=52 8=50 9=53 10=47 | median=52 n=10
+measure spread 5000 band 2000 gate 5000: unreachable household-ticks: 1=72 2=106 3=104 4=4 5=10 6=35 7=0 8=156 9=106 10=0 | median=54 n=10
+check spread 0 band 0 gate 5000: no facility is built without a build request: 10/10 pass
+check spread 0 band 2000 gate 5000: no facility is built without a build request: 10/10 pass
+check spread 40000 band 0 gate 5000: no facility is built without a build request: 10/10 pass
+check spread 40000 band 2000 gate 0: a gate of 0 never repairs: 10/10 pass
+check spread 40000 band 2000 gate 0: no facility is built without a build request: 10/10 pass
+check spread 40000 band 2000 gate 5000: no facility is built without a build request: 10/10 pass
+check spread 5000 band 2000 gate 5000: no facility is built without a build request: 10/10 pass
+
+## S145 one+saving the outlay of a build, 200 ticks seeds 1-10
+measure inputs 20000: built: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure inputs 20000: no return household-ticks: 1=28176 2=29042 3=29491 4=29261 5=27309 6=28716 7=29480 8=29583 9=30231 10=29407 | median=29334 n=10
+measure inputs 20000: saving household-ticks: 1=29 2=38 3=37 4=33 5=37 6=22 7=38 8=45 9=37 10=17 | median=37 n=10
+measure inputs 20000: unreachable household-ticks: 1=0 2=17 3=0 4=0 5=1 6=9 7=18 8=0 9=0 10=1 | median=0 n=10
+measure inputs 2: built: 1=161 2=161 3=167 4=158 5=165 6=159 7=163 8=159 9=158 10=160 | median=160 n=10
+measure inputs 2: no return household-ticks: 1=27937 2=29475 3=29285 4=27369 5=28333 6=28047 7=29317 8=28679 9=27621 10=28031 | median=28190 n=10
+measure inputs 2: saving household-ticks: 1=436 2=399 3=422 4=395 5=426 6=390 7=420 8=395 9=407 10=403 | median=405 n=10
+measure inputs 2: unreachable household-ticks: 1=64 2=104 3=84 4=0 5=44 6=62 7=0 8=0 9=135 10=4 | median=53 n=10
+measure inputs 400: built: 1=158 2=146 3=150 4=152 5=138 6=151 7=153 8=144 9=145 10=152 | median=150 n=10
+measure inputs 400: no return household-ticks: 1=25193 2=24422 3=25547 4=25902 5=24808 6=26087 7=24106 8=25903 9=24942 10=24682 | median=25068 n=10
+measure inputs 400: saving household-ticks: 1=647 2=566 3=599 4=627 5=603 6=585 7=616 8=571 9=578 10=579 | median=592 n=10
+measure inputs 400: unreachable household-ticks: 1=1248 2=1056 3=1313 4=1442 5=1126 6=1163 7=1207 8=1100 9=1282 10=940 | median=1185 n=10
+check inputs 20000: no facility is built without a build request: 10/10 pass
+check inputs 2: no facility is built without a build request: 10/10 pass
+check inputs 400: no facility is built without a build request: 10/10 pass
+
+## S146 one+saving a surplus with no outlet, a project and a charge, 200 ticks seeds 1-5
+measure a holding charge: built: 1=158 2=155 3=154 4=154 5=150 | median=154 n=5
+measure a holding charge: idle money, sampled: 1=177375418 2=175567540 3=177882063 4=174237862 5=172226449 | median=175567540 n=5
+measure a project: built: 1=372 2=377 3=381 4=376 5=380 | median=377 n=5
+measure a project: idle money, sampled: 1=187072026 2=186969334 3=187219438 4=183608010 5=186945483 | median=186969334 n=5
+measure no outlet: built: 1=161 2=169 3=168 4=163 5=153 | median=163 n=5
+measure no outlet: idle money, sampled: 1=185315444 2=183958960 3=186737924 4=183496611 5=178739354 | median=183958960 n=5
+check a holding charge: the idle money is not negative: 5/5 pass
+check a project: the idle money is not negative: 5/5 pass
+check no outlet: the idle money is not negative: 5/5 pass
+
+## S147 one+saving checkpoint mid-build, 30 ticks after seeds 1-3
+measure boundary tick: 1=161 2=172 3=168 | median=168 n=3
+measure households building at the boundary: 1=4 2=1 3=2 | median=2 n=3
+check a job is in progress at the boundary: 3/3 pass
+check the restored queries equal the original's: 3/3 pass
+check the run makes a build request: 3/3 pass
+check the snapshots and queries agree for 30 ticks: 3/3 pass
+
+## S149 one+population+resources+technology learning, 365 ticks seeds 1-10
+measure TechnologyAdvanced events: 1=26 2=27 3=24 4=28 5=26 6=21 7=26 8=30 9=25 10=23 | median=26 n=10
+measure experience of the first cell at end: 1=126 2=123 3=129 4=135 5=120 6=107 7=120 8=117 9=132 10=116 | median=122 n=10
+measure gain added by catch-up bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by discoveries bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by learning bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure gain added by the trend bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain of the first cell at end bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure households at end: 1=122 2=102 3=95 4=98 5=101 6=112 7=97 8=83 9=80 10=108 | median=100 n=10
+check only learning accrues: 10/10 pass
+check the gains of each cell chain, never fall and stay within the cap: 10/10 pass
+
+## S151 one+population+resources cap 1000, 365 ticks seeds 1-10
+measure TechnologyAdvanced events: 1=26 2=27 3=24 4=28 5=26 6=21 7=26 8=30 9=25 10=23 | median=26 n=10
+measure experience of the first cell at end: 1=126 2=123 3=129 4=135 5=120 6=107 7=120 8=117 9=132 10=116 | median=122 n=10
+measure gain added by catch-up bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by discoveries bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by learning bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure gain added by the trend bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain of the first cell at end bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure households at end: 1=122 2=102 3=95 4=98 5=101 6=112 7=97 8=83 9=80 10=108 | median=100 n=10
+measure stock of the first endowment at end: 1=369 2=373 3=381 4=368 5=373 6=373 7=377 8=374 9=368 10=376 | median=373 n=10
+check the gain stays within the cap of the variant: 10/10 pass
+check the gains of each cell chain, never fall and stay within the cap: 10/10 pass
+
+## S151 one+population+resources cap 9000, 365 ticks seeds 1-10
+measure TechnologyAdvanced events: 1=26 2=27 3=24 4=28 5=26 6=21 7=26 8=30 9=25 10=23 | median=26 n=10
+measure experience of the first cell at end: 1=126 2=123 3=129 4=135 5=120 6=107 7=120 8=117 9=132 10=116 | median=122 n=10
+measure gain added by catch-up bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by discoveries bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by learning bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure gain added by the trend bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain of the first cell at end bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure households at end: 1=122 2=102 3=95 4=98 5=101 6=112 7=97 8=83 9=80 10=108 | median=100 n=10
+measure stock of the first endowment at end: 1=369 2=373 3=381 4=368 5=373 6=373 7=377 8=374 9=368 10=376 | median=373 n=10
+check the gain stays within the cap of the variant: 10/10 pass
+check the gains of each cell chain, never fall and stay within the cap: 10/10 pass
+
+## S152 one+technology work floor default, 365 ticks seeds 1-10
+measure TechnologyAdvanced events: 1=26 2=27 3=24 4=28 5=26 6=21 7=26 8=30 9=25 10=23 | median=26 n=10
+measure experience of the first cell at end: 1=126 2=123 3=129 4=135 5=120 6=107 7=120 8=117 9=132 10=116 | median=122 n=10
+measure gain added by catch-up bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by discoveries bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by learning bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure gain added by the trend bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain of the first cell at end bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure households at end: 1=122 2=102 3=95 4=98 5=101 6=112 7=97 8=83 9=80 10=108 | median=100 n=10
+check the gains of each cell chain, never fall and stay within the cap: 10/10 pass
+
+## S152 one+technology work floor zero, 365 ticks seeds 1-10
+measure TechnologyAdvanced events: 1=26 2=23 3=22 4=25 5=23 6=28 7=28 8=29 9=27 10=24 | median=26 n=10
+measure experience of the first cell at end: 1=120 2=116 3=121 4=123 5=122 6=120 7=119 8=119 9=117 10=116 | median=120 n=10
+measure gain added by catch-up bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by discoveries bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by learning bp: 1=42 2=41 3=42 4=43 5=42 6=42 7=41 8=41 9=41 10=41 | median=42 n=10
+measure gain added by the trend bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain of the first cell at end bp: 1=42 2=41 3=42 4=43 5=42 6=42 7=41 8=41 9=41 10=41 | median=42 n=10
+measure households at end: 1=94 2=92 3=80 4=77 5=81 6=100 7=87 8=87 9=112 10=85 | median=87 n=10
+check the gains of each cell chain, never fall and stay within the cap: 10/10 pass
+
+## S154 one+technology the call, 230 ticks seeds 1-10
+measure TechnologyAdvanced events: 1=26 2=27 3=24 4=28 5=26 6=21 7=26 8=30 9=25 10=23 | median=26 n=10
+measure bp lost to the bounds over the three calls: 1=700 2=700 3=700 4=700 5=700 6=700 7=700 8=700 9=700 10=700 | median=700 n=10
+measure experience of the first cell at end: 1=126 2=123 3=129 4=135 5=120 6=107 7=120 8=117 9=132 10=116 | median=122 n=10
+measure gain added by catch-up bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by discoveries bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain added by learning bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure gain added by the trend bp: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure gain of the first cell at end bp: 1=43 2=43 3=44 4=46 5=42 6=38 7=42 8=41 9=45 10=41 | median=42 n=10
+measure households at end: 1=143 2=138 3=130 4=138 5=135 6=136 7=142 8=139 9=145 10=136 | median=138 n=10
+check advances after the three calls are 800, 300 and 0: 10/10 pass
+check the cut of the last call is lost: 10/10 pass
+check the gain follows the advance at once: 10/10 pass
+check the gains of each cell chain, never fall and stay within the cap: 10/10 pass
+
 ## S16 one+overhang seeds 1-10, 1095 ticks
 measure households at end: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
 measure staple belief outcomes mostly at a bound, share bp of last year: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
 measure staple price at a bound, share bp of last year: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
 check market series in tick order: 10/10 pass
 check price within belief bounds (FR-STB-008): 10/10 pass
+
+## S160 one-store neutrality with no block, accounting with blocks, 400 ticks seeds 1-10
+measure due: 1=3544 2=4410 3=2674 4=9441 5=7771 6=790 7=6505 8=2040 9=6117 10=10137 | median=5264 n=10
+measure paid: 1=3544 2=4410 3=2674 4=9441 5=7771 6=790 7=6505 8=2040 9=6117 10=10137 | median=5264 n=10
+measure policies formed: 1=33605 2=34950 3=33976 4=34163 5=34018 6=31820 7=32833 8=34434 9=31534 10=33243 | median=33790 n=10
+measure premiums: 1=1225213 2=1226353 3=1222575 4=1240566 5=1240426 6=1155843 7=1179148 8=1255860 9=1162231 10=1202269 | median=1223894 n=10
+check the module on with no block equals the module off: 10/10 pass
+check the totals equal the events and every due adds up, every tick: 10/10 pass
+
+## S164 one-store a price spike, value cap 100000, 80 ticks seeds 1-10
+measure due: 1=6635 2=16236 3=0 4=0 5=0 6=19938 7=7784 8=29767 9=8344 10=7942 | median=7863 n=10
+measure premiums: 1=974261 2=1109622 3=701774 4=662943 5=779463 6=1052187 7=953103 8=1147849 9=1179453 10=1139941 | median=1013224 n=10
+measure sum insured: 1=974394622 2=1109168522 3=701506856 4=662837252 5=779490131 6=1052173245 7=952700336 8=1147449093 9=1179458912 10=1140248519 | median=1013283934 n=10
+measure units valued at the cap: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+check the books add up every tick: 10/10 pass
+
+## S164 one-store a price spike, value cap 20000, 80 ticks seeds 1-10
+measure due: 1=13901 2=23590 3=0 4=0 5=0 6=13884 7=19803 8=46175 9=9715 10=8234 | median=11800 n=10
+measure premiums: 1=958176 2=1112296 3=712338 4=703739 5=786575 6=1041358 7=963827 8=1134431 9=1124962 10=1107415 | median=1002592 n=10
+measure sum insured: 1=958032088 2=1112300972 3=712293975 4=703827538 5=786639213 6=1041361477 7=963565313 8=1134474543 9=1124980970 10=1107613767 | median=1002463395 n=10
+measure units valued at the cap: 1=4446763 2=4434965 3=6350046 4=6217117 5=6314438 6=4961212 7=4491965 8=4988543 9=4722605 10=4083590 | median=4841908 n=10
+check the books add up every tick: 10/10 pass
 
 
 
@@ -244,3 +490,54 @@ check no ledger reason beyond the module off: 2/2 pass
 measure households entered the mode: 1=1009 2=953 | median=981 n=2
 check households enter the mode: 2/2 pass
 check no ledger reason beyond the module off: 2/2 pass
+
+## S91 one+storage limited households and producers, 400 ticks seeds 1-10
+measure bids cut for room: 1=5 2=0 3=0 4=0 5=0 6=0 7=3 8=0 9=0 10=0 | median=0 n=10
+measure bids rejected for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure households at end, module off: 1=192 2=180 3=299 4=196 5=146 6=181 7=153 8=165 9=184 10=146 | median=180 n=10
+measure households at end, module on: 1=200 2=195 3=191 4=196 5=212 6=206 7=204 8=219 9=202 10=196 | median=201 n=10
+measure starts cut for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure starts refused for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=2 10=0 | median=0 n=10
+measure units discarded for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+check the load of every role is within its room after every tick: 10/10 pass
+
+## S92 one+storage a buffer store owner fills and releases, 200 ticks seeds 1-10
+measure most staple held: 1=1176 2=1184 3=1188 4=1174 5=1172 6=1168 7=1176 8=1166 9=1168 10=1180 | median=1175 n=10
+measure orders of the owner rejected for room: 1=97 2=96 3=96 4=97 5=97 6=97 7=97 8=96 9=97 10=97 | median=97 n=10
+measure room of the owner (mass): 1=1200 2=1200 3=1200 4=1200 5=1200 6=1200 7=1200 8=1200 9=1200 10=1200 | median=1200 n=10
+check the load of the owner is within its room at every tick: 10/10 pass
+
+## S92 one+storage goods spoil on their own clock, 20 ticks seeds 1-10
+check a commodity of the start stock spoiled away: 10/10 pass
+check the holdings with and without the module are equal every tick: 10/10 pass
+
+## S93 one+storage producer glut without the barn, 400 ticks seeds 1-10
+measure bids cut for room: 1=0 2=3 3=0 4=0 5=4 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure bids rejected for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure households at end, barn: 1=200 2=195 3=191 4=196 5=212 6=206 7=204 8=219 9=202 10=196 | median=201 n=10
+measure households at end, no barn: 1=198 2=171 3=341 4=199 5=207 6=213 7=204 8=217 9=195 10=191 | median=202 n=10
+measure starts cut for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure starts refused for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure units discarded for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+check the load of every role is within its room after every tick: 10/10 pass
+
+## S95 one+storage levy on the barn, exempt above every balance, 200 ticks seeds 1-10
+measure households at end: 1=370 2=322 3=311 4=363 5=372 6=362 7=348 8=348 9=343 10=300 | median=348 n=10
+measure levy collected: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+check the flow collects exactly when its exemption leaves a balance above it: 10/10 pass
+
+## S95 one+storage levy on the barn, no exemption, 200 ticks seeds 1-10
+measure households at end: 1=354 2=314 3=380 4=352 5=307 6=330 7=308 8=343 9=340 10=360 | median=342 n=10
+measure levy collected: 1=209318 2=204282 3=200320 4=204589 5=207507 6=213680 7=212644 8=213225 9=202923 10=205792 | median=206650 n=10
+check the flow collects exactly when its exemption leaves a balance above it: 10/10 pass
+
+## S96 one+storage cut of the room by reductions and role changes, 400 ticks seeds 1-10
+measure bids cut for room: 1=0 2=0 3=0 4=0 5=0 6=5 7=0 8=0 9=0 10=0 | median=0 n=10
+measure bids rejected for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure completions that disposed of part of their output: 1=474 2=467 3=588 4=594 5=505 6=538 7=443 8=480 9=452 10=463 | median=477 n=10
+measure goods lots moved to the estate by role changes: 1=560 2=536 3=550 4=570 5=545 6=611 7=493 8=555 9=530 10=546 | median=548 n=10
+measure role changes: 1=657 2=681 3=787 4=675 5=645 6=742 7=604 8=654 9=730 10=703 | median=678 n=10
+measure starts cut for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure starts refused for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+measure units discarded for room: 1=0 2=0 3=0 4=0 5=0 6=0 7=0 8=0 9=0 10=0 | median=0 n=10
+check the load of every role is within its room after every tick: 10/10 pass

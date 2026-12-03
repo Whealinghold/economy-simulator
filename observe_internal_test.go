@@ -244,11 +244,21 @@ func noError(f func(*World)) func(*World) error {
 // keeps it complete.
 var stepSites = []site{
 	{"P0.2", noError((*World).p02)},
+	{"P0.3a", noError(func(w *World) {
+		if w.policy != nil {
+			w.p03aPolicy()
+		}
+	})},
 	{"P1.1", (*World).p11Moment},
 	{"P1.2", noError((*World).p12Anchors)},
 	{"P1.3", noError(func(w *World) {
 		if w.transport != nil {
 			w.p13Arrivals()
+		}
+	})},
+	{"P1.3a", noError(func(w *World) {
+		if w.insurance != nil {
+			w.p13aSettleRoutes()
 		}
 	})},
 	{"P1.4", func(w *World) error {
@@ -264,6 +274,16 @@ var stepSites = []site{
 	})},
 	{"P1.6", (*World).p16Relief},
 	{"P1.7", noError((*World).p17Flows)},
+	{"P1.7a", noError(func(w *World) {
+		if w.credit != nil {
+			w.p17aSettle()
+		}
+	})},
+	{"P1.7b", noError(func(w *World) {
+		if w.fiscal != nil {
+			w.p17bFiscal()
+		}
+	})},
 	{"P1.8", noError(func(w *World) {
 		if w.external != nil {
 			w.p18Walk()
@@ -274,7 +294,17 @@ var stepSites = []site{
 			w.p19Directives()
 		}
 	})},
+	{"P1.9a", noError(func(w *World) {
+		if w.org != nil {
+			w.p19aMembership()
+		}
+	})},
 	{"P2.1", noError((*World).p21Complete)},
+	{"P2.2", noError(func(w *World) {
+		if w.skills != nil {
+			w.p22Teaching()
+		}
+	})},
 	{"P2.3", noError((*World).p23Snapshot)},
 	{"P2.4", noError(func(w *World) {
 		if w.sub != nil {
@@ -282,6 +312,11 @@ var stepSites = []site{
 		}
 	})},
 	{"P2.5", (*World).p25Work},
+	{"P2.5a", noError(func(w *World) {
+		if w.employment != nil {
+			w.p25aLabour()
+		}
+	})},
 	{"P2.6", noError((*World).p26Ration)},
 	{"P2.7", (*World).p27Start},
 	{"P2.8", noError(func(w *World) {
@@ -290,9 +325,19 @@ var stepSites = []site{
 		}
 	})},
 	{"P2.8a", noError((*World).p28aHalted)},
+	{"P2.8b", noError(func(w *World) {
+		if w.employment != nil {
+			w.p28bLabour()
+		}
+	})},
 	{"P3.1", noError(func(w *World) {
 		if w.transport != nil {
 			w.p31Fix()
+		}
+	})},
+	{"P3.1a", noError(func(w *World) {
+		if w.risk != nil {
+			w.p31aCommon()
 		}
 	})},
 	{"P3.2", (*World).p32Trade},
@@ -306,7 +351,22 @@ var stepSites = []site{
 			w.p33aPlanned()
 		}
 	})},
+	{"P3.3b", noError(func(w *World) {
+		if w.credit != nil {
+			w.p33bRound()
+		}
+	})},
+	{"P3.3c", noError(func(w *World) {
+		if w.insurance != nil {
+			w.p33cCoverRound()
+		}
+	})},
 	{"P3.4", (*World).p34Estates},
+	{"P3.4a", noError(func(w *World) {
+		if w.fiscal != nil {
+			w.p34aOrders()
+		}
+	})},
 	{"P3.5", func(w *World) error {
 		if w.external != nil {
 			return w.p35Orders()
@@ -314,7 +374,28 @@ var stepSites = []site{
 		return nil
 	}},
 	{"P3.6", noError((*World).p36Aggregates)},
+	{"P3.6a", func(w *World) error {
+		if w.sto != nil {
+			w.p36aRoomLimited()
+		}
+		return nil
+	}},
+	{"P3.6b", noError(func(w *World) {
+		if w.saving != nil {
+			w.p36bSaving()
+		}
+	})},
+	{"P3.6c", noError(func(w *World) {
+		if w.fiscal != nil {
+			w.p36cTolls()
+		}
+	})},
 	{"P4.1", (*World).p41Clear},
+	{"P4.1a", noError(func(w *World) {
+		if w.fiscal != nil {
+			w.p41aDuties()
+		}
+	})},
 	{"P4.1b", func(w *World) error {
 		if w.employment != nil {
 			return w.p41bPayroll()
@@ -345,9 +426,44 @@ var stepSites = []site{
 			w.p72Migration()
 		}
 	})},
+	{"P7.2a", noError(func(w *World) {
+		if w.set != nil {
+			w.p72aSettlement()
+		}
+	})},
+	{"P7.2b", noError(func(w *World) {
+		if w.org != nil {
+			w.p72bInstitutions()
+		}
+	})},
 	{"P8.1", (*World).p81Age},
+	{"P8.1a", noError(func(w *World) {
+		if w.risk != nil {
+			w.p81aStores()
+		}
+	})},
+	{"P8.1b", noError(func(w *World) {
+		if w.insurance != nil {
+			w.p81bSettleStores()
+		}
+	})},
 	{"P8.2", noError((*World).p82Flows)},
 	{"P8.3", noError((*World).p83Regen)},
+	{"P8.3a", noError(func(w *World) {
+		if w.tenure != nil {
+			w.p83aRent()
+		}
+	})},
+	{"P8.3b", noError(func(w *World) {
+		if w.infra != nil {
+			w.p83bFacilities()
+		}
+	})},
+	{"P8.3c", noError(func(w *World) {
+		if w.tec != nil {
+			w.p83cTechnology()
+		}
+	})},
 	{"P8.4", (*World).p84Audit},
 }
 

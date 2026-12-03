@@ -29,6 +29,28 @@ var stageTwoScenarios = []struct {
 	{67, 72, "plans 15 and 16 (MER)"},
 	{73, 76, "plan 24 (WLD), unit models"},
 	{79, 83, "plan 17 (INT)"},
+	// Stage 3: S112 (POL-S1) in the first pull request of plan 3-pol, S113 (POL-S2) with the
+	// treasury in the second.
+	{112, 113, "plan 3-pol (POL-S1, POL-S2)"},
+	// S111 (LND-S5) in the third pull request of plan 3-lnd (the calls), S107 in the fourth and
+	// S108 to S110 in the fifth.
+	{107, 111, "plan 3-lnd (LND-S1 to LND-S5)"},
+	// S148 (TEC-S1) in the second pull request of plan 3-tec; S149 to S154 in the third.
+	{148, 154, "plan 3-tec (TEC-S1 to TEC-S7)"},
+	// S114 to S118 (CRD-S1 to CRD-S5) in the fifth pull request of plan 3-crd.
+	{114, 118, "plan 3-crd (CRD-S1 to CRD-S5)"},
+	// S91 to S96 (STO-S1 to STO-S6) in the fifth pull request of plan 3-sto.
+	{91, 96, "plan 3-sto (STO-S1 to STO-S6)"},
+	// S99 (EMP-S3) in the fourth pull request of plan 3-emp; S97, S98, S100 and S101 in the sixth.
+	{97, 101, "plan 3-emp (EMP-S1 to EMP-S5)"},
+	// S119 to S125 (CAP-S1 to CAP-S7) in the fifth pull request of plan 3-cap.
+	{119, 125, "plan 3-cap (CAP-S1 to CAP-S7)"},
+	// S155 to S159 (PLC-S1 to PLC-S5) in the fourth pull request of plan 3-plc.
+	{155, 159, "plan 3-plc (PLC-S1 to PLC-S5)"},
+	// S142 to S147 (SAV-S1 to SAV-S6) in the fifth pull request of plan 3-sav.
+	{142, 147, "plan 3-sav (SAV-S1 to SAV-S6)"},
+	// S132 to S136 (FIS-S1 to FIS-S5) in the seventh pull request of plan 3-fis.
+	{132, 136, "plan 3-fis (FIS-S1 to FIS-S5)"},
 }
 
 // scenariosNotBuilt are the numbers of stageTwoScenarios that have no test yet, the staged

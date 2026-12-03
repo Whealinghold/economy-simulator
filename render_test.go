@@ -59,21 +59,11 @@ func (n namer) idName(v reflect.Value) (string, bool) {
 		return "", false
 	}
 	i := v.Int()
-	var table []string
-	switch t.Name() {
-	case "RegionID":
-		table = n.names.Regions
-	case "CommodityID":
-		table = n.names.Commodities
-	case "RoleID":
-		table = n.names.Roles
-	case "RecipeID":
-		table = n.names.Recipes
-	default: // AgentID and any ID with no names table is its integer
-		return strconv.FormatInt(i, 10), true
-	}
+	table, named := n.table(t.Name())
 	switch {
-	case v.Interface() == economysim.NoCommodity:
+	case !named:
+		return strconv.FormatInt(i, 10), true
+	case v.Interface() == economysim.NoCommodity, v.Interface() == economysim.NoSettlementClass:
 		return "-", true
 	case i < 0 || i >= int64(len(table)):
 		return "#" + strconv.FormatInt(i, 10), true
@@ -299,7 +289,7 @@ func renderSnapshot(s economysim.Snapshot) string {
 		for j := 0; j < v.Field(i).Len(); j++ {
 			row := v.Field(i).Index(j)
 			line := row.Type().Name()
-			if parts := n.fields(row, nil); len(parts) > 0 {
+			if parts := n.fields(row, offSettlementIDs(s, row)); len(parts) > 0 {
 				line += " " + strings.Join(parts, " ")
 			}
 			out += line + "\n"
@@ -429,6 +419,7 @@ func renderSample(t int64, s economysim.Snapshot, anchors map[goldenMarketKey]in
 		}
 		addKV(&r, "held_agents", int64(m.HeldByAgents))
 		addKV(&r, "held_estate", int64(m.HeldByEstate))
+		addKV(&r, "held_treasury", int64(m.HeldByTreasury))
 		addKV(&r, "pending", int64(m.Pending))
 		addKV(&r, "cost_anchor", anchors[goldenMarketKey{int(st.Region), int(st.Commodity)}])
 		if r.Len() > 0 {
@@ -450,9 +441,13 @@ func renderSample(t int64, s economysim.Snapshot, anchors map[goldenMarketKey]in
 			addKV(&l, "mean_money", int64(r.MoneyHouseholds)/r.Households)
 		}
 		addKV(&l, "pool", int64(r.MoneyPool))
+		addKV(&l, "treasury", int64(r.MoneyTreasury))
 		if l.Len() > 0 {
 			fmt.Fprintf(&b, "region %s%s\n", tableName(s.Names.Regions, int(r.Region)), l.String())
 		}
+	}
+	for _, j := range s.Jurisdictions {
+		fmt.Fprintf(&b, "jurisdiction %s seat=%s agent=%d money=%d\n", tableName(s.Names.Jurisdictions, int(j.Jurisdiction)), tableName(s.Names.Regions, int(j.Seat)), j.Agent, j.Money)
 	}
 	return b.String()
 }
@@ -568,7 +563,7 @@ func writeFinal(b *strings.Builder, s economysim.Snapshot) {
 	}
 	goods := map[string]int64{}
 	for _, m := range s.Markets {
-		if u := int64(m.HeldByAgents) + int64(m.HeldByEstate); u != 0 {
+		if u := int64(m.HeldByAgents) + int64(m.HeldByEstate) + int64(m.HeldByTreasury); u != 0 {
 			goods[tableName(s.Names.Commodities, int(m.State.Commodity))] += u
 		}
 	}

@@ -63,6 +63,13 @@ var reasonNames = [...]Reason{
 	ledger.OutsideUnsold:    ReasonOutsideUnsold,
 	ledger.OutsidePurchases: ReasonOutsidePurchases,
 	ledger.WagePay:          ReasonWagePay,
+	ledger.Rent:             ReasonRent,
+	ledger.TitleSale:        ReasonTitleSale,
+	ledger.Loss:             ReasonLoss,
+	ledger.WageEscrow:       ReasonWageEscrow,
+	ledger.WageRefund:       ReasonWageRefund,
+	ledger.Premium:          ReasonPremium,
+	ledger.Payout:           ReasonPayout,
 }
 
 // ledgerReason returns the ledger's reason of a root Reason, and false for a
@@ -84,8 +91,8 @@ func ledgerReason(r Reason) (ledger.Reason, bool) {
 // on declare (moduleReasons), and the boundary accounts in the four groups of
 // openBoundaries (spec-ledger.md 3.4.2), so that the first account of an estate
 // or an agent has the ID that section counts. It opens no other account. The
-// claims limit is 0: the credit module sets it when it is on
-// (plan-phase-1-1.md A1).
+// claims limit is the credit module's MaxClaims, 0 while the module is off
+// (plan-phase-1-1.md A1, spec-credit.md 4.1).
 func newLedger(cfg Config) (*ledger.Ledger, error) {
 	comms := make([]ledger.Commodity, len(cfg.Commodities))
 	for i, c := range cfg.Commodities {
@@ -105,9 +112,16 @@ func newLedger(cfg Config) (*ledger.Ledger, error) {
 		MaxQuantity: MaxQuantity,
 		Declared:    declared,
 		Flows:       classes,
+		Fiscal:      fiscalReasons(&cfg),
+		MaxClaims:   cfg.Modules.Credit.claimsLimit(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("build ledger: %w", err)
+	}
+	if sizes := ledgerSizes(&cfg); sizes != nil {
+		if err := l.SetSizes(sizes); err != nil {
+			return nil, fmt.Errorf("give the ledger the unit sizes: %w", err)
+		}
 	}
 	for _, g := range boundaryGroups(len(comms), modules, len(classes), outsideGroupOf(&cfg)) {
 		if err := g.open(l); err != nil {
@@ -137,8 +151,39 @@ func moduleReasons(c *Config) [][]ledger.Reason {
 	if c.Modules.Merchants != nil {
 		m = append(m, []ledger.Reason{ledger.EscrowIn, ledger.EscrowOut, ledger.EscrowRefund})
 	}
+	return append(m, laterModuleReasons(c)...)
+}
+
+// laterModuleReasons returns the reason lists of the employment, credit, tenure,
+// risk and insurance modules, in module order (a continuation of moduleReasons for the Lizard
+// limit; the lists are appended after the ones it builds).
+func laterModuleReasons(c *Config) [][]ledger.Reason {
+	var m [][]ledger.Reason
 	if c.Modules.Employment != nil {
-		m = append(m, []ledger.Reason{ledger.WagePay})
+		m = append(m, employmentReasons(c.Modules.Employment.Hire)...)
+	}
+	if c.Modules.Credit != nil {
+		m = append(m, creditReasons())
+	}
+	if c.Modules.Tenure != nil {
+		m = append(m, []ledger.Reason{ledger.Rent, ledger.TitleSale})
+	}
+	if c.Modules.Risk != nil {
+		m = append(m, riskReasons())
+	}
+	if c.Modules.Insurance != nil {
+		m = append(m, insuranceReasons())
+	}
+	return m
+}
+
+// employmentReasons returns the employment module's reason lists: the wage row,
+// and in the hire form the escrow rows too, which are the hire form's only (the
+// payroll form's ledger layout stays as it was).
+func employmentReasons(hire bool) [][]ledger.Reason {
+	m := [][]ledger.Reason{{ledger.WagePay}}
+	if hire {
+		m = append(m, []ledger.Reason{ledger.WageEscrow, ledger.WageRefund})
 	}
 	return m
 }
@@ -286,13 +331,16 @@ func appendGroup(dst []BoundaryFlow, flows []ledger.Flow, tick int64, only ledge
 
 // classAndName returns the class and the root name of a faucet or a sink reason
 // of the ledger for money or goods, and false for a reason that is neither (an
-// internal one, or one with no row for the thing). A flow reason is classed by
-// the kind of its flow and named by its ID; a built-in or declared one by the
+// internal one, a fiscal flow's included, or one with no row for the thing). A
+// money flow reason is classed by the kind of its flow and named by its ID; a built-in or declared one by the
 // ledger's table and reasonName.
 func classAndName(r ledger.Reason, goods bool, mf []MoneyFlow) (ledger.Class, Reason, bool) {
 	if r >= ledger.NumReasons {
 		i := int(r - ledger.NumReasons)
-		if goods || i >= len(mf) {
+		if i >= len(mf) {
+			return 0, "", false // a fiscal flow: its reason is Internal and has no boundary row (spec-fiscal.md 3.4.1)
+		}
+		if goods {
 			panic(fmt.Sprintf("economysim: invariant violated (programmer error): boundary flow of ledger reason %d has no Reason name", r))
 		}
 		return flowClass(mf[i]), Reason(mf[i].ID), true

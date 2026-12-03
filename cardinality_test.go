@@ -4,7 +4,9 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"reflect"
 	"strconv"
+	"strings"
 	"testing"
 
 	economysim "github.com/Whealinghold/economy-sim"
@@ -44,7 +46,7 @@ func eventConstants(t *testing.T) map[string]map[string]bool {
 			out[id.Name][u] = true
 		}
 	}
-	for _, typ := range []string{"Reason", "Cause", "Kind"} {
+	for _, typ := range []string{"Reason", "Cause", "Kind", "FacilityKind"} {
 		if len(out[typ]) == 0 {
 			t.Fatalf("event.go declares no %s constants; the parser walk is stale", typ)
 		}
@@ -89,6 +91,14 @@ func (c *cardChecker) member(ev string, tick int64, typ, v string) {
 	}
 }
 
+// facility checks a FacilityChanged: its region, its class, its kind and its cause.
+func (c *cardChecker) facility(e economysim.FacilityChanged) {
+	c.region("FacilityChanged", e.Tick, e.Region)
+	c.id("FacilityChanged", e.Tick, "Class", int(e.Class), len(c.names.FacilityClasses))
+	c.member("FacilityChanged", e.Tick, "FacilityKind", string(e.Kind))
+	c.member("FacilityChanged", e.Tick, "Cause", string(e.Cause))
+}
+
 func (c *cardChecker) side(ev string, tick int64, s economysim.Side) {
 	c.seen["Side"]++
 	if s != economysim.Bid && s != economysim.Ask {
@@ -109,9 +119,22 @@ func (c *cardChecker) recipe(ev string, tick int64, v economysim.RecipeID) {
 	c.id(ev, tick, "Recipe", int(v), len(c.names.Recipes))
 }
 
+// jurisdictions checks the rows of WorldCreated or of a snapshot: the jurisdiction is
+// below len(Names.Jurisdictions) and the seat is a region (spec-polity.md 10.5, 10.7).
+func (c *cardChecker) jurisdictions(ev string, tick int64, rows []economysim.JurisdictionRow) {
+	for _, r := range rows {
+		c.id(ev, tick, "Jurisdiction", int(r.Jurisdiction), len(c.names.Jurisdictions))
+		c.region(ev, tick, r.Seat)
+	}
+}
+
 // check applies the closed-set checks of OBS 6.2.1 to one event.
 func (c *cardChecker) check(e economysim.Event) {
+	c.checkStorage(e)
+	c.checkFiscal(e)
 	switch e := e.(type) {
+	case economysim.WorldCreated:
+		c.jurisdictions("WorldCreated", e.Tick, e.Jurisdictions)
 	case economysim.OrderPlaced:
 		c.region("OrderPlaced", e.Tick, e.Region)
 		c.commodity("OrderPlaced", e.Tick, e.Commodity)
@@ -213,6 +236,37 @@ func (c *cardChecker) check(e economysim.Event) {
 		c.role("PopulationChanged", e.Tick, e.Role)
 	case economysim.PopulationScaled:
 		c.region("PopulationScaled", e.Tick, e.Region)
+	case economysim.TitleTransferred:
+		c.region("TitleTransferred", e.Tick, e.Region)
+		c.id("TitleTransferred", e.Tick, "Resource", int(e.Resource), len(c.names.Resources))
+		c.member("TitleTransferred", e.Tick, "Cause", string(e.Cause))
+	case economysim.FacilityChanged:
+		c.facility(e)
+	case economysim.FacilityLimited:
+		c.region("FacilityLimited", e.Tick, e.Region)
+		c.id("FacilityLimited", e.Tick, "Class", int(e.Class), len(c.names.FacilityClasses))
+	case economysim.RentScaled:
+		c.region("RentScaled", e.Tick, e.Region)
+		c.id("RentScaled", e.Tick, "Resource", int(e.Resource), len(c.names.Resources))
+	case economysim.RentPaid:
+		c.region("RentPaid", e.Tick, e.Region)
+		c.id("RentPaid", e.Tick, "Resource", int(e.Resource), len(c.names.Resources))
+		for _, rm := range e.From {
+			c.region("RentPaid", e.Tick, rm.Region)
+		}
+		for _, rm := range e.To {
+			c.region("RentPaid", e.Tick, rm.Region)
+		}
+	case economysim.RouteRiskScaled:
+		c.region("RouteRiskScaled", e.Tick, e.From)
+		c.region("RouteRiskScaled", e.Tick, e.To)
+		c.id("RouteRiskScaled", e.Tick, "Mode", int(e.Mode), len(c.names.Modes))
+	case economysim.StoreRiskScaled:
+		c.region("StoreRiskScaled", e.Tick, e.Region)
+		c.id("StoreRiskScaled", e.Tick, "Class", int(e.Class), len(c.names.StoreClasses))
+	case economysim.StoreLoss:
+		c.region("StoreLoss", e.Tick, e.Region)
+		c.id("StoreLoss", e.Tick, "Class", int(e.Class), len(c.names.StoreClasses))
 	}
 }
 
@@ -266,7 +320,7 @@ func TestCardinality_EventAttributesTakeClosedValues(t *testing.T) {
 
 // TestPacks_FiveAndAllEventAttributesTakeClosedValues is the check of
 // TestCardinality_EventAttributesTakeClosedValues on the warm five (every module off) and
-// on the all-on pack, seed 1, 400 ticks: the configuration of five that N-295 left to
+// on the warm five with the tenure overlays and on the all-on pack, seed 1, 400 ticks: the configuration of five that N-295 left to
 // Stage 2 (plan 2-24 Phase 2). The all-on row is the one that emits the events of the
 // modules (transport, outside node, migration, merchants, demand). It skips under -race with
 // the other 5 000-household runs, and its name starts with a prefix of gateFPrefixes.
@@ -281,7 +335,7 @@ func TestPacks_FiveAndAllEventAttributesTakeClosedValues(t *testing.T) {
 		pack   string
 		layers []string
 		opts   []economysim.Option
-	}{{"five", packFiveWarm, nil}, {"all", allLayers, allOptions()}} {
+	}{{"five", packFiveWarm, nil}, {"five+tenure", packFiveTenure, nil}, {"all", allLayers, allOptions()}} {
 		cfg := loadValidPack(t, row.layers...)
 		t.Run(row.pack, func(t *testing.T) {
 			t.Parallel()
@@ -357,6 +411,38 @@ func TestCardinality_ExternalAttributesTakeClosedValues(t *testing.T) {
 	}
 }
 
+// TestCardinality_PolityAttributesTakeConfiguredValues runs the warm five with the
+// governed polity overlay for 30 ticks and checks that the Jurisdiction and Seat of
+// each row of WorldCreated and of the final snapshot are IDs of the names table: the
+// metric attributes economysim.region (and a jurisdiction label an adapter derives
+// from the names table) stay bounded by the configuration.
+//
+// Requirement: FR-OBS-005, FR-OBS-006, FR-POL-028, FR-POL-035
+//
+// Guard: a jurisdiction or seat index out of range in a row would be an unresolvable
+// attribute value.
+func TestCardinality_PolityAttributesTakeConfiguredValues(t *testing.T) {
+	t.Parallel()
+	skipFiveSized(t)
+	cfg := loadValidPack(t, fivePolityGoverned...)
+	res := runPack(t, cfg, runSpec{Seed: 1, Ticks: 30, Observe: true})
+	c := &cardChecker{t: t, seed: 1, names: res.Final.Names, consts: eventConstants(t), seen: map[string]int{}}
+	rows := 0
+	for _, e := range res.Events {
+		c.check(e)
+		if wc, ok := e.(economysim.WorldCreated); ok {
+			rows += len(wc.Jurisdictions)
+		}
+	}
+	c.jurisdictions("Snapshot", res.Final.Tick, res.Final.Jurisdictions)
+	if rows == 0 || len(res.Final.Jurisdictions) != rows {
+		t.Errorf("WorldCreated rows = %d, snapshot rows = %d, want the same non-zero count: the run exercised nothing", rows, len(res.Final.Jurisdictions))
+	}
+	if c.seen["Jurisdiction"] != 2*rows {
+		t.Errorf("Jurisdiction ids checked %d times, want %d", c.seen["Jurisdiction"], 2*rows)
+	}
+}
+
 // errCount counts the Errorf calls of a checker under test.
 type errCount struct{ n int }
 
@@ -372,8 +458,8 @@ func (e *errCount) Errorf(string, ...any) { e.n++ }
 // stopped comparing IDs to the names table.
 func TestCardChecker_FlagsOutOfRangeAndOutsideSet(t *testing.T) {
 	t.Parallel()
-	names := economysim.Names{Regions: []string{"r"}, Commodities: []string{"c"}, Roles: []string{"o"}, Recipes: []string{"a", "b"}}
-	consts := map[string]map[string]bool{"Reason": {"ok": true}, "Cause": {}, "Kind": {}}
+	names := economysim.Names{FacilityClasses: []string{"f"}, Regions: []string{"r"}, Commodities: []string{"c"}, Roles: []string{"o"}, Recipes: []string{"a", "b"}, Jurisdictions: []string{"j"}, Resources: []string{"x"}}
+	consts := map[string]map[string]bool{"Reason": {"ok": true}, "Cause": {"removal": true, "consumer": true, "recipe": true}, "Kind": {}, "FacilityKind": {"built": true}}
 	tests := []struct {
 		name string
 		ev   economysim.Event
@@ -389,7 +475,22 @@ func TestCardChecker_FlagsOutOfRangeAndOutsideSet(t *testing.T) {
 		{"outside side in set", economysim.OutsideTraded{Side: economysim.Ask}, false},
 		{"outside side out of set", economysim.OutsideTraded{Side: economysim.Side(2)}, true},
 		{"outside node out of range", economysim.OutsideShocked{Node: 1}, true},
+		{"world created row in range", economysim.WorldCreated{Jurisdictions: []economysim.JurisdictionRow{{Jurisdiction: 0, Seat: 0}}}, false},
+		{"world created jurisdiction at len", economysim.WorldCreated{Jurisdictions: []economysim.JurisdictionRow{{Jurisdiction: 1}}}, true},
+		{"world created jurisdiction negative", economysim.WorldCreated{Jurisdictions: []economysim.JurisdictionRow{{Jurisdiction: -1}}}, true},
+		{"world created seat out of range", economysim.WorldCreated{Jurisdictions: []economysim.JurisdictionRow{{Seat: 1}}}, true},
 		{"outside cause outside set", economysim.OutsideEnded{Cause: economysim.CauseUnits}, true},
+		{"title cause in set", economysim.TitleTransferred{Cause: economysim.CauseRemoval}, false},
+		{"title cause outside set", economysim.TitleTransferred{Cause: "gift"}, true},
+		{"facility kind and cause in sets", economysim.FacilityChanged{Kind: economysim.FacilityBuilt, Cause: economysim.CauseRecipe}, false},
+		{"facility kind outside set", economysim.FacilityChanged{Kind: "gifted", Cause: economysim.CauseRecipe}, true},
+		{"facility cause outside set", economysim.FacilityChanged{Kind: economysim.FacilityBuilt, Cause: "gift"}, true},
+		{"title resource out of range", economysim.TitleTransferred{Resource: 1, Cause: economysim.CauseConsumer}, true},
+		{"rent scale resource out of range", economysim.RentScaled{Resource: 1}, true},
+		{"route risk scale mode out of range", economysim.RouteRiskScaled{Mode: 1}, true},
+		{"route risk scale region out of range", economysim.RouteRiskScaled{To: 1}, true},
+		{"store risk scale class out of range", economysim.StoreRiskScaled{Class: 1}, true},
+		{"store loss class out of range", economysim.StoreLoss{Class: 1}, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -401,5 +502,92 @@ func TestCardChecker_FlagsOutOfRangeAndOutsideSet(t *testing.T) {
 				t.Errorf("check(%+v) flagged = %t, want %t", tt.ev, got, tt.want)
 			}
 		})
+	}
+}
+
+// TestCardinality_StorageAttributesTakeConfiguredValues runs pack one with the
+// storage overlay for 400 ticks and checks that the
+// region and role of RoomLimited and StoreChanged are IDs of the configuration, the
+// store class of StoreChanged is a class of the configuration and its kind and cause
+// are constants of event.go: the metric attributes economysim.region, role and
+// store_class stay bounded by the configuration (observability-and-logging.md 5.4.1).
+// The room limit and the dimension are closed sets of the adapter.
+//
+// Requirement: FR-OBS-005, FR-OBS-006, FR-STO-035, FR-STO-036
+//
+// Guard: a class index out of range or a free-text cause in a storage event would be
+// an unbounded attribute value.
+func TestCardinality_StorageAttributesTakeConfiguredValues(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("end-to-end: 400 ticks of pack one; skipped under -short")
+	}
+	res := runPack(t, loadValidPack(t, packOneStorage...), runSpec{Seed: 1, Ticks: 400, Observe: true})
+	c := &cardChecker{t: t, seed: 1, names: res.Final.Names, consts: eventConstants(t), seen: map[string]int{}}
+	limited := 0
+	for _, e := range res.Events {
+		c.check(e)
+		if _, ok := e.(economysim.RoomLimited); ok {
+			limited++
+		}
+	}
+	if limited == 0 || c.seen["Region"] == 0 {
+		t.Errorf("%d RoomLimited events and %d region values checked, want some: the run exercised nothing", limited, c.seen["Region"])
+	}
+}
+
+// checkFiscal applies the closed-set checks to FiscalFlowApplied: its region, its
+// authority (a jurisdiction of the configuration), its kind and its class; and to
+// TreasuryOrdered: its seat region and its authority.
+func (c *cardChecker) checkFiscal(e economysim.Event) {
+	if e, ok := e.(economysim.FiscalFlowApplied); ok {
+		c.region("FiscalFlowApplied", e.Tick, e.Region)
+		c.id("FiscalFlowApplied", e.Tick, "Jurisdiction", int(e.Authority), len(c.names.Jurisdictions))
+		c.member("FiscalFlowApplied", e.Tick, "Kind", string(e.Kind))
+		c.member("FiscalFlowApplied", e.Tick, "FiscalClass", string(e.Class))
+	}
+	if e, ok := e.(economysim.TreasuryOrdered); ok {
+		c.region("TreasuryOrdered", e.Tick, e.Region)
+		c.id("TreasuryOrdered", e.Tick, "Jurisdiction", int(e.Authority), len(c.names.Jurisdictions))
+	}
+}
+
+// checkStorage applies the closed-set checks to the events of the storage module: the
+// region and role of RoomLimited and StoreChanged, the class of StoreChanged (a class of
+// the configuration) and its kind and cause.
+func (c *cardChecker) checkStorage(e economysim.Event) {
+	switch e := e.(type) {
+	case economysim.RoomLimited:
+		c.region("RoomLimited", e.Tick, e.Region)
+		c.role("RoomLimited", e.Tick, e.Role)
+	case economysim.StoreChanged:
+		c.region("StoreChanged", e.Tick, e.Region)
+		c.role("StoreChanged", e.Tick, e.Role)
+		c.id("StoreChanged", e.Tick, "Class", int(e.Class), len(c.names.StoreClasses))
+		c.member("StoreChanged", e.Tick, "Kind", string(e.Kind))
+		c.member("StoreChanged", e.Tick, "Cause", string(e.Cause))
+	}
+}
+
+// TestCardinality_TierAttribute verifies FR-LND-031: the attribute economysim.tier of the
+// rent metrics has three values in observability-and-logging.md 5.4.1, own, commons and
+// let, and RentPaid carries one unit count for each (OwnUnits, CommonsUnits, LetUnits), so
+// the instrument economysim.rent.units is bounded by the configuration and by that set.
+//
+// Requirement: FR-LND-031
+//
+// Guard: a fourth tier added to the event without the closed set of the rule file, or a set
+// that no field feeds, would make the attribute unbounded or empty.
+func TestCardinality_TierAttribute(t *testing.T) {
+	t.Parallel()
+	rules := readFile(t, "doc/rules/observability-and-logging.md")
+	if !strings.Contains(rules, "`economysim.tier` (`own`, `commons`, `let`)") {
+		t.Errorf("observability-and-logging.md 5.4.1 does not list economysim.tier as own, commons and let")
+	}
+	typ := reflect.TypeFor[economysim.RentPaid]()
+	for _, f := range []string{"OwnUnits", "CommonsUnits", "LetUnits"} {
+		if _, ok := typ.FieldByName(f); !ok {
+			t.Errorf("RentPaid has no field %s, want one unit count for each value of the attribute tier", f)
+		}
 	}
 }

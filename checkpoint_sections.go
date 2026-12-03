@@ -49,6 +49,17 @@ var checkpointSections = [...]section{
 	{tag: 20, name: "Migration", present: func(c *Config) bool { return c.Modules.Migration != nil }, save: (*World).saveMigration, load: (*World).loadMigration},
 	{tag: 21, name: "Merchants", present: func(c *Config) bool { return c.Modules.Merchants != nil }, save: (*World).saveMerchants, load: (*World).loadMerchants},
 	{tag: 22, name: "Integration", present: func(c *Config) bool { return c.Modules.Information != nil }, save: (*World).saveRumours, load: (*World).loadRumours},
+	{tag: 23, name: "Settlements", present: func(c *Config) bool { return c.Modules.Settlements != nil }, save: (*World).saveSettlements, load: (*World).loadSettlements},
+	{tag: 24, name: "Employment", present: func(c *Config) bool { return c.Modules.Employment != nil && c.Modules.Employment.Hire }, save: (*World).saveEmployment, load: (*World).loadEmployment},
+	{tag: 25, name: "Tenure", present: func(c *Config) bool { return c.Modules.Tenure != nil }, save: (*World).saveTenure, load: (*World).loadTenure},
+	{tag: 26, name: "Credit", present: func(c *Config) bool { return c.Modules.Credit != nil }, save: (*World).saveCredit, load: (*World).loadCredit},
+	{tag: 27, name: "Facilities", present: func(c *Config) bool { return c.Modules.Infrastructure != nil }, save: (*World).saveFacilities, load: (*World).loadFacilities},
+	{tag: 28, name: "Risk", present: func(c *Config) bool { return c.Modules.Risk != nil }, save: (*World).saveRisk, load: (*World).loadRisk},
+	{tag: 29, name: "Insurance", present: func(c *Config) bool { return c.Modules.Insurance != nil }, save: (*World).saveInsurance, load: (*World).loadInsurance},
+	{tag: 30, name: "Fiscal", present: func(c *Config) bool { return c.Modules.Fiscal != nil }, save: (*World).saveFiscal, load: (*World).loadFiscal},
+	{tag: 31, name: "Institutions", present: func(c *Config) bool { return c.Modules.Institutions != nil }, save: (*World).saveInstitutions, load: (*World).loadInstitutions},
+	{tag: 32, name: "Policy", present: func(c *Config) bool { return c.Modules.Policy != nil }, save: (*World).savePolicy, load: (*World).loadPolicy},
+	{tag: 33, name: "Technology", present: func(c *Config) bool { return c.Modules.Technology != nil }, save: (*World).saveTechnology, load: (*World).loadTechnology},
 	{tag: 34, name: "Extensions", save: (*World).saveExtensions, load: (*World).loadExtensions},
 }
 
@@ -67,16 +78,10 @@ type notBuiltSection struct {
 	gate string
 }
 
-// notBuiltSections names the sections 23 to 33, which the modules that own them
+// notBuiltSections names the sections 23 to 32, which the modules that own them
 // append. The test fails on a listed tag that has a row in checkpointSections and
 // on a tag of the spec that is neither built nor listed.
-var notBuiltSections = [...]notBuiltSection{
-	{23, "Settlements", "Settlements"},
-	{24, "Employment", "Employment"}, {25, "Tenure", "Tenure"}, {26, "Credit", "Credit"},
-	{27, "Facilities", "Infrastructure"}, {28, "Risk", "Risk"}, {29, "Insurance", "Insurance"},
-	{30, "Fiscal", "Fiscal"}, {31, "Institutions", "Institutions"}, {32, "Policy", "Policy"},
-	{33, "Technology", "Technology"},
-}
+var notBuiltSections = [...]notBuiltSection{}
 
 // agentTail is a block that follows the agent list of tag 3 when its module is
 // on: the stores of the storage module and the membership of the institutions
@@ -89,6 +94,9 @@ type agentTail struct {
 }
 
 // agentTails holds the blocks of tag 3 after the agent list, in module order. It
-// is empty until the storage and institutions modules are built, which append to
-// it.
-var agentTails = [...]agentTail{}
+// has the stores of the storage module and the membership of the institutions module,
+// in that order.
+var agentTails = [...]agentTail{
+	{present: func(c *Config) bool { return c.Modules.Storage != nil }, save: (*World).saveStores, load: (*World).loadStores},
+	{present: func(c *Config) bool { return c.Modules.Institutions != nil }, save: (*World).saveMembers, load: (*World).loadMembers},
+}

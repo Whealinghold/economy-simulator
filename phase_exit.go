@@ -143,7 +143,8 @@ func (w *World) scanRegion(g RegionID) {
 		s.rings, s.weights, s.targets, s.free = s.rings[:0], s.weights[:0], s.targets[:0], s.free[:0]
 	}
 	for i := w.firstHousehold; i < len(w.agents); i++ {
-		if a := &w.agents[i]; a.weight >= 1 && w.regionOf(a) == g {
+		a := &w.agents[i]
+		if r, ok := w.householdRegion(a); ok && r == g {
 			w.addAgentRow(a)
 		}
 	}
@@ -167,6 +168,9 @@ func (w *World) addAgentRow(a *agent) {
 		Money: Money(acct.Balance), Unfed: a.unfed, Hunger: a.hunger, Privation: a.privation,
 		RoleSince: a.roleSince, Upkeep: x.upkeep[a.role], OwnUse: w.sub.on(a),
 	})
+	if w.skills != nil {
+		w.fillAgentSkills(&x.view.Agents[len(x.view.Agents)-1], a)
+	}
 }
 
 // fillRoles fills the per-role group of the view of region g, in canonical role
@@ -180,12 +184,21 @@ func (w *World) fillRoles(g RegionID) {
 		sum := w.reads.summarise(x.sets[r], paramsOf(&w.cfg, id, &w.roles), w.roles.row(id).upkeepIn(g), x.prices, unskilled, hasUnskilled)
 		x.sums[r] = sum
 		x.view.Roles[r] = RoleView{
-			Role: id, Closed: cfg.Closed, Households: households(x.sets[r]), Agents: int64(len(x.sets[r].rings)),
+			Role: id, Closed: cfg.Closed, NoLimit: true, Households: households(x.sets[r]), Agents: int64(len(x.sets[r].rings)),
 			Wage: Money(sum.Wage), HasWage: sum.HasWage, Upkeep: x.upkeep[r],
 			ExpectedWorkTicks: cfg.ExpectedWorkTicks, StartMoney: cfg.StartMoney, ToolPrice: w.toolPrice(id),
 			TrainingTicks: cfg.TrainingTicks, CapitalReturn: w.cfg.Regions[g].CapitalReturn,
 			RenewalCarry: w.state.renewalCarry[int(g)*len(w.cfg.Roles)+r],
 		}
+	}
+	if w.skills != nil {
+		w.fillRoleSkills(g)
+	}
+	if w.set != nil {
+		w.fillRoleGates(g)
+	}
+	if w.org != nil {
+		w.fillRoleBodies(g)
 	}
 }
 
@@ -212,6 +225,9 @@ func (w *World) toolPrice(id RoleID) Money {
 // caller has checked that there is a job.
 func (w *World) abandonJob(a *agent, region RegionID, reason Reason) {
 	recipe, executions := a.job.abandon()
+	if w.sto != nil {
+		w.syncJob(a)
+	}
 	if w.obs.supplied {
 		w.obs.deliver(recipeAbandoned(w.Tick(), a.id, region, recipe, executions, reason))
 	}
@@ -266,6 +282,13 @@ func (w *World) p71Entry() error {
 // entryRegion runs the entry step of region g: Decide, the plan in order, the
 // renewal carry, the logs and the one EntryLimited of the region (FR-SPN-035).
 func (w *World) entryRegion(g RegionID) error {
+	if w.skills != nil {
+		// P7.1(a): completions, places and ticks served come before the view, so the
+		// spawner sees the roles after them (spec-skill-barriers.md 4.2.1).
+		if err := w.skillsEntry(g); err != nil {
+			return fmt.Errorf("traineeships of region %d at tick %d: %w", g, w.Tick(), err)
+		}
+	}
 	plan := w.decideRegion(g)
 	w.tally.addPlan(g, plan)
 	w.ex.budgetTaken = false
@@ -304,6 +327,9 @@ func (w *World) execute(g RegionID, d Decision) error {
 		w.takeBudget(g)
 	}
 	switch d.Kind {
+	case DecideApply:
+		w.execApply(g, &w.agents[d.Agent], d)
+		return nil
 	case DecideRemove:
 		return w.execRemove(g, &w.agents[d.Agent], d.Cause)
 	case DecideReduce:
@@ -317,7 +343,7 @@ func (w *World) execute(g RegionID, d Decision) error {
 // refusal returns the reason a decision is refused, or "" when it passes. The
 // kinds of the slice map one to one onto internal/occupation's.
 func (w *World) refusal(g RegionID, d *Decision) Reason {
-	if d.Kind < DecideRemove || d.Kind > DecideEnter {
+	if !w.knownKind(d.Kind) {
 		return reasonUnknownKind
 	}
 	f := occupation.Facts{
@@ -326,9 +352,16 @@ func (w *World) refusal(g RegionID, d *Decision) Reason {
 	}
 	if a := w.agentIn(g, d.Agent); a != nil {
 		f.AgentKnown, f.External, f.SameRole, f.Weight = true, a.external && !a.mortal, a.role == d.Role, a.weight
-		f.OnJourney = d.Kind == DecideSwitch && w.onJourney(a) // only a switch reads it (spec-spawner.md 4)
+		f.OnJourney = (d.Kind == DecideSwitch || d.Kind == DecideApply) && w.onJourney(a) // only a switch and an apply read it (spec-spawner.md 4)
 	}
+	w.applyFacts(&f, w.agentIn(g, d.Agent), d) // the traineeships' facts, a no-op while w.skills is nil
 	return refusalReason(occupation.Refuse(occupation.Kind(d.Kind), f))
+}
+
+// knownKind reports whether the world executes decisions of kind k: the four of
+// the slice, and an Apply while some role has a traineeship.
+func (w *World) knownKind(k DecisionKind) bool {
+	return k >= DecideRemove && (k <= DecideEnter || (k == DecideApply && w.skills != nil))
 }
 
 // agentIn returns the household agent id when it exists and its account is in
@@ -391,7 +424,11 @@ func (w *World) execReduce(g RegionID, a *agent, d Decision) error {
 		return err
 	}
 	a.job.reweigh(to)
+	w.hiredReweighed(a) // nil-safe: the executions of a hire follow the job
 	a.weight = to
+	if w.sto != nil {
+		w.weightChangedStorage(a)
+	}
 	a.unfed = min(a.unfed, to) // the last count stays within the weight until the next consumption phase
 	w.live.households -= d.Households
 	w.ex.removed[a.role] = satAdd(w.ex.removed[a.role], d.Households)
@@ -453,9 +490,22 @@ func mustRemain(x, w, to int64) int64 {
 // to the estate whole lots at a time, and the agent takes up the new role. The
 // account and the money stay, so no account is opened or closed.
 func (w *World) execSwitch(g RegionID, a *agent, d Decision) error {
+	return w.changeRole(g, a, d, false)
+}
+
+// changeRole is execSwitch, also for the completion of a traineeship (completed
+// true, which only skillsEntry says): there the traineeship ends and
+// TraineeshipCompleted is emitted between the abandonment of the job and the
+// RoleChanged it causes (spec-observability.md 4.4.8).
+func (w *World) changeRole(g RegionID, a *agent, d Decision, completed bool) error {
 	from, to := a.role, d.Role
+	w.endHiresOf(a, CauseEmployerRole) // nil-safe: the hires of an employer end before its own job (spec-employment.md 6.5.2)
 	if a.hasJob() {
 		w.abandonJob(a, g, ReasonRoleChanged)
+	}
+	w.endHireOfWorker(a, CauseWorkerRole) // nil-safe: the worker's hire ends after the job it paid for
+	if completed {
+		w.traineeshipCompleted(a, g, to)
 	}
 	newRow := w.roles.row(to)
 	lots, err := w.estates.acceptGoods(w.ledger, a.account, g, ledger.EstateGoods, func(c int) bool { return !newRow.isTradable(CommodityID(c)) })
@@ -466,6 +516,13 @@ func (w *World) execSwitch(g RegionID, a *agent, d Decision) error {
 	if err != nil {
 		return err
 	}
+	if w.sto != nil {
+		more, err := w.cutForRole(a, g, to)
+		if err != nil {
+			return err
+		}
+		lots += more
+	}
 	w.takeRole(a, g, to)
 	roles := len(w.cfg.Roles)
 	w.live.inRole[int(g)*roles+int(from)]--
@@ -474,7 +531,11 @@ func (w *World) execSwitch(g RegionID, a *agent, d Decision) error {
 	w.tally.addExecuted(g, a.weight, 0, 0, 0, 0)
 	if w.obs.supplied {
 		w.obs.deliver(RoleChanged{Tick: w.Tick(), Agent: a.id, Region: g, From: from, To: to, Weight: a.weight, Cause: d.Cause, GoodsListed: lots})
+		if w.sto != nil {
+			w.deliverEnded()
+		}
 	}
+	w.facilitiesEnded(a)
 	w.logRoleChanged(a, d.Cause)
 	return nil
 }
@@ -556,12 +617,14 @@ func (w *World) execEnter(g RegionID, d Decision) error {
 
 // gatherHosts lists the agents of role in region g in ascending ID, the
 // candidates of Place, into the executor's scratch. An external agent is never one:
-// its weight is 1 (spec-integration.md 4.1, 4.6).
+// its weight is 1 (spec-integration.md 4.1, 4.6). A trainee, a trainer with
+// trainees and a queued applicant are none either: the traineeships need agents
+// of weight 1 (FR-SKL-012) and a larger host would break that.
 func (w *World) gatherHosts(g RegionID, role RoleID) {
 	x := &w.ex
 	x.hosts, x.hostAt = x.hosts[:0], x.hostAt[:0]
 	for i := w.firstHousehold; i < len(w.agents); i++ {
-		if a := &w.agents[i]; a.weight >= 1 && !a.external && a.role == role && w.regionOf(a) == g && !w.offStage(a) {
+		if a := &w.agents[i]; a.weight >= 1 && !a.external && a.role == role && w.regionOf(a) == g && !w.offStage(a) && !w.skills.bound(a.id) {
 			x.hosts = append(x.hosts, occupation.Host{Ref: len(x.hostAt), Weight: a.weight})
 			x.hostAt = append(x.hostAt, i)
 		}
@@ -598,6 +661,9 @@ func (w *World) enlarge(g RegionID, a *agent, take int64, cause Cause) error {
 	}
 	from := a.weight
 	a.weight += take
+	if w.sto != nil {
+		w.weightChangedStorage(a)
+	}
 	w.live.households += take
 	if w.obs.supplied {
 		w.obs.deliver(WeightChanged{Tick: w.Tick(), Agent: a.id, Region: g, Role: a.role, From: from, To: a.weight, Cause: cause, Money: given})
@@ -643,7 +709,7 @@ func (w *World) spawnEntrant(g RegionID, d Decision) error {
 	w.state.hadAgent[cell] = true
 	w.agentJoined(&w.agents[id], g)
 	if w.obs.supplied {
-		w.obs.deliver(AgentSpawned{Tick: w.Tick(), Agent: id, Region: g, Role: d.Role, Weight: 1, StartMoney: given})
+		w.obs.deliver(AgentSpawned{Tick: w.Tick(), Agent: id, Region: g, Role: d.Role, Weight: 1, StartMoney: given, StoresLocked: w.storesLocked()})
 	}
 	return nil
 }

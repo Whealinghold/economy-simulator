@@ -195,11 +195,23 @@ func (w *World) submit(a *agent, region RegionID, in Intent) {
 			Account: a.account, AgentKnown: true, SideAllowed: true, CommodityKnown: true,
 			Tradable: w.roles.row(a.role).isTradable(o.Commodity), Tally: &w.receipts,
 		}
+		if w.sto != nil {
+			w.sto.roomFacts(w.ledger, a, o, &f)
+		}
+		if w.org != nil {
+			f.NotPermitted = w.org.orderBarred(a, region, o)
+		}
 		var ok bool
 		if reason, ok = b.admit(w.ledger, f, o); ok {
 			b.emitPlaced(&w.obs, o)
 			w.markets.record(mi, intentRec{purpose: in.Purpose, target: in.Target, reserve: in.Reserve, unitCost: in.UnitCost})
 			return
+		}
+		if w.sto != nil {
+			w.sto.bidRejected(w.cellOf(region, a), reason)
+		}
+		if w.org != nil && reason == ReasonNotPermitted {
+			w.org.refusedOrder(a, region, o)
 		}
 	}
 	b.emitRejected(&w.obs, w.log, o, reason)
@@ -272,6 +284,9 @@ func (w *World) clearOne(i int, tick int64) error {
 	}
 	w.markets.reports[i] = rep
 	w.feedWelfare(i, trades)
+	if w.fiscal != nil {
+		w.fiscal.noteDutyTrades(w, region, trades)
+	}
 	if w.external != nil {
 		w.external.record(w, trades)
 	}
@@ -293,8 +308,7 @@ func (w *World) feedWelfare(mi int, trades []Trade) {
 			w.welfare.addReceipt(int(t.Seller), pay)
 			w.welfare.markTraded(int(t.Seller))
 		}
-		// Excluded from coverage (testing.md 9.5): only an estate is a pseudo-agent and
-		// an estate never bids, so a buyer is never below pseudo.
+		// A pseudo-agent that bids is a treasury (fiscal module, P3.4a): it has no welfare slot.
 		if t.Buyer < pseudo {
 			continue
 		}

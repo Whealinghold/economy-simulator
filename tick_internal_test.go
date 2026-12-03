@@ -65,7 +65,18 @@ func readSpecPositions(t *testing.T) []specPosition {
 	return rows
 }
 
-// straightLineCalls reads the functions positions, positionsProduce, positionsTrade, positionsSettle and positionsTail of tick.go with go/parser and
+// isStraightLinePart says whether name is a part of the straight line of tick.go:
+// one of the nine parts that positions hands over to, and with withRoot positions
+// itself.
+func isStraightLinePart(name string, withRoot bool) bool {
+	switch name {
+	case "positionsFlows", "positionsProduce", "positionsPlan", "positionsTrade", "positionsClear", "positionsSettle", "positionsTail", "positionsReview", "positionsEnd", "positionsClose":
+		return true
+	}
+	return withRoot && name == "positions"
+}
+
+// straightLineCalls reads the functions positions, positionsFlows, positionsProduce, positionsPlan, positionsTrade, positionsClear, positionsSettle, positionsTail, positionsReview, positionsEnd and positionsClose of tick.go with go/parser and
 // returns the position IDs of the calls made on the receiver, in source order,
 // and the names of any other call it makes. The ID of p21Complete is "P2.1".
 func straightLineCalls(t *testing.T, src string) (ids, others []string) {
@@ -76,7 +87,7 @@ func straightLineCalls(t *testing.T, src string) (ids, others []string) {
 	}
 	for _, d := range f.Decls {
 		fd, ok := d.(*ast.FuncDecl)
-		if !ok || fd.Recv == nil || (fd.Name.Name != "positions" && fd.Name.Name != "positionsProduce" && fd.Name.Name != "positionsTrade" && fd.Name.Name != "positionsSettle" && fd.Name.Name != "positionsTail") {
+		if !ok || fd.Recv == nil || (!isStraightLinePart(fd.Name.Name, true)) {
 			continue
 		}
 		ast.Inspect(fd.Body, func(n ast.Node) bool {
@@ -89,7 +100,7 @@ func straightLineCalls(t *testing.T, src string) (ids, others []string) {
 				others = append(others, "a call that is not a method of the receiver")
 				return true
 			}
-			if sel.Sel.Name == "positionsProduce" || sel.Sel.Name == "positionsTrade" || sel.Sel.Name == "positionsSettle" || sel.Sel.Name == "positionsTail" {
+			if isStraightLinePart(sel.Sel.Name, false) {
 				return true // the hand-over from one part of the straight line to the next
 			}
 			if m := positionCallRe.FindStringSubmatch(sel.Sel.Name); m != nil {
@@ -262,6 +273,10 @@ func TestPositions_TheCheckCanFail(t *testing.T) {
 		t.Fatalf("read tick.go: %v", err)
 	}
 	calls, _ := straightLineCalls(t, string(src))
+	// first is a position of the spec that the test removes from both lists. It was the first
+	// position listed not built (P3.6b until the saving module); every position has a call now,
+	// so it is a fixed one that stays in the table.
+	first := "P1.2"
 	tests := []struct {
 		name   string
 		edit   func(built []position, notBuilt, calls []string) ([]position, []string, []string)
@@ -269,8 +284,9 @@ func TestPositions_TheCheckCanFail(t *testing.T) {
 	}{
 		{"unedited data", func(b []position, n, c []string) ([]position, []string, []string) { return b, n, c }, ""},
 		{"a real position removed from both lists", func(b []position, n, c []string) ([]position, []string, []string) {
-			return b, slices.DeleteFunc(n, func(id string) bool { return id == "P4.1a" }), c
-		}, "P4.1a: a position of the spec that is neither built nor listed"},
+			b = slices.DeleteFunc(b, func(p position) bool { return p.id == first })
+			return b, slices.DeleteFunc(n, func(id string) bool { return id == first }), c
+		}, first + ": a position of the spec that is neither built nor listed"},
 		{"a built position also listed not built", func(b []position, n, c []string) ([]position, []string, []string) {
 			return b, append(n, "P0.2"), c
 		}, "P0.2: built and listed not built"},

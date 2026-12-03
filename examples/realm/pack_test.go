@@ -94,7 +94,7 @@ func TestPack_StartupSolveIsWarmFive(t *testing.T) {
 		t.Fatalf("read testdata/warm-five.toml: %v", err)
 	}
 	cold, mods := readLayers(t)
-	// MaxDocuments is 16 and the pack has 16 layers: the warm document rides on the calendar
+	// The pack has 16 layers (MaxDocuments is 64): the warm document rides on the calendar
 	// layer, which shares no table with it.
 	cold[1] = append(cold[1], renameTokens(doc, readNames(t))...)
 	docs := append(cold, mods...)

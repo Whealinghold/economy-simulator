@@ -38,7 +38,7 @@ is an integer.
    `ErrTooLarge`, a document whose key has more than `MaxNestingDepth` segments, whose
    values nest deeper than that, or that has more than `MaxTableKeys` keys in a table;
    it checks the size and line limits on the bytes first. The limits are
-   `MaxDocuments` 16, `MaxDocumentBytes` 4 MiB, `MaxMergedBytes` 16 MiB, `MaxLineBytes`
+   `MaxDocuments` 16 (64 since the Stage 3 all-on pack, `spec-config.md` 4.1), `MaxDocumentBytes` 4 MiB, `MaxMergedBytes` 16 MiB, `MaxLineBytes`
    256 KiB, `MaxNestingDepth` 16 and `MaxTableKeys` 10 000 (`spec-config.md` 4.1,
    6.3.1). The guard walks the expressions the library's parser yields one at a time
    and builds no tree.
@@ -158,7 +158,7 @@ nested to a total depth of 16 are accepted, and one more is refused.
   writes over the tree is at most 16 deep, so none can overflow a stack. The values of
   the six limits are placeholders in the sense of note N-015: they come from the
   measurements above and not from a study of real packs, and a pack that needs more
-  splits into documents (at most 16, 16 MiB together).
+  splits into documents (at most 16, 16 MiB together; 64 documents since the Stage 3 all-on pack).
 - The `MaxDocumentBytes` of `spec-config.md` 4.1 falls from 16 MiB to 4 MiB: at 16 MiB
   the worst document of the guard's limits is about 19 s of parsing and 4 MiB is about 5 s.
 - The guard parses each document twice (once to count, once to decode). It costs a

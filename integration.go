@@ -117,6 +117,11 @@ func (w *World) AddAgent(n NewAgent) (AgentID, error) {
 	if !w.ledger.FundFits(int(n.Region), int64(n.Money), funds) {
 		return NoAgent, fmt.Errorf("AddAgent: creating the agent's money and goods: %w", ErrOverflow)
 	}
+	if w.sto != nil {
+		if err := w.sto.admitsStock(n, stock); err != nil {
+			return NoAgent, fmt.Errorf("AddAgent: creating the agent's goods: %w", err)
+		}
+	}
 	slices.SortFunc(stock, func(a, b itemRow) int { return cmp.Compare(a.commodity, b.commodity) }) // the order of the input changes no ledger order
 	// The belief seeds read the cost anchors, which are scratch and not saved: derive
 	// them from the saved state as Snapshot does, so a restored world agrees.
@@ -210,7 +215,7 @@ func (w *World) createExternal(n NewAgent, strategy int, stock []itemRow) AgentI
 	w.agentJoined(&w.agents[id], g)
 	w.integ.watch(int32(id))
 	if w.obs.supplied {
-		w.obs.deliver(AgentSpawned{Tick: w.Tick(), Agent: id, Region: g, Role: n.Role, Weight: 1, StartMoney: n.Money, External: true})
+		w.obs.deliver(AgentSpawned{Tick: w.Tick(), Agent: id, Region: g, Role: n.Role, Weight: 1, StartMoney: n.Money, External: true, StoresLocked: w.storesLocked()})
 	}
 	if ctx := context.Background(); w.log.Enabled(ctx, slog.LevelDebug) {
 		w.log.LogAttrs(ctx, slog.LevelDebug, "agent added", slog.Int64(logkeys.Tick, w.Tick()),
@@ -380,6 +385,7 @@ func (w *World) Relocate(id AgentID, to RegionID) error {
 	if a.hasJob() {
 		w.abandonJob(a, from, ReasonRegionChanged)
 	}
+	w.endHireOfWorker(a, CauseWorkerMoved) // nil-safe: a worker's hire ends with the job it paid for
 	// moveAgent drops the own-use floor of the old region itself, the second step a
 	// departing migrant takes (spec-migration.md 8.2).
 	if err := w.moveAgent(a, to, CauseConsumer); err != nil {

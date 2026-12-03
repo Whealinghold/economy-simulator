@@ -120,12 +120,12 @@ const (
 	iMigrationPipeline
 	iPayrollPaid
 	iPayrollCut
-	nInstruments
+	nBase
 )
 
 // catalogue is the one table every instrument is built from (New). The Stage 3
 // rows are appended by the module plans that own them.
-var catalogue = [nInstruments]spec{
+var baseRows = [nBase]spec{
 	iWorldStepDuration:          {name: "economysim.world.step.duration", kind: kHistogram, unit: "s", desc: "Wall-clock duration of one completed step, measured by the adapter.", attrs: []string{}},
 	iWorldStepFailed:            {name: "economysim.world.step.failed", kind: kCounter, unit: "{step}", desc: "Steps that ended with the world failed.", attrs: []string{}},
 	iMarketTrades:               {name: "economysim.market.trades", kind: kCounter, unit: "{trade}", desc: "Trades executed.", attrs: []string{keyCommodity}},

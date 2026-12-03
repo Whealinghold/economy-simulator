@@ -20,14 +20,15 @@ import (
 	"github.com/Whealinghold/economy-sim/strategy"
 )
 
-// allLayers is the all-on pack of plan 2-24 D683: the warm `five` (base, lines,
-// five, warm-five), its edges, and one layer for each version 1 module, each module after
-// what it needs (the merchants need transport and information, the migration needs
-// information). The order is not the field order of `Modules` (estates and external come
-// later here than there). A
-// layer under all/ is a retarget of a module overlay to five; the others are the
-// overlays of the module plans as they are. A module added in Stage 3 appends a
-// layer here and moves testdata/golden/all/ once (testing.md 7.2).
+// allLayers is the all-on pack of plan 2-24 D683 with the Stage 3 modules of the re-record of
+// 2026-11-27: the warm `five` (base, lines, five, warm-five), its edges, one layer for each
+// version 1 module, each after what it needs (the merchants need transport and information,
+// the migration needs information), and then the layers of the Stage 3 modules in the order
+// of the Needs column of doc/roadmap-v1.md. The order is not the field order of `Modules`
+// (estates and external come later here than there). A layer under all/ is a retarget of a
+// module overlay to five; the others are the overlays of the module plans as they are. A
+// module added after Stage 3 appends a layer here and moves testdata/golden/all/ once
+// (testing.md 7.2).
 var allLayers = []string{
 	"base.toml", "lines.toml", "five.toml", "warm-five.toml",
 	"overlay/trade-five.toml",
@@ -42,6 +43,25 @@ var allLayers = []string{
 	"overlay/migration.toml",
 	"all/merchants.toml",
 	"overlay/estates.toml",
+	// Stage 3, in the order of the Needs column of doc/roadmap-v1.md (SKL, SET, STO, EMP, LND, POL, CRD,
+	// RSK, CAP, INS, FIS, ORG, PLC, SAV, TEC). The layers of overlay/ are the module plans' as they are;
+	// those of all/ are retargeted to five (all/storage.toml: the growers' room sized for five; all/risk.toml: the routes of five's edges; all/fiscal.toml: the
+	// payout `stipend` renamed, the faucet owns that flow ID).
+	"overlay/skill.toml",
+	"overlay/settlements.toml",
+	"all/storage.toml",
+	"overlay/employment-hire.toml",
+	"overlay/tenure.toml",
+	"overlay/polity-governed.toml",
+	"overlay/credit.toml",
+	"all/risk.toml", "overlay/risk-store.toml",
+	"overlay/infrastructure.toml",
+	"overlay/cover.toml", "overlay/cover-store.toml",
+	"overlay/fiscal.toml", "all/fiscal.toml",
+	"overlay/institutions.toml",
+	"overlay/policy.toml",
+	"overlay/saving.toml",
+	"overlay/technology.toml",
 }
 
 // allColdLayers is the all-on pack without the warm start, the set the solver
@@ -140,10 +160,10 @@ func TestAllPack_EveryModuleIsOn(t *testing.T) {
 
 // allPackNotYetOn lists the built modules whose layer for the all-on pack is not
 // written yet, in the staged form of architecture.md 9.7: the change that writes
-// the layer deletes the entry, and the test fails on a stale one. The employment
-// module's layer comes with its overlay and its module-alone golden (plan 2-28
-// Phase 3), which move golden/all with their explanation (testing.md 7.1.1).
-var allPackNotYetOn = map[string]bool{"Employment": true}
+// the layer deletes the entry, and the test fails on a stale one. It is empty since
+// the Stage 3 layers joined the all-on set jointly (the owner decision of 2026-11-13:
+// no Stage 3 module moves golden/all on its own).
+var allPackNotYetOn = map[string]bool{}
 
 // TestAllPack_OffGoldenUnmoved verifies that the warm five alone, every module off,
 // still has the configuration hash its expected file recorded, and that the all-on
@@ -220,8 +240,12 @@ func TestConfigOnly_AllPackHasNoGoSpecific(t *testing.T) {
 	collectIDs(reflect.ValueOf(cfg), ids)
 	// Words that are an identifier of the pack and also a name the library owns: the
 	// field of a belief (centre), the key of a transport mode (haul), the log and
-	// rendering key (seed) and the seasons and months of the default calendar (defaults.go).
-	owned := map[string]bool{"centre": true, "haul": true, "seed": true, "spring": true, "summer": true, "autumn": true, "winter": true}
+	// rendering key (seed), the seasons and months of the default calendar (defaults.go), and the
+	// words of the Stage 3 layers that name a library concept: the two sides of an order (the
+	// standing purchase "buy" and release "sell" of the fiscal layer), the flow reason "grant" and
+	// the key "gate" of the external module (levers of the policy layer).
+	owned := map[string]bool{"centre": true, "haul": true, "seed": true, "spring": true, "summer": true, "autumn": true, "winter": true,
+		"buy": true, "sell": true, "grant": true, "gate": true}
 	for m := 1; m <= 12; m++ {
 		owned[fmt.Sprintf("m%02d", m)] = true // the month names of the default calendar
 	}

@@ -151,19 +151,28 @@ func (s *yieldShocks) ordered() []shockEntry { return s.entries }
 // effective returns the effective factor of a recipe in a region at a season
 // (spec-production.md 6.3) and whether a profile row exists for the pair: the
 // site factor, the shock, then the technology, trainee and abundance terms,
-// which are neutral (10 000) in the slice. ok is false when a step does not
-// fit int64, which validation of the bounds makes unreachable.
+// which are neutral (10 000) here: the warm start, the solver and the viability
+// check cannot see a gain (spec-technology.md 3.3.2, FR-TEC-034). ok is false
+// when a step does not fit int64, which validation of the bounds makes
+// unreachable.
 func (t *yieldTable) effective(sh *yieldShocks, region RegionID, recipe RecipeID, season int, sited bool) (e int64, has, ok bool) {
-	return t.effectiveAt(sh, region, recipe, season, sited, production.BP)
+	return t.effectiveAt(sh, region, recipe, season, sited, production.BP, production.BP)
 }
 
 // effectiveAt is effective with the abundance term of a recipe that draws on an
 // endowment, in basis points (spec-resources.md 4.7, spec-production.md 6.3). The
 // callers that read a stock pass the abundance of their moment; effective is the
 // neutral term and is what the warm start and the solver read.
-func (t *yieldTable) effectiveAt(sh *yieldShocks, region RegionID, recipe RecipeID, season int, sited bool, abundance int64) (e int64, has, ok bool) {
+func (t *yieldTable) effectiveAt(sh *yieldShocks, region RegionID, recipe RecipeID, season int, sited bool, abundance, tech int64) (e int64, has, ok bool) {
+	return t.effectiveFor(sh, region, recipe, season, sited, abundance, tech, production.BP)
+}
+
+// effectiveFor is effectiveAt with the trainee term of the effective factor, in
+// basis points: TraineeYield for the job of a trainee, 10 000 for any other
+// (spec-production.md 6.3, 8.2).
+func (t *yieldTable) effectiveFor(sh *yieldShocks, region RegionID, recipe RecipeID, season int, sited bool, abundance, tech, trainee int64) (e int64, has, ok bool) {
 	site, has := t.site(region, recipe, season, sited)
-	e, ok = production.Effective(site, sh.factor(region, recipe), production.BP, production.BP, abundance)
+	e, ok = production.Effective(site, sh.factor(region, recipe), tech, trainee, abundance)
 	return e, has, ok
 }
 
@@ -248,6 +257,24 @@ type productionScratch struct {
 	// res is the resources module's state, nil when it is off: the abundance of a
 	// recipe that draws is read through it (abundance).
 	res *resourcesState
+	// sto is the storage module's state, nil when it is off: the room of the
+	// principal bounds the executions (maxExecutions) and caps the credit of the
+	// output (cutOutputs, complete).
+	sto *storage
+	// roomCut is the executions the room took off the last maxExecutions (k0 less
+	// the executions the room allows), 0 when it cut none.
+	roomCut int64
+	// free is the scratch of freeOfNeeds, and facCut the executions the capacity of the needed
+	// classes took off the last maxExecutions, before the room bound (0 when the request did not
+	// ask for it): the infrastructure module's count of FacilityLimited.Cut.
+	free   []production.Limit
+	facCut int64
+	// tec is the technology module's state, nil when it is off: the technology term
+	// of the effective factor is read through it (techFactor).
+	tec *technology
+	// infra is the infrastructure module's state, nil when it is off: the facility limits of a
+	// start are read through it (spec-infrastructure.md 4.2.2), by the start and by the views.
+	infra *infrastructure
 
 	terms   []production.Term
 	wears   []production.Wear
@@ -263,6 +290,9 @@ type productionScratch struct {
 	aWears []production.Wear
 	aOuts  []production.Out
 	costs  []int64 // region x commodity
+	// rents are the rents in force of the endowments, dense by region and resource, set
+	// at P1.2 by the tenure module and nil while it is off (spec-land.md 5.7.1).
+	rents []int64
 
 	// The results of the steps, valid until the next call of the same step.
 	wear     []wearFact
@@ -321,22 +351,29 @@ const (
 	limitNoTool
 	limitNoInput
 	limitNoEndowment
+	limitNoTitle
+	limitRentFunds
+	// The limits of the infrastructure module (spec-infrastructure.md 4.2.2), appended: the
+	// code is the reason's name only, and the master order is the order of the list that
+	// limitList builds, not the value of the code.
+	limitNoFacility
+	limitNotUnlocked
+	limitFacilityCap
+	limitNoTarget
+	limitStoreRefused
+	limitNothingToRepair
 )
 
 func limitReason(code int) Reason {
-	switch code {
-	case limitZeroYield:
-		return ReasonZeroYield
-	case limitNoSite:
-		return ReasonNoSite
-	case limitNoTool:
-		return ReasonNoTool
-	case limitNoInput:
-		return ReasonNoInput
-	case limitNoEndowment:
-		return ReasonNoEndowment
+	// In the order of the codes above. An array literal, not a package-level table: the
+	// module keeps no mutable package state.
+	reasons := [...]Reason{ReasonZeroYield, ReasonNoSite, ReasonNoTool, ReasonNoInput, ReasonNoEndowment, ReasonNoTitle,
+		ReasonRentFunds, ReasonNoFacility, ReasonNotUnlocked, ReasonFacilityCap, ReasonNoTarget, ReasonStoreRefused,
+		ReasonNothingToRepair}
+	if code < 0 || code >= len(reasons) {
+		return ""
 	}
-	return ""
+	return reasons[code]
 }
 
 // startReq is one request to start a recipe (spec-production.md 4.2, 4.3).
@@ -358,6 +395,21 @@ type startReq struct {
 	// admission or a view makes ignores the grant and leaves it false.
 	capped  bool
 	drawCap int64
+	// noTitle says the tenure module found a draw closed to the principal by rule, so
+	// the start is refused no_title, and rentCap is the most executions whose rent the
+	// principal can pay when hasRentCap (spec-land.md 4.5.1, 5.4.1). Both are set at
+	// the start only.
+	noTitle, hasRentCap bool
+	rentCap             int64
+	// exec is the executor, whose weight, role and residues the room bound reads
+	// (storage module); nil reads no room.
+	exec *agent
+	// region is the region of the executor, where the facilities of the principal are read
+	// (spec-infrastructure.md 4.2.1); 0 for a request that reads no facility.
+	region RegionID
+	// fac is what the infrastructure module tells the start (spec-infrastructure.md 4.2.2);
+	// zero for a recipe with no clause and with the module off.
+	fac facilityCaps
 }
 
 // startResult is what a start tells the world. reason is set only when k is 0
@@ -366,6 +418,8 @@ type startResult struct {
 	k         int64
 	effective int64
 	reason    Reason
+	// cut is the executions the room of the principal took off (storage module).
+	cut int64
 }
 
 // wearFact is the wear one start put on a tool: items distinct items worn by
@@ -383,6 +437,7 @@ type wearFact struct {
 // It reads the ledger and writes only the scratch.
 func (s *productionScratch) limitList(l *ledger.Ledger, q *startReq) error {
 	row := s.recipes.row(q.recipe)
+	s.infra.request(q)
 	s.limits = s.limits[:0]
 	yieldCap, yieldReason := yieldRefusal(s.cfg.Recipes[q.recipe].Sited, q.hasProfile, q.effective)
 	code := limitZeroYield
@@ -390,6 +445,24 @@ func (s *productionScratch) limitList(l *ledger.Ledger, q *startReq) error {
 		code = limitNoSite
 	}
 	s.limits = append(s.limits, production.Limit{Cap: yieldCap, Reason: code})
+	if err := s.appendToolLimits(l, q, row); err != nil {
+		return err
+	}
+	s.limits = appendNeedLimits(s.limits, q)
+	if err := s.appendInputLimits(l, q, row); err != nil {
+		return err
+	}
+	if q.capped {
+		s.limits = append(s.limits, production.Limit{Cap: q.drawCap, Reason: limitNoEndowment})
+		s.limits = appendTenureLimits(s.limits, q)
+	}
+	s.limits = appendBuildLimits(s.limits, q)
+	return nil
+}
+
+// appendToolLimits appends one limit per tool, in the order of the recipe. A commodity
+// that is both a tool and an input gets the defensive cap of 4.2.3.
+func (s *productionScratch) appendToolLimits(l *ledger.Ledger, q *startReq, row *recipeRow) error {
 	for _, t := range row.tools {
 		held, reserved, err := l.Holding(q.account, int(t.commodity))
 		if err != nil {
@@ -403,6 +476,11 @@ func (s *productionScratch) limitList(l *ledger.Ledger, q *startReq) error {
 		}
 		s.limits = append(s.limits, production.Limit{Cap: c, Reason: limitNoTool})
 	}
+	return nil
+}
+
+// appendInputLimits appends one limit per input, in the order of the recipe.
+func (s *productionScratch) appendInputLimits(l *ledger.Ledger, q *startReq, row *recipeRow) error {
 	for _, in := range row.inputs {
 		held, reserved, err := l.Holding(q.account, int(in.commodity))
 		if err != nil {
@@ -410,10 +488,21 @@ func (s *productionScratch) limitList(l *ledger.Ledger, q *startReq) error {
 		}
 		s.limits = append(s.limits, production.Limit{Cap: production.Cap(held-reserved, int64(in.quantity)), Reason: limitNoInput})
 	}
-	if q.capped {
-		s.limits = append(s.limits, production.Limit{Cap: q.drawCap, Reason: limitNoEndowment})
-	}
 	return nil
+}
+
+// appendTenureLimits appends the limits of the tenure module after the endowment's,
+// no_title and rent_funds in the master order of spec-production.md 4.2.1 (spec-land.md
+// 4.5.1): a request closed to its principal by rule is 0, and the rent cap is the most
+// executions whose rent the principal can pay.
+func appendTenureLimits(limits []production.Limit, q *startReq) []production.Limit {
+	if q.noTitle {
+		limits = append(limits, production.Limit{Cap: 0, Reason: limitNoTitle})
+	}
+	if q.hasRentCap {
+		limits = append(limits, production.Limit{Cap: q.rentCap, Reason: limitRentFunds})
+	}
+	return limits
 }
 
 // abundance is the abundance factor of a recipe in a region, in basis points: 10
@@ -436,7 +525,13 @@ func (s *productionScratch) maxExecutions(l *ledger.Ledger, q *startReq) (k0 int
 		return 0, "", err
 	}
 	k, code := production.Count(q.weight, q.maximum, s.limits)
-	return k, limitReason(code), nil
+	reason = limitReason(code)
+	s.facCut = max(s.freeOfNeeds(q)-k, 0) // before the room bound: a cut of the room is not the capacity's
+	s.roomCut = 0
+	if s.sto != nil {
+		k, reason = s.sto.boundExecutions(l, q, k, reason, &s.roomCut)
+	}
+	return k, reason, nil
 }
 
 // start begins a job (spec-production.md 4.3, 4.4, 5.1). j must hold no job
@@ -457,6 +552,7 @@ func (s *productionScratch) start(l *ledger.Ledger, j *job, residues []int64, q 
 	if err != nil || k == 0 {
 		return startResult{reason: reason}, err
 	}
+	cut := s.roomCut
 
 	// The pending output and the new residues are formed before the ledger
 	// is touched, so a value that does not fit refuses the start whole.
@@ -478,7 +574,7 @@ func (s *productionScratch) start(l *ledger.Ledger, j *job, residues []int64, q 
 	copy(residues, s.newRes)
 	j.recipe, j.executions, j.principal, j.yield = q.recipe, k, q.principal, q.effective
 	j.remaining = s.cfg.Recipes[q.recipe].Duration
-	return startResult{k: k, effective: q.effective}, nil
+	return startResult{k: k, effective: q.effective, cut: cut}, nil
 }
 
 // formPending fills j.pending and s.newRes for k executions of the recipe. On a
@@ -557,9 +653,12 @@ type completion struct {
 	recipe     RecipeID
 	executions int64
 	yield      int64
-	created    []int64
-	disposed   []int64
-	overflow   []int64
+	// principal is the owner of what the job made: a facility it builds is the principal's
+	// (spec-infrastructure.md 4.2.1). The job is cleared by the time the world reads this.
+	principal AgentID
+	created   []int64
+	disposed  []int64
+	overflow  []int64
 }
 
 // cutOutputs sorts the pending output of j into s.created, s.disposed and
@@ -588,6 +687,9 @@ func (s *productionScratch) cutOutputs(l *ledger.Ledger, j *job, row *recipeRow,
 				}
 			}
 			fit := min(q, max(0, maxQty-held))
+			if s.sto != nil {
+				fit = s.sto.fitRoom(l, account, o.commodity, fit, s.outputs)
+			}
 			s.disposed[i], s.overflow[i] = q-fit, q-fit
 			if fit > 0 {
 				s.outputs = append(s.outputs, ledger.Line{Commodity: int(o.commodity), Quantity: fit})
@@ -607,7 +709,11 @@ func (s *productionScratch) complete(l *ledger.Ledger, j *job, account int, maxQ
 	row := s.recipes.row(j.recipe)
 	s.cutOutputs(l, j, row, account, maxQty)
 	if len(s.outputs) > 0 {
-		if err := l.Transform(account, nil, s.outputs); err != nil {
+		form := ledger.CreditFree
+		if s.sto != nil {
+			form = s.sto.pledgeForm(l, account)
+		}
+		if err := l.TransformCredited(account, nil, s.outputs, form); err != nil {
 			// Excluded from coverage (testing.md 9.5): each line is cut to the
 			// room read in this step; only an int64 overflow of a flow total
 			// could refuse it.
@@ -622,7 +728,7 @@ func (s *productionScratch) complete(l *ledger.Ledger, j *job, account int, maxQ
 			}
 		}
 	}
-	c := completion{recipe: j.recipe, executions: j.executions, yield: j.yield, created: s.created, disposed: s.disposed, overflow: s.overflow}
+	c := completion{recipe: j.recipe, executions: j.executions, yield: j.yield, principal: j.principal, created: s.created, disposed: s.disposed, overflow: s.overflow}
 	j.clear()
 	return c
 }
@@ -778,6 +884,17 @@ func (w *World) loadJobs(_ *restoreCtx, r *codec.Reader) error {
 	return nil
 }
 
+// jobOnList says the recipe of a job read from a checkpoint is one its worker a may hold:
+// on its role's list, or, in the hire form, on the hire list of the principal's role (a
+// hired worker's recipe is the employer's; a job the agent is its own principal of is never
+// a hired one).
+func (w *World) jobOnList(a *agent, rec RecipeID, principal int64) bool {
+	if _, ok := slices.BinarySearch(w.roles.row(a.role).jobs, rec); ok {
+		return true
+	}
+	return principal != int64(a.id) && principal >= int64(w.firstHousehold) && principal < int64(len(w.agents)) && w.employment.hiresRecipe(&w.agents[principal], rec)
+}
+
 // loadJob reads the job of a, whose flag was set: the recipe, the executions left
 // and made, the principal, the yield and the pending quantity of each output.
 func (w *World) loadJob(r *codec.Reader, a *agent) {
@@ -791,7 +908,7 @@ func (w *World) loadJob(r *codec.Reader, a *agent) {
 	principal := r.Bounded("principal", math.MaxInt64)
 	j.principal = AgentID(principal)
 	j.yield = r.Bounded("yield", MaxYieldBP)
-	_, onList := slices.BinarySearch(w.roles.row(a.role).jobs, rec)
+	onList := w.jobOnList(a, rec, principal)
 	switch {
 	case r.Err() != nil:
 		return

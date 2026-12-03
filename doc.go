@@ -315,6 +315,69 @@
 //     one account to another under a reason, refused whole or applied whole.
 //   - Trainee: an agent that learns a role under a trainer for a number of
 //     ticks; a recipe may be trainee-eligible.
+//   - Trainer: a living agent holding a role with TrainingTicks above 0 that
+//     takes trainees of that role, at most MaxTrainees at once.
+//   - Application: an agent's request to join the traineeship queue of a role
+//     in its region; one at a time. The default spawner makes it only for an
+//     agent of weight 1 when the return on the tool and the training beats the
+//     required return.
+//   - Queue (of applicants): the applicants for a role in a region, in the order
+//     of the tick they applied and then the agent ID; a trainee returned by a
+//     trainer's removal rejoins it ahead by ticks served.
+//   - Place: room for one trainee with a trainer; a place opens when a trainer
+//     holds fewer than MaxTrainees and the gain is not negative.
+//   - Teaching tick: a tick in which a trainer's teaching accumulator reaches
+//     10 000 and the trainer starts no skilled recipe; a job in progress goes on.
+//   - Teaching load: the share of a trainer's working time one trainee takes, in
+//     basis points (Role.TeachingLoad).
+//   - Expected wait: the ticks an applicant expects to queue, the applicants ahead
+//     times TrainingTicks over the places, rounded up.
+//   - Board: the upkeep a trainer supplies to its trainees in kind, consumed from
+//     the trainer's account; it is the trainee's whole income.
+//   - Held (completion): a trainee at TrainingTicks that stays a trainee, and keeps
+//     its trainer's place, while the target role has no headroom for it.
+//   - TraineeshipStarted, TraineeshipCompleted, TraineeshipEnded: the events of a
+//     place filled, a course completed (the agent changes role) and a course that
+//     ends without completing (the reason names why). TraineeRow is the snapshot
+//     row of a traineeship in progress: the trainee, its trainer, the role it
+//     trains for, the region, the ticks served and the tick it applied.
+//   - Technology: the module of productivity growth: a gain in yield held per region
+//     and technology field (Technology is the module's configuration, TechField its
+//     field row, TechFieldID the typed ID of a field, an index in ascending order of the
+//     ID string). It is not the technology matrix of the viability check.
+//   - Cell: a region and a technology field; it holds the experience, the advance and
+//     the catch-up carry, and has no account, no price and no owner.
+//   - Experience: the executions of a field's recipes that completed in a cell,
+//     cumulative, saturating at MaxExperience.
+//   - Learned gain: the gain from experience, DoublingBP for each doubling of the
+//     experience plus the base over the base; exact at a doubling.
+//   - Advance: the gain a cell has from the trend, discoveries, contact and the call
+//     of AdjustTechnology, in basis points, stored between 0 and the cap.
+//   - Technology gain: the learned gain plus the advance, at most the cap of the field; the
+//     technology factor of a recipe in the field is 10 000 plus the gain.
+//   - Doubling: a doubling of the experience plus the base over the base; the gain
+//     of one is DoublingBP.
+//   - Base: the executions already behind a field, which sets how slowly it learns.
+//   - Trend: a gain added a year to every cell of a field, by a carried remainder.
+//   - Discovery: a step of gain with a chance each tick, for a cell that practises;
+//     the chance is a keyed hash of the key, the tick and the cell, with no draw.
+//   - Key (of the technology module): a 64-bit value derived from the effective seed,
+//     never drawn and never saved.
+//   - Practises: a cell practises in a tick when an execution of its field completed
+//     in it that tick.
+//   - Contact: the link between two regions at a distance below the reach of a field;
+//     the contact weight falls linearly with the distance and is 0 at the reach.
+//   - Reach: the distance at which contact is lost, in the distance unit of the pack.
+//   - Frontier: the best contact-weighted gain of the other regions for a cell, read
+//     from a snapshot taken once in the step.
+//   - Gap: the frontier less the gain of a cell.
+//   - Catch-up: the share of the gap a cell closes a year, by a carried remainder.
+//   - Cap (of a field): CapBP, the largest gain of a cell of the field.
+//   - Premium: the ratio above the replacement ratio at which a population settles
+//     while a gain grows.
+//   - TechnologyAdjustment, TechRow, TechnologyAdvanced, TechnologyAdjusted: the entry
+//     of a call that moves the advance of a cell, the snapshot row of a cell, the event
+//     of a step and the event of a call.
 //   - Upkeep: the goods one household must consume each tick to stay alive.
 //   - Warning: a configuration that is legal but probably a mistake; Warnings
 //     returns it as a value with a path and a rule and it never fails
@@ -1334,4 +1397,514 @@
 //     detectors, per seed set, in a fixed order with no float and no clock.
 //   - Acceptance tier: where a fact runs: short (unit), gate, nightly or long (a build
 //     tag), by its run length and seeds.
+//   - Store: a facility that adds room to the account of the agent that owns it, of a
+//     store class; the agent owns it and no other agent uses it (spec-storage.md 3.5).
+//   - Store class: a kind of store, data: a capacity pair and an optional settlement
+//     flag; no code names one (StoreClass, spec-storage.md 3.2).
+//   - StoreClass: the configuration row of a store class: its ID, mass room, bulk room
+//     and the flag its region's settlement class must carry.
+//   - StoreClassID: the typed ID of a store class, its position in the sorted classes of
+//     the effective configuration.
+//   - Storage: the optional module that gives an account a room; its presence in
+//     Config.Modules switches it on (spec-storage.md 12.1).
+//   - Capacity: a pair of room, a mass room and a bulk room, as a base room or one
+//     store adds; as a type it is the pair of the Storage configuration.
+//   - RoleRoom: the storage row of one role: its base room per household and the store
+//     classes each agent of the role is created with.
+//   - Room: the pair of mass and bulk an account may hold; goods fit it if and only if
+//     both sums are within it. Only a limited account has one.
+//   - Base room: the room per household of a role, the household's own space; the room
+//     of an account is its weight times the base room plus the capacity of its stores.
+//   - Limited (account): an account that has a room, which is an agent whose role has a
+//     base room; a pseudo-agent is never limited, and an unlimited account has no bound.
+//   - Pledge: the room that goods not yet in an account will take, the pending output of
+//     the agent's job and the lines of the shipments that name it as consignee; derived,
+//     never saved.
+//   - Reserved room: the room of the bids an account has admitted in the current tick;
+//     it exists only inside a tick.
+//   - Free room: the room less the load, the pledge and the reserved room, read as 0
+//     where it would be negative.
+//   - Upkeep room: the load of one tick's upkeep of an agent, the room that a job start
+//     and a dispatch must leave free.
+//   - Cut of the room: a fall of the room below what a pledge needs, by a weight
+//     reduction or a role change; the pledge is then cut at the credit, never refused.
+//   - Stored load: the part of an account's load above its base room, up to the
+//     capacity of its stores, a read with no attribution to commodities.
+//   - Buffer store: a store of large capacity held against a shortage; its owner is a
+//     strategy of its own (spec-storage.md 10.1).
+//   - StoreCount: the stores of one class that an agent owns, as the agent query reports
+//     them.
+//   - RoomState: the room group of the agent query: room, load, pledge, free room and
+//     stores of an account.
+//   - StoreRow: the stores of one class in one region, a row of the snapshot.
+//   - Owns a store: an agent owns a store if its stores of any class are at least one;
+//     it then cannot make a self-carried trip or a relocation.
+//   - StoreChanged: the event of one store added to an agent or removed from it.
+//   - RoomCut: the units of a bid that the default strategy took off for room, in
+//     TradePlan.Cuts, for the world to count and log.
+//   - RoomLimited: the event of a region and role's tick in which a room cut or refused
+//     a start, a bid or a shipment, or the default strategy discarded.
+//   - Jurisdiction: a named node of one tree over the regions, with an optional parent
+//     and an optional seat; it has no behaviour, law or state of its own (Jurisdiction
+//     is the type of its configuration row, JurisdictionID its typed ID, an index in
+//     ascending order of the ID string, and NoJurisdiction means none).
+//   - Polity: the jurisdiction tree and the membership of the regions, as a plain-data
+//     value with the queries of the module (Polity); PolityConfig is the module, a
+//     pointer of Config.Modules (spec-polity.md). Member is the row that makes a region a
+//     direct member of a jurisdiction.
+//   - Root (of a polity): a jurisdiction with no parent; a forest has several.
+//   - Chain (of a region): its direct jurisdiction and the ancestors of it, innermost
+//     first; empty for a region with no row.
+//   - Covers: a jurisdiction covers a region when it is in the region's chain.
+//   - Common jurisdiction: the innermost jurisdiction that covers two regions, or none.
+//   - Region crossing: for an ordered pair of regions, the jurisdictions a good exits (innermost
+//     first) and enters (outermost first) in going from the first to the second (the type
+//     Crossing).
+//   - Exit, Enter: the two lists of a crossing.
+//   - Border: the crossing of an ordered pair when Exit or Enter is not empty; it is
+//     derived, not stored.
+//   - Border depth: the depth of the common jurisdiction of two regions, or -1.
+//   - Seat: the region a jurisdiction is governed from, where its treasury account sits.
+//   - Governed: a jurisdiction with a seat; it has a treasury.
+//   - Grouping: a jurisdiction with no seat; it has a place in the tree and creates
+//     nothing.
+//   - Treasury: the account of a governed jurisdiction, of the kind Treasury, with a
+//     pseudo-agent; it is not the pool of a region (JurisdictionRow is its snapshot row).
+//   - Treasury sector: the non-boundary sector of the money identity that holds the
+//     treasury accounts (RegionRow.MoneyTreasury).
+//   - Combining mode: how the rows of a table keyed by jurisdiction combine along a
+//     chain: innermost (the first row), added (the sum) or scaled (the product, rounded
+//     once).
+//   - Tenure: the optional module that says who may draw on an endowment and at what
+//     rent; its presence in Config.Modules (TenureConfig) switches it on
+//     (spec-land.md). "Land" is not a term: it stays only in the name of the spec file.
+//   - Title: a share, in basis points, of the snapshot stock of one endowment, held by
+//     one agent or by the estate pool of the endowment's region; never a rank or an
+//     honorific (Holding is the configuration row that gives it, HoldingsState and
+//     TitleState its checkpoint and snapshot forms, TitleTransfer a move at a call).
+//   - Holder: the agent, or the pool, that holds a title (HolderRef names it in a row).
+//   - Commons share: 10 000 basis points less the titles of an endowment; the units it
+//     covers are free (RES 5.3 when no title exists).
+//   - Entitlement: the whole units of a title at a snapshot, by the largest remainder
+//     (not the entitlement of the other specs).
+//   - Unused entitlement: what a holder's own requests left of its entitlement, which
+//     is let to others.
+//   - Let: a unit of an unused entitlement offered to others and drawn for a rent; the
+//     verb is not "lease".
+//   - Lessor: a holder with an unused entitlement that supplies let units.
+//   - Tenant: a request served from let units.
+//   - Ration tier: one of the three parts of the ration of a titled endowment: own,
+//     commons, let (not the tier of a bid's gap, nor STY's tier of tests).
+//   - Posted rent: the rent per unit let that a term sets, before the scale; state
+//     when a rent step is configured (TenureTerm is its row).
+//   - Rent in force: the posted rent times the rent scale over 10 000, at least 1 when
+//     both are positive; what a tenant pays (RentPaid is the event of its tick).
+//   - Rent scale: the slot between ticks that scales the posted rent, 0 to MaxShockBP
+//     (RentScaled is its event).
+//   - Closed (endowment): an endowment that lets nothing, so its unused entitlements
+//     stay in the stock.
+//   - Enclosure, Release: the two directions of a transfer of titles to and from the
+//     commons (TitleTransferred is the event of each title moved).
+//   - Principal (of a request): the account whose inputs the job uses, the holder
+//     status of a job; the executor except in a hire or a traineeship.
+//   - Apportionment: the sharing of a whole stock in whole units by the largest
+//     remainder, ties by the stateless key and then the ID.
+//   - No agent: the constant -1 of AgentID, the commons as a party of TransferTitles.
+//   - Priced out: the units of a request clipped by what its principal can pay at the
+//     rent in force.
+//   - Forfeited: rent that a payee at MaxMoney could not receive, which is not charged
+//     (RegionMoney is the per-region money row of RentPaid).
+//   - Held: the unused entitlement of a closed endowment.
+//   - Settlement class: the size class of a region, derived from its households and
+//     ordered by its enter threshold; SettlementClassID is its index in that order and
+//     NoSettlementClass means none (Settlements is the module, a pointer of
+//     Config.Modules; SettlementClass is the type of a configured class and
+//     RegionSettlement the row that scales or floors one region; spec-settlements.md).
+//   - Enter threshold: the households at or above which a class is reached from below.
+//   - Leave threshold: the count below which a class is given up; the enter threshold
+//     less the band.
+//   - Band (of a class): the basis points of an enter threshold between it and its leave
+//     threshold (BandBP); the settlements module's own term, not a band of stylised facts.
+//   - Dwell: the least ticks between two changes of a region's class.
+//   - Settlement review: the one step, at P7.2a, that gives a region its class from its
+//     household count.
+//   - Household count (of a region): the sum of the weights of the live agents whose
+//     account is in the region, pseudo-agents excluded.
+//   - Flag: a name a class carries; a permission that a reader asks for.
+//   - Limit: a name with a count per class (ClassLimit); no row means no limit and 0
+//     means a closed gate.
+//   - Class gate: a role field (Role.Needs, Role.Ceiling) that a class opens or bounds; not
+//     the gate region of an outside node.
+//   - Class floor: the lowest class a region may have (RegionSettlement.Floor); not the
+//     price floor or the belief floor.
+//   - Held change: a class change the review found due that the dwell holds; it leaves
+//     no state and is reported by SettlementHeld.
+//   - Headroom (of a role's ceiling): the limit of the region's class less the
+//     households of the role, never below 0.
+//   - Ceiling (of a role): the limit that bounds the households of the role in a region.
+//   - SettlementClassChanged, SettlementHeld: the events of a class change and of a held
+//     change.
+//   - Credit: the optional module that puts the ledger's claims to use: a role with a Lend or
+//     Borrow block posts offers and requests, a round matches them at a posted rate, and a
+//     debtor repays at the due tick; its presence in Config.Modules switches it on
+//     (spec-credit.md 4.1). A credit of goods is the ledger's posting of goods, not this.
+//   - CreditTerms: the credit block of a role: exactly one of Lend and Borrow.
+//   - LendTerms: what a lender posts and keeps: the posted rate, the longest term, the ticks
+//     of its upkeep it keeps out of its offers and the share of its lendable money it offers.
+//   - BorrowTerms: what a borrower accepts and may owe: its highest rate, its exposure cap in
+//     ticks of upkeep and the slack added to the horizon of its gap.
+//   - CreditRequest: a plan field that asks for a loan of a principal, a term and a highest
+//     rate; it lasts one tick.
+//   - CreditOffer: a plan field that offers money on a longest term at a posted rate; it lasts
+//     one tick.
+//   - ClaimFilter: the region and role filter of the call that forgives claims.
+//   - ClaimRow: the snapshot row of an open claim.
+//   - CreditTotals: the seven cumulative totals of the claim list in the snapshot.
+//   - CreditState: the claims of one agent in its state: what it owes and is owed, the group of
+//     the credit view without the block.
+//   - Loan: a claim formed by the credit round: the lender's principal moves to the borrower
+//     at formation and the interest is fixed then.
+//   - Lender, Borrower: a role with a Lend block and a role with a Borrow block; the agents of
+//     the role are the households that offer and request. No role has both.
+//   - Posted rate: the yearly rate in basis points a lender offers at, simple interest; 0
+//     lends at no interest.
+//   - Effective rate: the posted rate times the rate scale of the lane, half to even, clamped
+//     to the bound; the rate a loan is formed at.
+//   - Rate scale: the world state, per region, that scales the posted rates of a round; 10 000
+//     leaves them as posted. It is not configuration and is not hashed.
+//   - Term (of a loan): the ticks from formation to the due tick.
+//   - Interest (of a claim): the amount fixed at formation, simple, paid at the end with the
+//     principal; it never grows, there is no penalty and no interest on arrears.
+//   - Owed: what is left to pay of a claim: its principal owed and its interest owed.
+//   - Due tick: the tick at which a claim falls due, the tick of formation plus the term.
+//   - Overdue: a claim with an amount owed after its due tick; it is paid on every later
+//     tick as money above the shield allows.
+//   - Arrears: the state of a debtor with an overdue claim; it is refused a new request.
+//   - Shield: the ticks of a debtor's upkeep cost that credit settlement leaves with it.
+//   - Credit settlement: the pass at P1.7a in which each debtor with a claim due or overdue
+//     pays pro rata with the largest remainder, interest first.
+//   - Waterfall: the payment of a removed debtor's whole balance, with no shield, to its
+//     claims before the rest goes to the estate.
+//   - Passed (claim): a claim whose creditor was removed; it becomes the estate account's
+//     with no money moved.
+//   - ClaimID: the ID of a claim, issued in order of formation.
+//   - Origin (of a claim): what formed it, a closed set: OriginLoan, a loan of the credit
+//     round, or OriginPayout, a payout claim of an insurance cover; both are settled alike.
+//   - LoanEnded, LoanPassed, CreditSettled: the events of a claim that ends, of a claim that
+//     passes to an estate and of the settlement pass of a region.
+//   - LoanFormed, CreditRound: the events of a loan formed at P3.3b and of the round of a
+//     region (its admissions, refusals, loans and unfilled principal).
+//   - CreditRateScaled: the event of a call that sets the rate scale of a region.
+//   - Written off (claim): a claim ended with its owed lost, after the write-off ticks or at
+//     the removal of its debtor.
+//   - Forgiven (claim): a loan ended by the call that forgives claims; no money moves.
+//   - Exposure cap: the most principal a borrower may owe, in ticks of its upkeep cost.
+//   - Credit room: the principal a borrower may still ask for under its exposure cap.
+//   - Cash gap: the money a borrower's job needs before the job pays, over its horizon.
+//   - Round (of credit): the matching at P3.3b of the admitted requests and offers of a
+//     region at the lenders' posted rates; a lane of it is a region.
+//   - Fiscal: the optional module in which the treasury of a governed jurisdiction takes
+//     and gives money and goods by rules written as data; its presence in
+//     Config.Modules (Fiscal) switches it on (spec-fiscal.md). It creates and destroys no
+//     money and draws no random number.
+//   - Fiscal flow: one configured rule of the module, of six kinds (Tax, Duty, Toll,
+//     Payout, Purchase, Release), named by a string ID that is also its ledger reason;
+//     the six kinds and a money flow share one ID namespace.
+//   - Authority (of a fiscal flow): the governed jurisdiction whose treasury a flow pays
+//     into or out of, and whose chain bounds the regions the flow acts on.
+//   - Tax: a recurring transfer from a class of accounts to the treasury of its authority
+//     (Tax). A head tax is a fixed amount a household, a holding tax a rate on the balance
+//     above an exemption, a tax on a pool takes the estate account of a region, and a
+//     remittance is paid by a subordinate treasury; they are four ways to write one Tax.
+//   - Duty: a rate on the value of the trades of a market, paid by the buyer or the
+//     seller at P4.1a (Duty). A sales duty is paid by the seller, a purchase duty by the
+//     buyer, a tariff is a duty on a trade with an outside counterparty. Its base is the
+//     sum of the values of the matching trades of the tick for one payer.
+//   - Toll: a charge per carrying unit on a shipment that crosses a border, paid by the
+//     shipper at dispatch (Toll); a shipment that cannot pay is refused whole.
+//   - Payout: a recurring transfer from a treasury to a class of accounts, in money or in
+//     kind (Payout); when the treasury holds less than is due it is cut pro rata.
+//   - Standing order: a treasury's bid (Purchase) or ask (Release) for one commodity in the
+//     market of its seat region, at a fixed fraction of the reference price; a treasury
+//     reads no market price. Purchase and Release are the two configuration rows.
+//   - Counterparty (of a trade): the pseudo-agent of an outside node that takes the other
+//     side of a trade; it never pays a duty.
+//   - Payee: the account a fiscal transfer pays; the payer is the account it is taken from
+//     (qualified: not the payer of a delivery contract).
+//   - Cut (of a payout): the pro rata share a recipient receives when the treasury holds
+//     less than the total due, with the largest remainder and the keyed tie; the
+//     shortfall is not carried. Pro rata means in proportion to what each is due.
+//   - Window (of a fiscal flow): the ticks and seasons in which a flow acts (Window: Start,
+//     Until, Seasons); not the welfare window nor the price window.
+//   - Scale (of a fiscal flow): the flow's runtime factor in basis points, set between
+//     steps through the same slot as a money flow's; it is state and is not hashed.
+//   - FiscalFlowApplied: the aggregate event of one fiscal flow in one region and tick,
+//     with the counts of the rules that stay silent (Short, Cut, Headroom, Exempt); its
+//     kind is a Kind (KindTax, KindDuty, KindToll, KindPayout) and its class a
+//     FiscalClass (FiscalHouseholds, FiscalPool, FiscalTreasury).
+//   - TreasuryOrdered: the aggregate event of the standing orders (purchases and releases)
+//     of one authority at P3.4a, with the units wanted and placed on each side and the
+//     units cut for cash, for the hold and for stock.
+//   - Hire: the one-job contract of the hire form of the employment module
+//     (spec-employment.md 3.4): a worker household runs one recipe of an employer's
+//     hire list for the employer's account, for a wage fixed at formation and paid a
+//     tick at a time from an escrow. HireID is its ID, issued in order of formation;
+//     HireFormed and HireEnded are the events of a hire that forms and that ends, and
+//     HireRow is the snapshot row of a hire in flight.
+//   - Hire list: the recipes of an employer's block (Employer.Recipes) that a hired
+//     household may run for it, a subset of the role's own recipes.
+//   - Establishment: the most hired executions an employer has in progress at once
+//     (Employer.MaxHires), added to its own labour.
+//   - Vacancy: a position an employer posts for one recipe of its hire list, with the
+//     most it bids; HireRequest is the value the strategy returns, and VacancyRow the
+//     row of the labour round that counts what became of it.
+//   - Positions: the number of hired executions an employer can afford and supply
+//     this tick, the least of its establishment, its stock, its tools and its cash.
+//   - Labour offer: what a worker's strategy returns to be hired: the households it
+//     offers and the least wage it accepts. LabourOffer is the value.
+//   - Reservation wage: the least wage per household-tick a worker accepts, the value of
+//     its own best alternative; not the ledger's reservation, and the Reserve of a
+//     LabourOffer is the field.
+//   - Employer's bid: the most an employer pays for a position, the net value of the
+//     work per tick; not an order side, and the Bid of a HireRequest is the field.
+//   - Worker share: the share of the margin between the reservation wage and the bid
+//     that the worker receives, in basis points (Employer.WorkerShareBP); the wage is
+//     derived from it at formation and is never a field.
+//   - Labour round: the matching at P2.5a of the admitted labour offers and vacancies of
+//     a region, first fit, and the formation of the hires; LabourRound is the aggregate
+//     event of a region at P2.8b, with LabourRow its rows by worker role and VacancyRow
+//     its rows by employer role.
+//   - Lane (of the labour round): the households offering and the positions posted for
+//     one pair of a worker role and an employer role in a region; the lane of the
+//     solver and the lane of a merchant are not this.
+//   - Escrow (of a hire): the Escrow account that holds the bill of a hire, the wage
+//     times the households and the ticks, from formation to the end of the hire; it
+//     shares the free list of Escrow accounts with the delivery contracts.
+//   - Unmatched (household): a household that offered its labour and was not hired in
+//     the round; it works for itself that tick.
+//   - Unemployment: a measure of the households that offered and were not hired, never
+//     a state of an agent; the preset Unemployment reports it.
+//   - Hired yield: the factor Employer.HireYieldBP on the yield of a hired execution,
+//     in place of the trainee factor.
+//   - open_hire: the refusal of a relocation of an agent that is the principal of an
+//     open hire (ErrRegionBound).
+//   - Risk: the optional module that gives a shipment on an edge and a store of a class
+//     a chance to lose a share of its goods; its presence in Config.Modules (Risk)
+//     switches it on (spec-risk.md). "Hazard" is not used for a row.
+//   - Risk row: a route row (RouteRisk: an edge and a mode) or a store row (StoreRisk: a
+//     region and a store class); absence is no risk.
+//   - Exposure: what a strike can reach: a cargo in a Transit account, a trip account
+//     of a self-carried trip, or a stored part of a limited account; not a household
+//     base room, money, an estate, and not POL's or POP's "exposed" household.
+//   - Strike: the event that a draw of the world is below the effective probability of
+//     a row; a strike with no loss is still a strike.
+//   - Severity: the share of each commodity a strike takes, SeverityBP of a row.
+//   - Common row, unit row: a row drawn once a tick for everything it meets, or once for
+//     each shipment or store it meets (Common is the flag).
+//   - Effective probability: the strike probability of a row times its risk scale over
+//     10 000, at most 10 000; a row at 0 takes no draw.
+//   - Loss share: the LossBP of a shipment, fixed at dispatch from the struck rows of its
+//     path and applied at its arrival; the kept share is 10 000 less it.
+//   - Stored fraction: the part, in basis points, of a limited account's load that a
+//     store of a class holds, the larger of its mass and bulk fractions.
+//   - Expected loss: the loss share of a route in the mean over its rows, read by an
+//     agent as RouteRow.LossBP and RouteLoss; never applied to the ledger.
+//   - Risk scale: a slot between ticks, from 0 to MaxShockBP, that scales the strike
+//     probability of a row and never its severity (RouteRiskScale and StoreRiskScale
+//     are the entries of a call, RouteRiskScaled and StoreRiskScaled its events); not
+//     the capacity scale of RES nor the birth scale of POP.
+//   - Total loss: a shipment whose loss share is 10 000.
+//   - Trip account: the holdings of the traveller of a self-carried trip, which a strike
+//     takes a share of at arrival, the mode's vehicle left out (ShipmentArrived
+//     carries AccountLost).
+//   - StoreLoss: the event of one agent and store class struck at P8.1a.
+//   - Infrastructure: the optional module of fixed capital; its presence in Config.Modules
+//     (Infrastructure is its configuration) switches it on (spec-infrastructure.md).
+//   - Facility: a record of fixed capital with an owner, a region, a class and a condition;
+//     it is not a good and it has no ledger account (FacilityID is its ID, issued in order
+//     of creation and never reused; FacilityState, FacilityView and FacilityRow are its
+//     forms at a query, in a strategy's view and in the snapshot).
+//   - Facility class: data, keyed by ID: a kind and the fields the kind uses (FacilityClass
+//     is its configuration row, FacilityClassID its typed ID, an index in ascending ID
+//     order).
+//   - Kind (of a facility class): one of four constants, site, route, ground or store; the
+//     words are kinds and not entities of the world, and they are not the words of the
+//     other specs with the same spelling (a route is not a region edge, a site is not the
+//     site factor of a yield profile). FacilityKind is the closed set of the transitions of
+//     a facility, not this.
+//   - Site: a facility that a recipe needs (Recipe.Needs) and that serves a number of
+//     executions a tick.
+//   - Route (facility): a facility that speeds the transit factor of an edge.
+//   - Ground improvement: a facility that raises the effective capacity of an endowment.
+//   - Store facility: a facility that installs a store of a store class in its owner's
+//     account.
+//   - Condition: the wear units a facility has left, from 1 to the durability of its class
+//     (0 is ruin and the record is removed). The durability of a class is not the
+//     durability of a commodity.
+//   - Decay: the units of condition a facility loses each tick, used or not.
+//   - Use wear: the units a site loses for each execution it serves, at the start of the
+//     job.
+//   - Effect fraction: the share of its effect a facility gives, its condition over its
+//     durability, rounded down for a gain and up for a capacity.
+//   - Gain (of facilities): the capped sum of the effect fractions of the route or ground facilities that
+//     apply to a pair or an endowment, in basis points.
+//   - Ruin: the end of a facility, at condition 0; the ID is not reused.
+//   - Repair: a job whose completion restores condition to the principal's facilities,
+//     most worn first (FacilityRepair is its clause).
+//   - Build: a job whose completion creates facilities for its principal (FacilityBuild is
+//     its clause; InitialFacility is the row that creates them at construction, NewFacility
+//     the entry of a call).
+//   - Commissioning: the entry of a new facility into the effect tables, at the next
+//     facility step P8.3b, so a facility built in a tick acts from the next.
+//   - Effect table: the per-class and per-region capacities, gains and counts derived from
+//     the facility records; rebuilt at P8.3b and at a call, never saved.
+//   - Install, pending (of a store facility): a store facility is installed when the store
+//     is added to its owner's account; it is pending while the owner is away, has no room
+//     or has moved.
+//   - FacilityAdjustment, FacilityTransfer: the entries of the calls that set a condition
+//     and move a facility to another owner.
+//   - FacilityChanged, FacilityLimited: the events of a facility transition and of the
+//     facility step's aggregate of a region and class.
+//   - Body: a named set of households selected by role and region, with a limit on how many
+//     (its places), a limit on its members' trainees and an optional need. It has no account,
+//     agent ID or state of its own. Institutions is the module's configuration, Body its row,
+//     BodyID the typed ID of a body, an index in ascending order of its ID, and NoBody means
+//     none.
+//   - Member, outsider: a household that the membership round admitted to a body in the region
+//     it is in, and an eligible household that was not. Eligible: a household whose role is on
+//     the body's list and whose region is in its scope; a pseudo-agent never is.
+//   - Place (of a body), headroom (of a body): the households of a body's roles that a region of
+//     its scope may hold, 0 meaning no limit, and what is left of it for entry, births and a
+//     completion; a role in a body has the least of its class limit's and its body's.
+//   - Seniority: the order of admission to a body, by the tick the household took its role,
+//     then a stateless key of the tick and the agent, then the agent ID.
+//   - Right: the exclusive claim of a body, or of nobody (a prohibition), to one activity on
+//     one subject in one scope key. RightID is the typed ID of a right and Right its row.
+//   - Activity, subject, scope key: what a right gates (produce, sell, buy or train), the
+//     recipe, commodity or role it is about, and the region or jurisdiction it holds in.
+//   - In force, suspended: a right that is the innermost row of the region's chain, and one a
+//     consumer has set aside between ticks, which leaves its key open.
+//   - Principal, executor, Who: the household that starts a job and the one that works it
+//     (a hire); the field Who of a right says whose membership a produce right tests.
+//   - Control: a legal range for the price of one commodity in one scope, a cap and a floor in
+//     basis points of the effective reference price. ControlID is the typed ID of a control or
+//     a rate limit, one namespace, and Control is its row.
+//   - Rate limit: a legal cap on the yearly rate a borrower may accept in a scope. RateLimit is
+//     its row.
+//   - Legal range, cap, floor, clamp, legal price: the range of a control in minor units, the
+//     highest and lowest limit price it allows (the cap and the floor stay qualified: the
+//     settlement floor and the region cap are other things), the replacement of a bid's limit
+//     above the cap and of an ask's below the floor in the admission of the market, and the
+//     price that results.
+//   - Membership round: the pass at P1.9a that lapses and admits members by seniority.
+//   - Held completion: the completion of a traineeship that waits for headroom in the target
+//     role while the trainee keeps its trainer's place.
+//   - Need: the settlement flag a region's class must carry for a body to admit anyone there.
+//   - LegalLevel, RightSuspension: the entries of the two slots, SetLegalLevels and
+//     SetRightSuspensions, that set the cap and floor of a control and suspend a right.
+//   - Membership: the group of an AgentState that says whether the household is a member of a
+//     body and of which.
+//   - BodyRow, LegalRow: the snapshot rows of a body in a region and of a changed legal level.
+//   - MembershipChanged, RightRefused, PriceControlled, LegalLevelSet, RightSuspensionSet: the
+//     events of the membership round, of the refusals of a right, of the clamps of a control
+//     and of the two slots.
+//   - Policy actor: a policy attached to one jurisdiction that sets the value of its levers on
+//     its own cadence. It is not an agent: it has no agent ID, no account and no strategy, and
+//     it never bids. PolicyConfig is the module's configuration, PolicyActor its row, ActorID
+//     the index of an actor in ascending order of its ID.
+//   - Lever: the one thing an actor can move, a handle on a slot key (a flow's scale, an edge's
+//     factor and closed flag, a transit factor) or on the group of edges that Against expands
+//     to. Lever is its row, LeverKind its kind (LeverFlow, LeverEdge, LeverTransit) and LeverID
+//     the index of a lever in the order of the actor's lever IDs.
+//   - Mandate, reach, holder (of a key): the levers an actor holds, the keys its jurisdiction
+//     covers and so lets it name, and the one actor that holds a key (a key has one holder).
+//   - Decision, due, cadence: the pass of one actor at P0.3a (the view, Decide, the checks and
+//     the application), the tick on which an actor's rotation selects it, and the Every ticks
+//     between two decisions.
+//   - Mailbox, actor directive: the settings a player left for a directed actor with
+//     DirectPolicy, applied at its next decision and then cleared whatever the outcome.
+//   - Gauge, reading: one of the four closed measures a rule reads (treasury, unfed_share,
+//     mean_ratio, price) and the number it gives for one decision. Gauge is the type of the
+//     name.
+//   - Target, deadband, span, move, step limit, rest: the reading at which a rule rests, the
+//     half-width of its rest band, the error that moves the lever by Move, the basis points
+//     of lever value per Span, the largest change per decision (MaxStep) and a decision that
+//     leaves the lever alone because the reading is in the band.
+//   - Reaction, schedule step, cycle: a rule's row for one lever (Reaction), one step of a
+//     fixed schedule (ScheduleStep) and the length in ticks after which a schedule repeats.
+//   - Policy, HoldPolicy, PolicyView, LeverView, Settings, LeverSetting: the extension a policy
+//     actor's decision calls (Policy, one method, registered by WithPolicy), the default that
+//     returns nothing (HoldPolicy), the plain-data view it reads (PolicyView and, for each
+//     lever, LeverView) and what it returns (Settings, a list of LeverSetting). The built-ins
+//     schedule, rule and directed are not exported values.
+//   - PolicyDecided, CausePolicy: the event of one decision of an actor with any entry or reaction
+//     held, and the cause "policy" that the owners' slot events carry for a write of an actor.
+//   - Cover, policy, kind: the insurance module and the act of buying and selling single-event
+//     protection, and the record of one cover formed (a "cover policy" where it could be
+//     taken for a policy actor's Policy). A policy is of the route kind (one shipment) or the
+//     store kind (the goods an agent holds, for one tick). The log key is cover_policy.
+//   - Underwriter, insured: the two parties of a policy, agents whose roles carry an
+//     Underwrite block or an Insure block (UnderwriteTerms, InsureTerms, CoverTerms). The
+//     word insurer is not used.
+//   - Premium (of a cover), sum insured, maximum payout, cover share, loading, store rate: the
+//     money the insured pays at formation, the value of the goods covered, the most the
+//     policy pays, the share of a loss the underwriter bears (a coinsurance, in basis
+//     points), the underwriter's price over the expected payout, and its price of a store
+//     policy as a share of the sum.
+//   - Capacity, open liability: of an underwriter, what its cap allows it to stand behind
+//     and the sum of the maximum payouts of its open policies.
+//   - Unit value, value cap, loss value, due: a unit of a commodity valued at its published
+//     price capped at a multiple of its reference price; that multiple; the value of the
+//     units a loss took at those unit values; and what the policy owes for it, the cover
+//     share of the loss value cut at the maximum payout.
+//   - Payout, payout claim, shortfall: the money paid under a policy, the ledger claim
+//     (origin payout) the underwriter owes for the part its pot could not pay, and that part.
+//   - Cover round, lane request: the pass at P3.3c that admits, orders, matches and forms
+//     policies (its lane is a region, not a transport lane); a request for one lane of a
+//     trip (LaneCover), beside a request for a store (StoreCover) and an offer to
+//     underwrite (CoverOffer).
+//   - CoverView, CoverPolicyRow, InsuranceTotals, CoverState, Insurance: the view group of a strategy
+//     (the field AgentView.Insurance, since AgentView.Cover is the subsistence ticks of
+//     upkeep), the snapshot rows of the open policies and of the totals, the group
+//     AgentState.Insurance (CoverState: the open route policies of an agent and its open
+//     liability), and the module's configuration.
+//   - CoverKind, DefaultCover, DefaultOffer: the closed set of the two kinds of policy (route
+//     and store), and the default rules of the insured and of the underwriter, exported for
+//     a wrapper strategy.
+//   - CoverCause, CoverStage: the closed set of the reasons a policy ends (no loss, claimed, the
+//     insured removed, the underwriter removed) and of the parts of the module a CoverSettled
+//     event counts (the arrival, the store and the claim).
+//   - CoverFormed, CoverEnded, CoverRound, CoverSettled: the events of a policy formed, of a
+//     policy ended, of the cover round and of the settlement of a position.
+//   - Saving, Saver, ProjectWorth: the optional module of saving and investment, the block of a
+//     role whose households save for a purpose and invest, and the row that states what a whole
+//     facility of a class is worth to the role per tick (spec-saving-and-investment.md 3.2).
+//     The word investment means a build or a repair only. SavingView is the group of the view
+//     that carries the block, the drawdown, the facilities and the classes, each class a
+//     SavingClass; BuildView and RepairView are the clauses of a recipe in its view;
+//     SavingState is the result of the query Saving; SavingTargetResult and ProjectChoice are the results of the
+//     two pure rules SavingTarget and ChooseProject; SavingBar names the four bars (no return,
+//     standing, unreachable, survival); SavingPlanned is the event of the counts.
+//   - Savings target, floor of the target, goal: S* is the floor plus the goal and replaces
+//     the reserve in the excess of the spend cap and nowhere else. The floor of the target
+//     is the larger of the reserve and the precaution buffer (it is not the work floor, the
+//     cost floor or the subsistence floor), and the goal of a household is the money set
+//     aside for its chosen project (it is not a want or a target ratio).
+//   - Precaution buffer, drawdown: the share of the deepest fall of a household's own
+//     cumulative income less cost over its welfare window, capped in ticks of upkeep cost;
+//     the drawdown is that fall and is a pure function of the ring.
+//   - Project, margin test, benefit and cost of a project: a recipe of the role's list with a
+//     Builds or Repairs clause; the test that passes it when its benefit over its cost clears
+//     the hurdle; the benefit is the gain of the facility over the ticks it serves and the
+//     cost is the inputs plus the job the household gives up (the benefit of a project is not
+//     the benefit of a trade or a title).
+//   - Job value, hurdle, spread, payback horizon, commit band: the best job a household can run
+//     with and without the capacity of a class; the return a project must give per unit of
+//     its cost, the fixed per-agent spread added to it by the agent's Weyl value, the ticks a
+//     facility's service is counted over, and the fall of the hurdle for a household that
+//     already holds half of the inputs.
+//   - Outlay, funded, worth: the money a household needs in hand to buy a project and eat
+//     through it; a household that holds the outlay and the floor; the pack's value of a
+//     whole facility of a class that the rule cannot compute (the row ProjectWorth).
+//   - Idle money: the money a household holds above its savings target, the measure of a hoard.
 package economysim

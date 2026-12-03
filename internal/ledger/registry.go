@@ -115,6 +115,31 @@ const (
 	// 24.1.6), in the later hire form escrow to agent. It is a declared row and
 	// opens no boundary account; it is no faucet and no sink.
 	WagePay
+	// Rent is the money a tenant pays a lessor for the units it drew from a let
+	// unit (spec-land.md 5.3, 5.8): agent to agent or estate. TitleSale is the
+	// price of a title in a TransferTitles call (spec-land.md 6.3): agent to agent
+	// or estate. Both are declared rows, open no boundary account and are no faucet
+	// and no sink.
+	Rent
+	TitleSale
+	// Loss is the goods a strike of the risk module takes (spec-risk.md 7.1): a
+	// goods sink from a Transit or an agent account to the boundary, never money and
+	// never an estate. Its pinned code is its row of the table, 36.
+	Loss
+	// WageEscrow is the money an employer puts into an Escrow account at the
+	// formation of a hire, the bill of the job (spec-employment.md 7.1): agent to
+	// escrow. WageRefund is the money the escrow gives back to the employer for the
+	// executions that did not run and at the end of the hire: escrow to agent. Both
+	// are declared rows, open no boundary account and are no faucet and no sink.
+	WageEscrow
+	WageRefund
+	// Premium is the money an insured pays an underwriter for a policy at its
+	// formation (spec-insurance.md 9.1): agent to agent. Payout is the money an
+	// underwriter pays an insured for the loss of a policy at its settlement:
+	// agent to agent. Both are declared rows with their pinned codes 30 and 31, open
+	// no boundary account and are no faucet and no sink.
+	Premium
+	Payout
 	// NumReasons is the number of reasons the ledger knows.
 	NumReasons
 )
@@ -148,6 +173,9 @@ const (
 	setTransit  = kindSet(1 << KindTransit)
 	setEscrow   = kindSet(1 << KindEscrow)
 	setOutside  = kindSet(1 << KindOutside)
+	// setTreasury is the Treasury kind of the polity module; the row initial names it
+	// for money (spec-ledger.md 7.2, FR-LED-065), and the fiscal rows name it.
+	setTreasury = kindSet(1 << KindTreasury)
 	// setHolder is every non-boundary kind: "any holder" of 7.2.
 	setHolder = kindSet(1<<KindBoundary - 1)
 )
@@ -180,9 +208,10 @@ func (rw row) fits(from, to Kind) bool {
 // 7.1). A reason with no row for a thing cannot move that thing.
 var table = [NumReasons][2]row{
 	// trade also runs to and from an Outside account (spec-ledger.md 7.2, FR-LED-057);
-	// no Outside account exists while the external module is off.
-	Trade:        {thingMoney: {true, Internal, setAE | setOutside, setAE | setOutside, false, false, 0}, thingGoods: {true, Internal, setAE | setOutside, setAE | setOutside, false, false, 0}},
-	Initial:      {thingMoney: {true, Faucet, setBoundary, setAE, false, false, 0}, thingGoods: {true, Faucet, setBoundary, setAE, false, false, 0}},
+	// no Outside account exists while the external module is off. It runs to and from a
+	// Treasury account too, for the standing orders of the fiscal module (FR-FIS-052).
+	Trade:        {thingMoney: {true, Internal, setAE | setOutside | setTreasury, setAE | setOutside | setTreasury, false, false, 0}, thingGoods: {true, Internal, setAE | setOutside | setTreasury, setAE | setOutside | setTreasury, false, false, 0}},
+	Initial:      {thingMoney: {true, Faucet, setBoundary, setAE | setTreasury, false, false, 0}, thingGoods: {true, Faucet, setBoundary, setAE, false, false, 0}},
 	RecipeInput:  {thingGoods: {true, Sink, setAgent, setBoundary, false, false, 0}},
 	RecipeOutput: {thingGoods: {true, Faucet, setBoundary, setAgent, false, false, 0}},
 	Disposal:     {thingGoods: {true, Sink, setAgent, setBoundary, false, false, 0}},
@@ -230,8 +259,26 @@ var table = [NumReasons][2]row{
 	OutsideUnsold:    {thingGoods: {true, Sink, setOutside, setBoundary, false, true, 17}},
 	OutsidePurchases: {thingGoods: {true, Sink, setOutside, setBoundary, false, true, 18}},
 	// wage_pay runs from an agent to an agent in the payroll form (spec-ledger.md
-	// 7.2, spec-employment.md 24.1.6); the hire form adds the escrow to agent pairing.
-	WagePay: {thingMoney: {true, Internal, setAgent, setAgent, false, true, 23}},
+	// 7.2, spec-employment.md 24.1.6) and from an Escrow account to an agent in the
+	// hire form (spec-employment.md 7.1): the two pairings, no other. wage_escrow and
+	// wage_refund are the hire form's other two rows, ranks 22 and 24 of the table.
+	WagePay:    {thingMoney: {true, Internal, setAgent | setEscrow, setAgent, false, true, 23}},
+	WageEscrow: {thingMoney: {true, Internal, setAgent, setEscrow, false, true, 22}},
+	WageRefund: {thingMoney: {true, Internal, setEscrow, setAgent, false, true, 24}},
+	// rent runs from an agent to an agent or an estate, the pool never paying
+	// (spec-land.md 5.3.3); title_sale also runs from an estate to an agent, the pool
+	// paying the price of a release (spec-land.md 6.3.2). The row of spec-ledger.md 7.2
+	// names only the first pairing, so the registry test adds the second.
+	Rent:      {thingMoney: {true, Internal, setAgent, setAE, false, true, 28}},
+	TitleSale: {thingMoney: {true, Internal, setAE, setAE, false, true, 29}},
+	// loss is a goods sink from a Transit or an agent account to the boundary
+	// (spec-risk.md 7.1, spec-ledger.md 7.2): no money form and no estate form.
+	Loss: {thingGoods: {true, Sink, setTransit | setAgent, setBoundary, false, true, 36}},
+	// premium runs from the insured to the underwriter and payout from the
+	// underwriter to the insured, both between agents (spec-insurance.md 9.1): money
+	// only, no estate, the rows 30 and 31 of the table.
+	Premium: {thingMoney: {true, Internal, setAgent, setAgent, false, true, 30}},
+	Payout:  {thingMoney: {true, Internal, setAgent, setAgent, false, true, 31}},
 }
 
 // isDeclared reports whether reason r is a declared reason: one whose row a
@@ -257,10 +304,15 @@ func Rank(r Reason) (int, bool) {
 // never saved raw (checkpoint.go saves pinnedRows plus its position).
 func FlowReason(i int) Reason { return NumReasons + Reason(i) }
 
-// flowRow is the row of a money flow of the given class: a faucet runs from
-// its boundary to an agent or an estate, a sink the other way round
-// (spec-money-supply.md 4.5.1). It moves money only.
+// flowRow is the row of a flow of the given class: a faucet runs from its
+// boundary to an agent or an estate, a sink the other way round
+// (spec-money-supply.md 4.5.1), and an Internal flow of the fiscal module runs
+// between agent, estate and treasury accounts (spec-fiscal.md 3.4.1). The caller
+// decides whether the row moves money or goods; a flow moves one of the two.
 func flowRow(c Class) row {
+	if c == Internal {
+		return row{ok: true, class: Internal, from: setAE | setTreasury, to: setAE | setTreasury}
+	}
 	if c == Faucet {
 		return row{ok: true, class: Faucet, from: setBoundary, to: setAE}
 	}

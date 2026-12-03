@@ -72,10 +72,21 @@ func (w *World) construct(warnings []Warning) error {
 	b := w.beginConstruction()
 	b.createAgents()
 	checkCensus(b.plans, &b.w.cfg, b.w.live.agents, b.w.live.households)
+	b.w.set.found(b.w)
+	b.wireSeams()
+	if b.w.tenure != nil {
+		b.w.tenure.found(b.w) // step 8a: the titles of the holdings, before the warm start
+	}
 	if err := b.warm(); err != nil {
 		return err
 	}
+	if b.w.sto != nil {
+		if err := b.w.finishStorage(); err != nil {
+			return err
+		}
+	}
 	b.draws()
+	b.w.infra.found(b.w) // step 8b: the initial facilities, after the warm start and the draws, with no draw of their own
 	return b.finish(warnings)
 }
 
@@ -90,6 +101,8 @@ func (w *World) beginConstruction() *builder {
 	if w.external != nil {
 		mustBuild(w.external.openAccounts(w.ledger), "the opening of the counterparty accounts")
 	}
+	mustBuild(w.polity.openTreasuries(w.ledger), "the opening of the treasury accounts")
+	mustBuild(w.polity.fundTreasuries(w.ledger), "the start money of the treasuries")
 	widest := 0
 	for i := range w.roles.rows {
 		widest = max(widest, len(w.roles.rows[i].tradable))
@@ -124,21 +137,95 @@ func (w *World) finishScratch() {
 	w.welfare = newWelfareScratch(&w.cfg, len(w.agents))
 }
 
-// allocate builds what the agents and the first step need and the constructor
-// has not: the estates' agent slots, the market table, the counters, the
-// scratch of D154 and the per-region tables.
-func (w *World) allocate() {
-	regions, roles := len(w.cfg.Regions), len(w.cfg.Roles)
+// allocateModules builds the state of each module, in the order their seams need.
+func (w *World) allocateModules(regions int) {
 	w.demand = newDemandState(&w.cfg)
 	w.money = newMoneyFlows(&w.cfg, w.ledger)
 	w.res = newResourcesState(&w.cfg)
 	w.sub = newSubsistence(&w.cfg, &w.roles, &w.recipes)
 	w.pop = newPopulation(&w.cfg)
 	w.transport = newTransport(&w.cfg)
+	w.risk = newRisk(&w.cfg, w.geo.g)
 	w.info = newInformation(&w.cfg, &w.roles)
 	w.migration = newMigration(&w.cfg)
 	w.mer = newMerchants(&w.cfg, &w.roles, w.transport)
 	w.employment = newEmployment(&w.cfg)
+	w.polity = newPolity(&w.cfg)
+	w.fiscal = newFiscal(&w.cfg, w.polity)
+	w.skills = newSkills(&w.cfg)
+	w.sto = newStorage(&w.cfg, &w.roles, &w.recipes)
+	if w.sto != nil {
+		w.sto.world = w
+	}
+	w.credit = newCredit(&w.cfg)
+	w.insurance = newInsurance(&w.cfg)
+	w.set = newSettlements(&w.cfg)
+	w.tenure = newTenure(&w.cfg)
+	if w.tenure != nil {
+		w.tenure.world = w
+	}
+	w.infra = newInfrastructure(&w.cfg, w.set)
+	if w.infra != nil {
+		w.infra.world = w
+		if w.sto != nil {
+			w.sto.facilityCount = w.infra.installedOf // the seam of RemoveStore (spec-storage.md 3.6.2)
+		}
+		w.infra.wire(w)
+	}
+	w.saving = newSaving(&w.cfg, &w.roles, w.infra, w.log, w.obs.supplied)
+	w.saving.attach(w)
+	w.registerBounds()
+	if w.cfg.Modules.Estates != nil {
+		w.relief = newReliefPass(regions)
+	}
+	w.external = newExternal(&w.cfg)
+	w.outside = outsideMarks(&w.cfg)
+	w.org = newInstitutions(&w.cfg, w.polity, w.set, w.outside)
+	w.tec = newTechnology(&w.cfg, w.outside, &w.geo, w.rnd.seed)
+	w.policy = newPolicy(&w.cfg, w.polity, w.geo.g, w.reg.policies, w.outside)
+}
+
+// allocate builds what the agents and the first step need and the constructor
+// has not: the estates' agent slots, the market table, the counters, the
+// scratch of D154 and the per-region tables.
+func (w *World) allocate() {
+	regions, roles := len(w.cfg.Regions), len(w.cfg.Roles)
+	w.allocateModules(regions)
+	w.firstHousehold = regions + w.external.counterpartyCount() + w.polity.treasuryCount()
+	if w.external != nil {
+		w.external.assignAgents(regions)
+	}
+	w.polity.assignAgents(regions + w.external.counterpartyCount())
+	w.agents = make([]agent, w.firstHousehold) // the estate, counterparty and treasury pseudo-agents have no household
+	w.state.nextAgent = AgentID(w.firstHousehold)
+	w.live = liveCounts{inRole: make([]int64, regions*roles)}
+	w.bp = beliefParams(w.cfg.World)
+	w.clr = &clearScratch{}
+	w.prod = newProductionScratch(&w.cfg, &w.recipes)
+	w.prod.res = w.res
+	w.prod.sto = w.sto
+	w.prod.tec = w.tec
+	w.prod.infra = w.infra
+	w.refused = newRefusalTally(regions, len(w.cfg.Recipes))
+	w.reads = newReadBuf(len(w.cfg.Commodities))
+	w.views = newViewScratch(&w.cfg, &w.roles, &w.recipes)
+	w.tally = newEntryTally(regions)
+	w.runnable = make([][]RecipeID, regions)
+	w.markets = newMarketTable(&w.cfg, w.clr, seedPrices(&w.cfg))
+	w.org.attach(&w.markets, w.obs.supplied)
+	if w.org != nil && w.credit != nil {
+		w.credit.rateCap = w.org.rateLimit // the seam of the rate limit (spec-credit.md 5.2.3)
+	}
+	w.wireOrgHeadroom() // the seam of the completion's headroom (spec-institutions.md 3.4.3), also on a restore
+	w.tk = newTickScratch(&w.cfg)
+	w.pr = newProductionTick(&w.cfg)
+	w.oc = newOutcomeTick(&w.cfg)
+	w.ex = newExitTick(&w.cfg, w.obs.supplied)
+}
+
+// registerBounds registers the region_bound obligations of the modules that are on,
+// in module order (spec-regions.md 6.5.2); a module's change appends its line.
+func (w *World) registerBounds() {
 	if w.transport != nil {
 		w.bounds.add(openShipment, w.transport.holds)
 	}
@@ -148,32 +235,15 @@ func (w *World) allocate() {
 	if w.mer != nil && w.mer.on {
 		w.bounds.add(openContract, w.mer.holds)
 	}
-	if w.cfg.Modules.Estates != nil {
-		w.relief = newReliefPass(regions)
+	if w.skills != nil {
+		w.bounds.add(inTraineeshipName, w.skills.holds)
 	}
-	w.external = newExternal(&w.cfg)
-	w.outside = outsideMarks(&w.cfg)
-	w.firstHousehold = regions + w.external.counterpartyCount()
-	if w.external != nil {
-		w.external.assignAgents(regions)
+	if w.sto != nil {
+		w.bounds.add(hasStoreName, w.sto.holds)
 	}
-	w.agents = make([]agent, w.firstHousehold) // the estate pseudo-agents and the counterparties have no household
-	w.state.nextAgent = AgentID(w.firstHousehold)
-	w.live = liveCounts{inRole: make([]int64, regions*roles)}
-	w.bp = beliefParams(w.cfg.World)
-	w.clr = &clearScratch{}
-	w.prod = newProductionScratch(&w.cfg, &w.recipes)
-	w.prod.res = w.res
-	w.refused = newRefusalTally(regions, len(w.cfg.Recipes))
-	w.reads = newReadBuf(len(w.cfg.Commodities))
-	w.views = newViewScratch(&w.cfg, &w.roles, &w.recipes)
-	w.tally = newEntryTally(regions)
-	w.runnable = make([][]RecipeID, regions)
-	w.markets = newMarketTable(&w.cfg, w.clr, seedPrices(&w.cfg))
-	w.tk = newTickScratch(&w.cfg)
-	w.pr = newProductionTick(&w.cfg)
-	w.oc = newOutcomeTick(&w.cfg)
-	w.ex = newExitTick(&w.cfg, w.obs.supplied)
+	if w.employment.isHire() {
+		w.bounds.add(openHire, w.employment.holds)
+	}
 }
 
 // seedPrices returns the function that gives the seed price of a market: the
@@ -312,6 +382,12 @@ func namesOf(c *Config) Names {
 	n.Wants = demandNames(c)
 	n.Resources = resourceNames(c)
 	n.Modes = modeNames(c)
+	n.Jurisdictions = polityNames(c)
+	n.StoreClasses = storeClassNames(c)
+	n.TechFields = techNames(c)
+	n.SettlementClasses = settlementNames(c)
+	n.FacilityClasses = facilityClassNames(c)
+	n.Bodies, n.Rights, n.Controls = orgNames(c)
 	return n
 }
 
@@ -327,7 +403,19 @@ func modulesOn(c *Config) []string {
 		{"demand", m.Demand != nil}, {"money_supply", m.MoneySupply != nil}, {"estates", m.Estates != nil},
 		{"resources", m.Resources != nil}, {"subsistence", m.Subsistence != nil}, {"population", m.Population != nil},
 		{"transport", m.Transport != nil}, {"information", m.Information != nil}, {"migration", m.Migration != nil},
-		{"merchants", m.Merchants != nil}, {"external", m.External != nil},
+		{"merchants", m.Merchants != nil}, {"external", m.External != nil}, {"polity", m.Polity != nil},
+		{"storage", m.Storage != nil},
+		{"credit", m.Credit != nil},
+		{"technology", m.Technology != nil},
+		{"settlements", m.Settlements != nil},
+		{"tenure", m.Tenure != nil},
+		{"infrastructure", m.Infrastructure != nil},
+		{"risk", m.Risk != nil},
+		{"fiscal", m.Fiscal != nil},
+		{"institutions", m.Institutions != nil},
+		{"policy", m.Policy != nil},
+		{"saving", m.Saving != nil},
+		{"insurance", m.Insurance != nil},
 	}
 	on := []string{}
 	for _, t := range table {
@@ -351,11 +439,19 @@ func (b *builder) announce(warnings []Warning) {
 	if w.log.Enabled(ctx, slog.LevelInfo) {
 		w.log.LogAttrs(ctx, slog.LevelInfo, "world created", w.summary()...)
 	}
-	if !w.obs.supplied {
-		return
+	if w.obs.supplied {
+		b.deliverCreated()
 	}
+	w.set.announce(w) // after the AgentSpawned events; the events only with an observer
+	w.infra.announce(w)
+}
+
+// deliverCreated delivers WorldCreated and the AgentSpawned events of the initial
+// agents, in ascending ID.
+func (b *builder) deliverCreated() {
+	w := b.w
 	_, present := warmCountsOf(&w.cfg)
-	w.obs.deliver(WorldCreated{Seed: w.state.seed, ConfigHash: w.hash, WarmStart: present, Names: namesOf(&w.cfg)})
+	w.obs.deliver(WorldCreated{Seed: w.state.seed, ConfigHash: w.hash, WarmStart: present, Names: namesOf(&w.cfg), Jurisdictions: w.polity.startRows()})
 	for _, e := range b.spawned {
 		w.obs.deliver(e)
 	}
@@ -395,6 +491,12 @@ func (w *World) summary() []slog.Attr {
 		slog.Any(logkeys.Modules, modulesOn(&w.cfg)),
 		slog.Bool(logkeys.WarmStart, present),
 	}
+	if m := w.cfg.Modules.Technology; m != nil {
+		attrs = append(attrs, slog.Int(logkeys.Fields, len(m.Fields)))
+	}
+	if w.risk != nil {
+		attrs = append(attrs, slog.Int(logkeys.Rows, w.risk.rows))
+	}
 	if present {
 		attrs = append(attrs, slog.Int64(logkeys.Prices, warm.prices), slog.Int64(logkeys.Wages, warm.wages),
 			slog.Int64(logkeys.Groups, warm.groups), slog.Int64(logkeys.Jobs, warm.jobs))
@@ -412,5 +514,28 @@ func (w *World) summary() []slog.Attr {
 	if x := w.external; x != nil {
 		attrs = append(attrs, slog.Int(logkeys.Nodes, len(w.cfg.Modules.External.Nodes)), slog.Int(logkeys.Counterparties, len(x.cps)))
 	}
-	return attrs
+	return w.summaryLater(attrs)
+}
+
+// summaryLater appends the attributes of the later modules to the attributes of
+// summary (a continuation for the Lizard limit).
+func (w *World) summaryLater(attrs []slog.Attr) []slog.Attr {
+	if w.polity != nil {
+		total, governed := polityTotals(&w.cfg)
+		attrs = append(attrs, slog.Int(logkeys.Jurisdictions, total), slog.Int(logkeys.Governed, governed))
+	}
+	if w.fiscal != nil {
+		attrs = append(attrs, slog.Int(logkeys.FiscalFlows, len(w.fiscal.flows)))
+	}
+	if w.credit != nil {
+		lenders, borrowers := w.creditAgents()
+		attrs = append(attrs, slog.Int64(logkeys.Lenders, lenders), slog.Int64(logkeys.Borrowers, borrowers))
+	}
+	if w.set != nil {
+		attrs = append(attrs, slog.Int(logkeys.SettlementClasses, w.set.n))
+	}
+	if w.infra != nil {
+		attrs = append(attrs, slog.Int(logkeys.FacilityClasses, len(w.infra.cls)), slog.Int(logkeys.Facilities, len(w.infra.fac)))
+	}
+	return w.insuranceSummary(w.policySummary(w.orgSummary(attrs)))
 }

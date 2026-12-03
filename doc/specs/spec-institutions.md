@@ -1,6 +1,6 @@
 # Spec: Institutions: bodies, exclusive rights and legal prices
 
-Status: draft. Part of the economy specs: see [README.md](README.md) for the
+Status: implemented in Stage 3 (plan 3-org, removed; see git history). Part of the economy specs: see [README.md](README.md) for the
 index, the shared conventions and who owns each parameter. This is a design
 reference. It does not override the rules in `doc/rules/` (architecture.md wins
 on any conflict). Its requirements carry IDs of the form `FR-ORG-NNN` and
@@ -191,7 +191,7 @@ in those texts is owed (section 8, SET and WLD rows).
 3.4.2. **Headroom.** The **headroom** of a body in a region is
 `max(0, Places - H)`, `H` the households of the body's roles in the region, members or not,
 taken as SET 6.4.2 takes the households of a role: at the start of the region's entry step,
-each admission of the plan reducing it. With `Places` 0 there is no headroom figure (the
+each admission of the plan reducing it. The count `H` is the scan of the households of the role in the region that SET already makes for its own limit (`spec-settlements.md` 6.4.2), read once for each (tick, region) at the first read of the entry step and kept exact between reads by SET's move notice and the entry step's own admissions: ORG adds no counter and no hook to the agent-lifecycle fan-ins. With `Places` 0 there is no headroom figure (the
 view says `NoLimit`). The headroom is read by the spawner for an entrant and a switcher, by
 the population module for births, and by SKL for a completion (4.5). It is **not enforced on
 what is there**: a fall of the limit, a weight change, an arrival or an external agent can
@@ -248,7 +248,7 @@ follows (nothing is renumbered).
 
 | ID | What runs | Owner | Reads / writes | Draws | Events |
 |----|-----------|-------|----------------|-------|--------|
-| P1.9a | The membership round, with `Modules.Institutions` present and at least one body, for each body in ascending `BodyID`: the lapse pass over every household (4.2), then, for each region of its scope in ascending `RegionID`, admission (4.3). Scratch counts are kept for P7.2b | ORG 4 | reads the role, region, weight, `RoleSince` and the membership field of every household agent, the class flags (SET); writes the membership field | none | none (the counts are told at P7.2b) |
+| P1.9a | The membership round, with `Modules.Institutions` present and at least one body, first the lapse pass of every body in ascending `BodyID` over every household (4.2), then, for each body in ascending `BodyID` and each region of its scope in ascending `RegionID`, admission (4.3). Scratch counts are kept for P7.2b | ORG 4 | reads the role, region, weight, `RoleSince` and the membership field of every household agent, the class flags (SET); writes the membership field | none | none (the counts are told at P7.2b) |
 
 4.1.2. **Why at the start of the tick.** Membership is read from P2.5 (a `Work` request) and
 P3.2 (an order), so the round must come before them; and it must come after the arrivals of
@@ -274,7 +274,9 @@ not on the list and `LapsedRegion` if its region is not in the scope) or if its 
 at P7.1 and a relocation at P1.3, P1.5 or a call, so the lapse is seen at the next round;
 **between the event and the round the field is stale, and every read tests eligibility and the
 region as well as the field** (4.4), so a stale field is never a membership. A household that
-lapsed and is eligible in its new region is a candidate there in the same round (4.3).
+lapsed and is eligible in its new region is a candidate there in the same round (4.3): every lapse of the
+round runs before any admission (4.1.1), so the result does not depend on whether the body it
+lapsed from comes before or after the body it is a candidate for (FR-ORG-019).
 
 4.2.2. A removal clears the field with the agent (the estate takes the goods, `spec-agents.md`
 3.6), and no lapse is counted: the removal event accompanies it (`AgentBankrupted`). A change of
@@ -519,7 +521,8 @@ checked by the world beside `not_tradable`) and nothing else: a place that is no
 
 5.6.3. **Counting (N-045, FR-STB-013).** Every refusal is counted per (region, right) and
 activity, and told once a tick by `RightRefused` (11.1). An order refusal is also an
-`OrderRejected` (per order, as any); a start refusal is a `Debug` line, guarded, per start; a
+`OrderRejected` (per order, as any); a start refusal is a `Debug` line, guarded, per start, and `Produce` counts requests, not
+households; a
 closed place is counted and logged at `Debug` ("place not open", 11.2). **One count of `Train`
 is one place:** at P7.1(a) step (2) of an entry step, with a `train` right in force on the role,
 `f` is the free places (under the role's own `MaxTrainees`) of the households of the role that
@@ -671,7 +674,9 @@ The admitted order carries the replaced limit: the **reservation** is `limit * q
 it (3.3 there), `OrderPlaced` shows it, `Clearing` receives it, the world's validity check
 of trades (`spec-clearing.md` 8.2) compares with it, and the household's `Outcome` carries it
 as the order's limit. The count of the replaced orders is kept per (region, control), told
-once a tick by `PriceControlled` (11.1).
+once a tick by `PriceControlled` (11.1). **An order is counted only once it is admitted:** an
+order refused after the clamp (for funds, stock or room) is an `OrderRejected` and adds no
+count; likewise for a contract's take and a loan request.
 
 6.3.2. **Why one side is enough.** The price of a trade lies between the ask's limit and
 the bid's limit, inclusive (`spec-clearing.md` 5.1, 5.2: the midpoint rounded half to even
@@ -817,7 +822,7 @@ slot of the shape of `spec-integration.md` 5.1: a slice of entries, one per key,
 event per changed key in key order, between ticks only, never configuration, not hashed.
 
 | Call | Entry (key; value) | Value bound; default | Needs | Owner | Read by the tick at | Event (at the call) | Saved by |
-|------|--------------------|----------------------|-------|-------|---------------------|---------------------|----------|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | `SetLegalLevels` | `LegalLevel{Control; CapBP, FloorBP}` | goods: `CapBP` and `FloorBP` 0 to `MaxBasisPoints`, 0 none, `FloorBP` at most `CapBP` when both set; a rate limit: `CapBP` 0 to `MaxCreditRateBP`, `FloorBP` 0; the configured levels | institutions | this spec 6, 7.2 | the admission of the market (P3.2, P3.4, P3.5), of the contract round (P3.3) and of the credit round (P3.3b); **the resolved ranges are rebuilt at the call** | `LegalLevelSet` (new), one per changed key in ascending `ControlID` | this spec 12, by `ControlID`, sparse; **not hashed** |
 | `SetRightSuspensions` | `RightSuspension{Right; Suspended}` | a bool; false | institutions | this spec 5.4.3, 7.2 | P2.5 (and EMP's formation), P3.2(c), P7.1(a); **the resolved rights are rebuilt at the call** | `RightSuspensionSet` (new), one per changed key in ascending `RightID` | this spec 12, by `RightID`, sparse; **not hashed** |
 
@@ -982,7 +987,7 @@ The rest are the world's (`MaxBasisPoints`, `MaxHouseholds`, `MaxCreditRateBP`,
 `MaxLabelBytes`).
 
 **Rule constants** (beside their code, architecture.md 9.6): the four activities and the three
-values of `Who` (5.1.2); the order of the membership round (lapse, then admit by seniority,
+values of `Who` (5.1.2); the order of the membership round (every lapse, then admit by seniority,
 then the key, then the agent ID, 4.3); the rounding of a cap and a floor (6.2.1); the order of
 the clamp in admission (6.3.1); the reason `not_permitted`; the position of the round (P1.9a).
 
@@ -1007,7 +1012,7 @@ recipes, commodities, bodies); shapes; overlap; bounds.
 
 | Sentinel | Rejects |
 |----------|---------|
-| `ErrInvalidID`, `ErrDuplicateID` | an ID that does not match `spec-config.md` 3.3, or twice; two rights with one (activity, subject, scope key); two controls with one (commodity, scope key); two rate limits with one scope key |
+| `ErrInvalidID`, `ErrDuplicateID` | an ID that does not match `spec-config.md` 3.3, or twice; an entry twice in a body list (`Roles`, `Regions`, `Jurisdictions`); two rights with one (activity, subject, scope key); two controls with one (commodity, scope key); two rate limits with one scope key |
 | `ErrTooMany` | more than `MaxBodies`, `MaxRights` or `MaxControls` |
 | `ErrModuleDependency` | a `Jurisdictions` entry or a right, control or rate limit keyed by a jurisdiction while `Modules.Polity` is absent; a `Needs` while `Modules.Settlements` is absent; a rate limit while `Modules.Credit` is absent |
 | `ErrUnknownRole`, `ErrUnknownRegion`, `ErrUnknownJurisdiction`, `ErrUnknownRecipe`, `ErrUnknownCommodity`, `ErrUnknownSettlementFlag` (SET's, 9.1 there) | a reference that names nothing, a `Needs` that no class carries included |
@@ -1167,13 +1172,13 @@ Every spec lists the state it contributes (ADR 0002). This spec's:
 **membership** of the household, the pair (`BodyID`, `RegionID`) of its admission (3.6,
 4.2.1), saved as `BodyID + 1` and `RegionID + 1` with 0 for none, two varints per agent
 (`spec-checkpoint.md` 4.2, tag 3, gains the field in the list of what the agent record
-carries). The field is written **only with the module** (`Modules.Institutions`), and then for every agent, 0 and 0 for an agent with no membership, so that the record's shape depends on the module and on nothing in the run's history (FR-CHK-041, `spec-checkpoint.md` 4.5, F3).
+carries). In code it is an entry of `agentTails` (`checkpoint_sections.go`, with `present`, `save` and `load` as method values; `checkpoint.go` is not touched). The field is written **only with the module** (`Modules.Institutions`), and then for every agent, 0 and 0 for an agent with no membership, so that the record's shape depends on the module and on nothing in the run's history (FR-CHK-041, `spec-checkpoint.md` 4.5, F3).
 
 12.2. **The slot state**, one new section of the frame, present with `Modules.Institutions`
 (with zero rows when nothing differs from the configuration, so that its shape does not depend
 on a run's history) and placed in the dependency order of `spec-checkpoint.md` 4.2.1, after the
 sections of the modules whose IDs it names (settlements, polity, skill, and credit when a rate
-limit is declared); its tag is 31 (`spec-checkpoint.md` 4.2). It holds the levels that differ from the configured ones, as (`ControlID`, `CapBP`,
+limit is declared); its tag is 31 (`spec-checkpoint.md` 4.2). In code it is one row of the section table of `checkpoint_sections.go` (`present`, `save`, `load` as method values) and the entry `{31, "Institutions", "Institutions"}` leaves `notBuiltSections`; `checkpoint_save.go` and `checkpoint_restore.go` are not touched. It holds the levels that differ from the configured ones, as (`ControlID`, `CapBP`,
 `FloorBP`) in ascending `ControlID`, and the suspended rights as `RightID` in ascending order;
 and, for the `Warn` of 11.2, the run of consecutive ticks with waiting households per
 (region, body) that has one (diagnostic: it affects no result, and is saved so that a resumed
@@ -1470,7 +1475,7 @@ introduced into a market whose beliefs are mid-swing meets the cobweb of L21.
 | ORG-S2 | the body overlay (13.5) over a long run | the observed premium is above the derived one (reported); held completions bounded by the trainers' places; no negative headroom admitted |
 | ORG-S3 | a start with households above the places; migration on | `Waiting` falls to 0 or is bounded by the ladder; no household removed for exceeding the places |
 | ORG-S4 | a prohibition of a staple's sale with `OwnUseBound` false and true, subsistence on | the famine regime is detected when it should and the exempt household feeds itself |
-| ORG-S5 | the inert overlay against the world without the module, seeds 1 to 10 | every event, snapshot field and golden line identical but the names table, the configuration hash, `Snapshot.Modules` and the construction summary (exact); a harness test of the class of S77 and S78, outside the band rule of FR-STY-098 |
+| ORG-S5 | the inert overlay (bodies declared with `Places` 0, no right, no control) against the world without the module, seeds 1 to 10 | every event, snapshot field and golden line identical but the module's own outputs: the names table, the configuration hash, `Snapshot.Modules`, the construction summary, the `MembershipChanged` events (the first round admits every eligible household of a declared body) and the `Snapshot.Bodies` rows (exact); a harness test of the class of S77 and S78 and of SET-S4, outside the band rule of FR-STY-098. FR-ORG-001's strict form (no output beyond the names table, the hash, `Snapshot.Modules` and the construction summary) is tested on the module present and **empty**, with no body (N-399) |
 
 ## 15. What was run
 
@@ -1516,7 +1521,7 @@ of 14 were not modelled and are untested.
 | N-017 (words and names) | **Applied.** Terms fixed: body, member, outsider, place (of a body), headroom (of a body), seniority, eligible, right, activity, subject, scope key, prohibition, in force, suspended, `Who`, principal, executor (as PRO), control, rate limit, legal range, cap, floor, clamp, legal price, membership round, held completion, need. Setting words appear only in the flagged examples |
 | N-027 (no default is stable) | **Applied.** No default macro constant; `OwnUseBound` false and `Places` 0 are structural; the models check rules |
 | N-045 (silent dampers need counters) | **Applied.** Every refusal, clamp, skip, bar, wait and hold is counted (11.1) |
-| N-090 (the rule for a module that keeps an account in a region) | **Applied, answered by no registration**, with the reason (3.6): a membership is a status. The rule stands for RSK and the others; add ORG to the list of modules that registered none |
+| N-090 (the rule for a module that keeps an account in a region) | **Applied, answered by no registration**, with the reason (3.6): a membership is a status. The rule stands for RSK and the others; ORG is added to the list of modules that registered none (the update line of N-090 in `doc/notes.md`, plan 3-org Phase 1) |
 | N-091 (the slots INT must expose) | **Applied: two** (7.1), with rows owed to INT 5.1 and WLD 8.2 |
 | N-103 (running writers in parallel) | **Followed, with one slip.** Only the spec, `models/org/` and `.supervisor/org.*` were created; every model ran in Docker with no bytecode; the host `python3` was invoked once, as `python3 --version` with its output discarded, by mistake in a shell line that edited the spec (nothing was read or written by it); and once more, in the revision after review, as `python3 -c pass` with its output discarded (it executed nothing and read or wrote nothing) |
 | N-104 (region-keyed tables use one mechanism) | **Applied.** Rights and controls are rows keyed by (activity or commodity, subject, scope key), one row per key, replace mode, canonical order, with the sentinels of `spec-regions.md` 5.3; a row is owed to its 5.1.3 list |
@@ -1686,10 +1691,18 @@ No figure here is a measurement.
 Nothing is written; this is the proposed layout for the first code, checked against
 architecture.md 2.6 and `AGENTS.md`.
 
-- `institutions.go` (root): `BodyID`, `NoBody`, `ControlID`, `RightID`, `Body`, `Right`,
-  `Control`, `RateLimit`, `LegalLevel`, `RightSuspension`, the activity and `Who` constants,
-  the sentinels, the construction of the resolved tables, the round at P1.9a, the checks at P2.5
-  and P3.2, and the three events. One file per concept (architecture.md 2.6).
+- `institutions.go` (root, the module file of architecture.md 2.10.1): the state, the
+  construction of the resolved tables, the membership test and the headroom reader. The types
+  `Institutions`, `Body`, `Right`, `Control` and `RateLimit` are in `config.go`, `BodyID`, `NoBody`,
+  `RightID` and `ControlID` in `value.go`, the sentinels in `errors.go`, the events and the
+  activity and `Who` constants in `event.go` (the catalogue files). The six continuation files
+  of a concept past the Lizard limits of N-243 and the 500-line limit are mapped to ORG in
+  architecture.md 2.6: `institutions_validate.go` (the rules of 10.1), `institutions_warn.go` (the warnings of 10.2),
+  `institutions_round.go` (the round at P1.9a and its counts), `institutions_rights.go` (the
+  reads at P2.5 and P3.2 and the `RightRefused` counts), `institutions_legal.go` (the ranges, the
+  clamp, the two slots and the rebuild) and `institutions_report.go` (the events of P7.2b, the
+  snapshot filler, the logs and the codec of tag 31 and of the agent tail of tag 3). A file is
+  created in the phase that needs it.
 - `internal/institution/` (standard library only, primitive slices, no root type,
   architecture.md 2.9): the resolution of a right or a control over a region and a chain (the
   innermost mode of `spec-polity.md` 6.1.2), the legal range from a reference price and basis

@@ -574,6 +574,7 @@ offers of the matching order:
 1. an offer is skipped if it is the insured's own, if its `CoverBP` is below the
    request's `MinCoverBP`, or if its remaining `MaxLiability` is below the
    **pair's** maximum payout, which is `halfEven(CoverBP * S / 10 000)` of the offer's `CoverBP` and the candidate's sum `S` (6.4.1), not of any other offer's;
+   a pair whose maximum payout is 0 is skipped too: a zero maximum payout means no payout, so no fill and no policy of it;
 2. an offer whose loading (rate) exceeds the request's limit ends the scan for this
    candidate (**no underwriter at the price**: the offers are in ascending order
    of the price a lane request compares);
@@ -630,8 +631,12 @@ a new position of phase 8 after P8.1a (RSK's store strikes) and before P8.2 (the
 flow totals). Both run only with the module on.
 
 8.1.2. **Why P1.3a.** After the arrival, because the loss is applied there and its
-amounts are in the scratch of the arrival (6.1.2, 20: an edit to TRN keeps them
-whether or not an observer was supplied); before P1.4 so that the payout is in
+amounts are in the per-tick list of the arrivals that RSK's `risk_loss.go` has this module keep
+(6.1.2, 20.2: one row, passed by the arrival step through one call into this module, for each shipment
+that arrived in the tick and has a route policy, kept whether or not an
+observer was supplied and only while this module is on, and emptied at the end of P1.3a; the scratch of the single last
+arrival would not do, because P1.3a runs after all of P1.3; a held arrival has no row
+and its policy stays open until the arrival completes; N-470); before P1.4 so that the payout is in
 the shipper's balance at the contract's settlement, which reads no balance and so
 makes no difference to a result: the order is a rule, not a choice of result. The
 payout moves before the welfare record of its tick is pushed (P6.3), so it enters that
@@ -863,9 +868,9 @@ These hold after every position of the module and are checked by the audit
 
 ## 10. What a strategy sees, and the default rules
 
-### 10.1 The `Cover` group of the view
+### 10.1 The `Insurance` group of the view
 
-`AgentView` (`spec-agents.md` 6.4.1) gains one group, present **only in the view of
+`AgentView` (`spec-agents.md` 6.4.1) gains one group, `AgentView.Insurance` of type `CoverView` (not `Cover`: that name is the subsistence module's ticks of upkeep held in stock, `spec-subsistence.md` 5.2), present **only in the view of
 an agent whose role has a cover block** (as the merchant and credit groups are).
 Plain values, valid for the call only:
 
@@ -1093,7 +1098,7 @@ Counts, not timings (N-015):
 | P3.3c | `O(R + O)` per lane for the sorts, `O(candidates * scanned offers)` for the matching | agents with a block, shipments of the tick |
 | P8.1b | `O(store owners struck + underwriters paid)` | strikes, not owners |
 | removal 2f | `O(policies of the removed agent)`, from the by-agent index | policies of one agent |
-| `Cover` group of the view | `O(1)` for an insured, `O(policies of the agent)` for an underwriter, once per `Trade` | one agent |
+| `Insurance` group of the view | `O(1)` for an insured, `O(policies of the agent)` for an underwriter, once per `Trade` | one agent |
 
 A world with the module off has none of it. A step of the reference chain with the
 module on and no role with a block allocates nothing beyond the default (NFR-INS-001).
@@ -1189,10 +1194,10 @@ by the configuration. The thresholds are placeholders.
 |---------|-----------|
 | `no_cover_roles` | `Modules.Insurance` is present and no role has a block |
 | `cover_no_underwriter` | a role has an `Insure` block and no role has an `Underwrite` block: no request can be filled |
-| `cover_no_insured` | a role has an `Underwrite` block and no role has an `Insure` block, and no consumer strategy is registered that could request: the offers are never used (informational, as CRD's) |
+| `cover_no_insured` | a role has an `Underwrite` block and no role has an `Insure` block, and no consumer strategy is registered that could request: the offers are never used (informational, as CRD's; the configuration cannot see a strategy, so it is raised from the roles alone, N-476) |
 | `cover_without_risk` | no route row of `Modules.Risk` (for an insured with `MinLossBP` above 0) or no store row (for `StoreShareBP`) exists: nothing can be lost, so nothing is ever paid |
 | `loading_above_limits` | the lowest `LoadingBP` of any underwriter exceeds the highest `MaxLoadingBP` of any insured: no route cover can form |
-| `cover_below_minimum` | the sum insured of the smallest planned shipment of the reference programme is below `MinSum` for every insured role |
+| `cover_below_minimum` | the sum insured of the smallest planned shipment of the reference programme is below `MinSum` for every insured role (the configuration holds no shipment, so it reads `StartMoney` as the bound of a first cargo: `MinSum` above the `StartMoney` of every insured role, N-476) |
 | `underwriter_without_income` | an underwriter role with no recipe and no money flow that targets it: its income is premiums, which need an insured |
 | `underwriter_cap_above_money` | `CapBP` above 10 000 on a role whose `StartMoney` less its upkeep is the whole of its capital: it can commit more than it holds (leverage; informational) |
 | `claims_below_policies` | `Modules.Credit.MaxClaims` is below `MaxPolicies`: a shortfall can be dropped (8.4.2) |
@@ -1220,7 +1225,7 @@ regions (class **A**, like `ContractRound`). In the form of `spec-observability.
 | `CoverFormed` | INS 7.4 | P3.3c, formation order | E | insurance | `Policy`, `Kind` (`route`, `store`), `Insured`, `Underwriter` (agents), `Region` (the insured's), `UnderwriterRegion` (the underwriter's; the lane of the round makes it equal to `Region`, 7.2.1), `Shipment` (`NoShipment` for a store), `Mode`, `To` (`NoMode`, `NoRegion` for a store), `Sum`, `MaxPayout`, `Premium`, `RateBP`, `CoverBP` |
 | `CoverEnded` | INS 8.5, 8.6 | P1.3a; P8.1b; with a removal (2f) | E | insurance | `Policy`, `Kind`, `Insured`, `Underwriter`, `Region` (the insured's at the event), `UnderwriterRegion` (the underwriter's at the event, which migration may have changed since formation), `Cause` (`no_loss`, `claimed`, `insured_removed`, `underwriter_removed`), `LossValue`, `Due`, `Paid`, `Short`, `Claim` (the payout claim's ID, -1 when none), `Dropped`, `Cut`, `Capped` (the payout was cut at `MaxPayout`) |
 | `CoverRound` | INS 7 | P3.3c, region ascending, after the last `CoverFormed` | A | insurance | `Region`, `Requests`, `Offers` (admitted), `RequestsRefused`, `OffersRefused` (any reason of 5.2 but `insurance_off`), `InArrears`, `Exposure` (the part of `OffersRefused` with those reasons: subsets), `Candidates`, `Formed`, `Sum`, `Premium`, `Unfilled` (the sum of candidates not covered at the end), and the counts of failures at the round `NoShipment` (requests with no candidate), `NoRisk`, `NoOffer`, `BelowMinimum`, `Funds`, `TooMany`, `Overflow`, `ValueCapped` (units valued at the cap) |
-| `CoverSettled` | INS 8, 15.1.2 | P1.3a and P8.1b, region ascending, after the `CoverEnded` events of the position; stage `claim`: P1.7a, region ascending, after CRD's `CreditSettled` | A | insurance | `Region`, `Stage` (`arrival`, `store`, `claim`), `Ended` (policies ended at the position, `no_loss` store policies included), `Claimed`, `LossValue`, `Due`, `Paid`, `Short`, `Dropped`, `Cut`, `Capped` (policies cut at `MaxPayout`), `ValueCapped` (units valued at the cap), `Shielded` (the money the shield kept out of a payout: over the underwriters visited, `min(balance, owed) - pay`); at stage `claim` only `ClaimEnded` (payout claims ended repaid), `ClaimPaid` (principal paid by the debtors of the region) and `ClaimReceived` (principal received by the insureds of the region), the other fields being 0 |
+| `CoverSettled` | INS 8, 15.1.2 | P1.3a and P8.1b, region ascending, after the `CoverEnded` events of the position; stage `claim`: P1.7a, region ascending, after CRD's `CreditSettled` | A | insurance | `Region`, `Stage` (`arrival`, `store`, `claim`), `Ended` (policies ended at the position, `no_loss` store policies included), `Claimed`, `LossValue`, `Due`, `Paid`, `Short`, `Dropped`, `Cut`, `Capped` (policies cut at `MaxPayout`), `ValueCapped` (units valued at the cap), `Shielded` (the money the shield kept out of a payout: over the underwriters visited, `min(balance, owed) - pay`, by the underwriter's region: N-550); at stage `claim` only `ClaimEnded` (payout claims ended repaid), `ClaimPaid` (principal paid by the debtors of the region) and `ClaimReceived` (principal received by the insureds of the region), the other fields being 0 |
 
 15.1.1. **When.** `CoverFormed` is emitted per policy formed. `CoverEnded` is
 emitted for every route policy and for a store policy that was claimed or ended by
@@ -1300,7 +1305,9 @@ claim (`spec-credit.md` 16.3).
 
 Deep copies, bounded by `MaxPolicies` (architecture.md 12.4,
 `spec-observability.md` 5.6), cost class F. `Policies` is a sixth in-flight set
-besides `Shipments`, `Away`, `Journeys`, `Contracts` and `Claims`. Names are OBS's:
+besides `Shipments`, `Away`, `Journeys`, `Contracts` and `Claims`. Names are OBS's; the
+row types are `CoverPolicyRow` (for `Policies`) and `InsuranceTotals` (for `Insurance`),
+and the group of `AgentState` is `Insurance`, of type `CoverState`, because `AgentState.Cover` is the own-use field (plan 3-ins E9, N-553):
 
 | Slice or field | Row | Fields | Source |
 |----------------|-----|--------|--------|
@@ -1371,7 +1378,7 @@ stream (none) as an uninterrupted one (FR-INS-087).
 | the open count against `MaxPolicies` | the list |
 | the expected-loss table | RSK's, rebuilt from rows, scales and graph |
 
-16.3.1. **The `Cover` group of `AgentState`** (`spec-integration.md` 4.7.2, a read at a boundary,
+16.3.1. **The `Insurance` group of `AgentState`** (type `CoverState`; not `Cover`, the own-use field, N-553) (`spec-integration.md` 4.7.2, a read at a boundary,
 not the strategy's view of 10.1): present with `Modules.Insurance` on, and 0 for an agent with no
 open policy. Its fields are `Policies` (the number of the agent's open route policies, as insured
 or as underwriter) and `Open` (for an underwriter, the sum of `MaxPayout` of its open policies, its
@@ -1396,9 +1403,12 @@ block.
 
 ### 16.6 Format version
 
-The claim record and the module's section change shape with the module on, so the
-format version changes with the first release that has the module (`spec-checkpoint.md`
-9.3), and a fixture of it joins `testdata/checkpoints/`.
+The claim record and the module's section change shape only with the module on: tag 29
+is written only while `Modules.Insurance` is non-nil and the claim's `Origin` is written
+into format 1 (`spec-checkpoint.md` 9.3). The format version is **not bumped**: nothing
+has been released, and the fixture of the all-modules-on world (`spec-checkpoint.md`
+9.2.1 item 3) is made once at the close of the stage, so no fixture is added for this
+module alone; its restore test builds its world from its overlay (plan 3-ins D15, E5).
 
 ## 17. Entries for the stability register
 
@@ -1693,8 +1703,8 @@ No open note is tagged `INS`. The notes tagged `ALL` and the others read are:
 | Spec | Section | Edit |
 |------|---------|------|
 | `spec-world.md` | 6.3, 6.5, 6.8, 6.10, 6.11 | rows P1.3a (after P1.3, before P1.4), P3.3c (after P3.3b, before P3.4) and P8.1b (after P8.1a, before P8.2); the event order of 12.1.1; 7.5 lists "the cover round's order and the settlement's remainders" among what does not draw; 11.1 the cost rows; **6.8, row P6.3**: "a flow of the insurance result that moves after P6.3 (P7.1, P8.1b) is added to the record of its tick by amending it" |
-| `spec-agents.md` | 3.6, 6.3, 6.4.1, 13, 14 | removal step **2f** (after CRD's 2d and 2e); the plan fields `Cover`, `Store`, `Offer`; the view group `Cover`; the errors and the `Debug` refusals; the welfare record's `N_t` is WEL's |
-| `spec-risk.md` | 5, 10.2, 10.3 | P1.3 keeps, for each arrived shipment, the lost units by commodity (lines and account) in scratch **whether or not an observer was supplied**, and P8.1a the lost units of each struck agent; the row INS of 10.3 says "used"; 10.2.1's list of reads is the one this spec uses |
+| `spec-agents.md` | 3.6, 6.3, 6.4.1, 13, 14 | removal step **2f** (after CRD's 2d and 2e); the plan fields `Cover`, `Store`, `Offer`; the view group `Insurance`; the errors and the `Debug` refusals; the welfare record's `N_t` is WEL's |
+| `spec-risk.md` | 5, 10.2, 10.3 | P1.3 keeps, for **each** arrived shipment of the tick that has a route policy, the lost units by commodity (lines and account) in a per-tick list **whether or not an observer was supplied** (applied in plan 3-ins Phase 1: `spec-risk.md` 10.2.1), and P8.1a the lost units of each struck agent; the row INS of 10.3 says "used"; 10.2.1's list of reads is the one this spec uses |
 | `spec-transport.md` | 5.7, 9.2 | the arrival's scratch above; nothing else: no step of dispatch is added (5.1.2 here) |
 | `spec-credit.md` | 3.1, 3.2, 3.3.2, 3.6, 6.4 step 1, 11.1, 13.2, 16.1.3, 16.3, 16.3.1, 16.4, 17 | the operation `Obligate` and the field `Origin` (3.1, 3.2); the total `Awarded` and the identity of 3.6 item 1 (3.3.2, 3.6); `MaxClaims` counts payout claims (6.4 step 1); the principal paid on a payout claim is income and cost (11.1); `ForgiveClaims` ends loans only (13.2); **16.1.3**: a payout claim is added to an observer's open claims by `CoverEnded.Short` with its `Claim`, and it ends in a `LoanEnded` of origin `payout`; its payments are INS's `CoverSettled` of stage `claim`; **16.3**: the credit instruments count origin `loan` only (`CreditSettled` counts loans only), and the claims outstanding are INS's `economysim.insurance.claims`; **16.4**: the `Credit` row gains `Awarded` and the `Claims` row `Origin`; `LoanEnded` carries `Origin`; the ledger section saves both (17). The pass of P1.7a and the waterfall of 8 and 9 need no edit: they pay a claim of either origin (8.4.1) |
 | `spec-ledger.md` | 7.2, 10 | the reasons `premium` and `payout` (internal, money); the operation `Obligate`; "claims" are of two origins |
@@ -1704,7 +1714,7 @@ No open note is tagged `INS`. The notes tagged `ALL` and the others read are:
 | `spec-observability.md` | 4.1, 5.6, 6.4.2, 7 | the four events in 4.1 (owner, position, class, gate); the sixth in-flight set `Policies`; `Insurance` totals; the metrics and the three attributes; the keys; the restore seeding of the liability; no `Warn` row |
 | `spec-checkpoint.md` | 4.2, 6.2, 9.3 | a module section (tag 29) after Risk and Credit; the claim's `Origin` and the total `Awarded` in the ledger section; the validation of 16.5; no format bump while nothing has shipped (9.3) |
 | `spec-config.md` | 3.7, 4.1, 7.3, 6 | the fields of 13; the bounds; `ErrCoverShape`; the rules and warnings of 14; the file layout `[modules.insurance]`, `[role.<id>.cover.underwrite]`, `[role.<id>.cover.insure]` |
-| `spec-integration.md` | 6.2, 11.2 | `AgentState` gains the group `Cover` (`Policies`, `Open`, 16.3.1; a read); `ErrCoverShape` is not a setter's error; no slot, no call |
+| `spec-integration.md` | 6.2, 11.2 | `AgentState` gains the group `Insurance` of type `CoverState` (`Policies`, `Open`, 16.3.1; a read); `ErrCoverShape` is not a setter's error; no slot, no call |
 | `spec-indicators.md` | 7.1, 9.1 | the account `Premium` and `Payout` and a preset: premiums, payouts, shortfalls and the loss ratio by region and kind, from the events; the loss ratio is exact from `CoverSettled` and the snapshot |
 | `spec-stability.md` | 4, 5, 8 | the entries, dampers and scenarios of 17, numbered after the ones already integrated and the provisional ones of the other later-stage specs |
 | `spec-stylised-facts.md` | 5.1, 5.6 | none required: a delivered price converges within freight and the expected loss, which cover does not change; a note that a pack with cover is a different pack |
@@ -1800,7 +1810,7 @@ invariants. A gap is a number not yet used, not a missing requirement.
 | FR-INS-061 | The default insured MUST request a lane only when `MinLossBP` is above 0 and its expected loss is at least `MinLossBP` and the cargo's value at least `RuinShareBP` of its money, and a store cover only with `StoreShareBP` above 0 and a store owned (10.2). |
 | FR-INS-062 | The default underwriter MUST offer `ShareBP` of `max(0, CapBP * max(0, Money - Bids) / 10 000 - Open)`, with `Bids` the reserved cash of its plan, and nothing below `MinSum` or while it owes a payout claim (10.3). |
 | FR-INS-063 | `DefaultCover` and `DefaultOffer` MUST be exported functions of the view (10.4). |
-| FR-INS-064 | With the module on `G_t`, and so `income_t`, MUST include `N_t`, the payouts, the premiums and the principal of payout claims received less the premiums, payouts and principal of payout claims paid (an underwriter's premiums received are in `N_t` and in no other term), and `N_t` MUST be excluded from the observed wage, and a flow that moves after P6.3 (P7.1, P8.1b) MUST be added to the record of the same tick already pushed, by amending it, with no state of its own (11.1, 11.1.3). |
+| FR-INS-064 | With the module on `G_t`, and so `income_t`, MUST include `N_t`, the payouts, the premiums and the principal of payout claims received less the premiums, payouts and principal of payout claims paid (an underwriter's premiums received are in `N_t` and in no other term), each added through `addUnearned` as one signed amount, and `N_t` MUST be excluded from the observed wage, and a flow that moves after P6.3 (P7.1, P8.1b) MUST be added to the record of the same tick already pushed, by amending it, with no state of its own (11.1, 11.1.3). |
 | FR-INS-070 | `CoverFormed`, `CoverEnded`, `CoverRound` and `CoverSettled` MUST be emitted with the fields, positions and order of 15.1 and 12.1.1, and none MUST contain a map, a pointer or a wall-clock time. |
 | FR-INS-071 | A store policy that ends `no_loss` MUST NOT emit `CoverEnded` and MUST be counted in `CoverSettled.Ended` (15.1.1). |
 | FR-INS-072 | `CoverRound` MUST be emitted per region and tick in which a request or an offer was submitted and never when all its counts are 0, and `CoverSettled` per region and position in which a policy was settled and never when all are 0 (15.1.1). |

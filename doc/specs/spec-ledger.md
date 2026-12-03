@@ -514,12 +514,12 @@ parameter. The starting registry:
 | `loan_out` | money | internal | agent (the lender) to agent (the borrower) | `spec-credit.md` 3.3 |
 | `loan_repay`, `loan_interest` | money | internal | agent to agent, or agent to estate: the principal and the interest paid | `spec-credit.md` 3.3 |
 | `rent` | money | internal | agent to agent or estate: the rent of a drawn unit | `spec-land.md` 5.8 |
-| `title_sale` | money | internal | agent to agent or estate: the price of a title in a `TransferTitles` call | `spec-land.md` 5.8, 6.3 |
+| `title_sale` | money | internal | agent to agent, or estate on release (the pool pays): the price of a title in a `TransferTitles` call | `spec-land.md` 5.8, 6.3 |
 | `premium`, `payout` | money | internal | agent (the insured) to agent (the underwriter); agent (the underwriter) to agent (the insured) | `spec-insurance.md` 9.1 |
 | `transit_out`, `transit_in` | goods | internal | agent to transit; transit to agent, or transit to estate (a diverted cargo) | `spec-transport.md` 7.2 |
 | `haul_use` | goods | sink | agent to boundary: the redemption of haul units at dispatch | `spec-transport.md` 7.2 |
 | `transit_use` | goods | sink | agent to boundary: the feed consumed by a trip | `spec-transport.md` 7.2 |
-| `loss` | goods | sink | Transit account or agent account to boundary; the money form is not used in version 1 and there is no estate form | `spec-risk.md` 7.1 (posted by the risk module with it on) |
+| `loss` | goods | sink | Transit account or agent account to boundary; the money form is not used in version 1 and there is no estate form; the registry row pairs a Transit or agent account with a boundary account for goods only, and its reason code is its row position, 36 | `spec-risk.md` 7.1 (posted by the risk module with it on; plan 3-rsk D4, N-226) |
 | a flow ID | money | faucet (a grant) or sink (a levy) | boundary to agent or estate; agent or estate to boundary | `spec-money-supply.md` 4.5: one row per configured money flow, reason = flow ID, declared at construction |
 | a fiscal flow ID (tax, duty, toll, payout) | money, goods (an in-kind payout) | internal | agent, estate or treasury to treasury; treasury to agent, estate or treasury | `spec-fiscal.md` 3.4: one row per configured fiscal flow, declared at construction, no boundary account |
 | `split`, `merge`, `births`, `starvation` | money, goods | internal | agent to estate, or back | `spec-scale.md` 4.8, `spec-agents.md` 3.7, `spec-spawner.md` 4.1, 4.3 (`starvation`: a reduction by the failure ladder; `births`: households added to an existing agent, money from the pool and no goods), `spec-population.md` 4.3 (every household born through the module, joining an existing agent or becoming a new one: money only, estate to agent) |
@@ -532,7 +532,8 @@ duties, tolls and payouts (`spec-fiscal.md` 3.4), imports and exports
 (`spec-external-sector.md` 8.1: the six `outside_*` reasons, declared when the external
 module is on), the wage reasons of the employment module, the loan reasons of the credit
 module, `rent` and `title_sale` of the tenure module and `premium` and `payout` of the
-insurance module. A reason that a module declares is declared when the module is on and
+insurance module (pinned rows 30 and 31 of the table: a built-in reason takes a pinned
+code below 42, `spec-checkpoint.md` 4.2.7). A reason that a module declares is declared when the module is on and
 closed for the run, and collides with no flow ID (`ErrReasonCollision`,
 `spec-money-supply.md` 4.5.2). The names are the strings used in events and logs, and are the
 values of the `reason` attribute (observability-and-logging.md 3.3.2).

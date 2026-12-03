@@ -108,9 +108,41 @@ type World struct {
 	// employment is the state of the employment module (payroll form), nil when
 	// it is off (employment.go).
 	employment *employment
+	// skills is the state of the traineeships, nil unless some role has
+	// TrainingTicks above 0 (skills.go). The skill barriers are core data and
+	// have no Modules pointer.
+	skills *skills
 	// external is the state of the external-sector module, nil when it is off
 	// (external.go).
 	external *external
+	// polity is the state of the polity module, nil when it is off (polity.go).
+	polity *polity
+	// fiscal is the state of the fiscal module, nil when it is off (fiscal.go).
+	fiscal *fiscalState
+	// policy is the state of the policy module, nil when it is off (policy.go).
+	policy *policyState
+	// sto is the state of the storage module, nil when it is off (storage.go).
+	sto *storage
+	// credit is the state of the credit module, nil when it is off (credit.go).
+	credit *credit
+	// insurance is the state of the insurance module, nil when it is off (insurance.go).
+	insurance *insurance
+	// tec is the state of the technology module, nil when it is off
+	// (technology.go).
+	tec *technology
+	// set is the state of the settlements module, nil when it is off (settlements.go).
+	set *settlements
+	// tenure is the state of the tenure module, nil when it is off (tenure.go).
+	tenure *tenure
+	// infra is the state of the infrastructure module, nil when it is off
+	// (infrastructure.go).
+	infra *infrastructure
+	// risk is the state of the risk module, nil when it is off (risk.go).
+	risk *risk
+	// org is the state of the institutions module, nil when it is off (institutions.go).
+	org *institutions
+	// saving is the state of the saving module, nil when it is off (saving.go).
+	saving *saving
 	// integ is what INT keeps (integration.go).
 	integ integrationState
 	// firstHousehold is the agent ID of the first household: the number of
@@ -299,7 +331,7 @@ func buildShell(cfg Config, o options) (*World, error) {
 		log:     o.logger,
 		audit:   o.audit,
 		ext:     ext,
-		reg:     registrations{clearings: o.clearings, strategies: o.strategies, spawners: o.spawners},
+		reg:     registrations{clearings: o.clearings, strategies: o.strategies, spawners: o.spawners, policies: o.policies},
 		ledger:  l,
 		recipes: newRecipeTable(&c),
 		roles:   newRoleTable(&c),
@@ -340,6 +372,9 @@ func resolveExtensions(c *Config, o *options) (extensions, error) {
 		ext.extras = append(ext.extras, st)
 	}
 	if ext.spawner, err = resolveSpawner(o, c.World.Spawner, []string{"world", "spawner"}); err != nil {
+		return extensions{}, err
+	}
+	if err := checkPolicyNames(c, o); err != nil {
 		return extensions{}, err
 	}
 	return ext, nil
@@ -478,6 +513,11 @@ func (w *World) endStep(err error) error {
 		if w.res != nil {
 			w.res.clearTick()
 		}
+		if w.sto != nil {
+			w.sto.clearTick()
+		}
+		w.infra.clearTick()
+		w.saving.clearTick()
 	}
 	w.stepping = false
 	return err

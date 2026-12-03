@@ -762,7 +762,7 @@ world even if a strategy tries; the world does not rely on that (6.5). It holds:
 | Merchant (only in the view of an agent whose role has a merchant block) | `Params`, `Modes`, `Goods` (mass, bulk, shelf life, durability and the age of the oldest lot held) and `Outbound` (`spec-merchants.md` 4.1) |
 | Employment (only with the module on, and only for a role that is `Hireable` or has an employer block) | `Hireable`; for an employer the hire list, `MaxHires`, `WorkerShareBP`, `HireYieldBP`, the executions and number of hires it has open (`Hired`) and the hires open in its region (`Open`) (`spec-employment.md` 9.1) |
 | Credit (only in the view of an agent whose role has a credit block) | `Lend`, `Borrow`, `MinPrincipal`, `UpkeepCost`, `Debt`, `Owed`, `Overdue`, `NextDue`, `Room`, `Lent`, `Receivable`, `ScaleBP` (`spec-credit.md` 10.1) |
-| Cover (only in the view of an agent whose role has a cover block) | `Underwrite`, `Insure`, `MinSum`, `MaxCoverRequests`, `Open`, `Capacity`, `Money`, `Owed`, `Policies`, `LaneLoss`, `ValueCapBP`, `UnitValue` (`spec-insurance.md` 10.1) |
+| Insurance (`AgentView.Insurance`, type `CoverView`; only in the view of an agent whose role has a cover block) | `Underwrite`, `Insure`, `MinSum`, `MaxCoverRequests`, `Open`, `Capacity`, `Money`, `Owed`, `Policies`, `LaneLoss`, `ValueCapBP`, `UnitValue` (`spec-insurance.md` 10.1) |
 | Room (only with the storage module on, and only for a limited agent) | `Limited`, `Room`, `Load`, `Pledge`, `Free` (pairs of mass and bulk), the agent's `Stores`, and `Mass` and `Bulk` per commodity of the tradable set (`spec-storage.md` 6.1.1). No other agent's room is visible |
 | Saving (only for an agent whose role has a saver block, in the `Work` and the `Trade` view) | `Block`, `SafetyTicks`, `HurdleSpreadBP`, `CommitBandBP`, `Drawdown`, `Facilities`, `Classes` (`spec-saving-and-investment.md` 5.2); the per-recipe group carries `Needs`, `Builds`, `Repairs` and `Standing` |
 | Facilities (only with the infrastructure module on) | in the `Work` view, the agent's own facilities in its region, ascending ID, at most `MaxFacilitiesPerAgent` (`FacilityView`, `spec-infrastructure.md` 9.1); the `Trade` view carries them only through the saving group above |
@@ -936,7 +936,9 @@ the input, tool or yield checks. Any other refusal is production's, with its rea
   commodity under a `sell` or `buy` right of a body that the agent is not a member of is
   rejected with `not_permitted` (`spec-institutions.md` 5.6.2, FR-ORG-024); the world checks it
   while it builds the orders, **after** `not_tradable` and before the market's checks, and it
-  does not apply to a pseudo-agent, which holds no membership (FR-AGT-085). Every other
+  does not apply to a pseudo-agent, which holds no membership (FR-AGT-085); the fact is the
+  field `NotPermitted` of `clearing.Facts`, set by the world's one resolver of the facts of an
+  order (`spec-clearing.md` 3.2.1.1). Every other
   rejection is the market's (`spec-clearing.md` 3.2): `invalid_price`, `invalid_quantity`,
   `insufficient_funds`, `insufficient_stock`, `no_room` (with the storage module on),
   `overflow`, `holding_limit` and `receipt_limit`.
@@ -992,7 +994,7 @@ A strategy may ignore beliefs, the tradable set's targets and the default rules,
 price and size however it likes, within 6.5. It may call the default strategy's
 methods: `DefaultStrategy` is exported and stateless, and a consumer's type holds one
 in a named field and delegates (architecture.md 4.7 forbids embedding in a public
-struct). The pure rules of the saving module are exported beside it, `SavingTarget(v *AgentView)`
+struct). The pure rules of the saving module are exported beside it, `SavingTarget(v *AgentView, tier2 int64)`
 and `ChooseProject(v *AgentView)` (`spec-saving-and-investment.md` 4.3.3, FR-SAV-042), as are
 `DefaultCover` and `DefaultOffer` of the insurance module (`spec-insurance.md` 10.4). That is the wrapper for the default belief rule that `spec-beliefs.md` 10.5
 asks this spec to decide: `DefaultStrategy.Revise`. The merchant strategy of

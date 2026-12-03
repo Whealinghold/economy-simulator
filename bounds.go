@@ -165,8 +165,9 @@ const (
 // measurements of the chosen TOML library (ADR 0009) and are placeholders in
 // the sense of N-015: a pack that needs more splits into documents.
 const (
-	// MaxDocuments is the most documents of one Parse or LoadFS call.
-	MaxDocuments = 16
+	// MaxDocuments is the most documents of one Parse or LoadFS call: 16 until the
+	// Stage 3 all-on pack (34 layers, testdata/chains/all), then 64.
+	MaxDocuments = 64
 	// MaxDocumentBytes is the largest document: 4 MiB.
 	MaxDocumentBytes = 4 << 20
 	// MaxMergedBytes is the largest sum of the sizes of the documents of one
@@ -507,4 +508,279 @@ const (
 	// MaxCounterparties counterparties of at most MaxOutsideLines rows each, so all
 	// the rows together move at most MaxMoney of list value.
 	MaxLineTotal = MaxMoney / (MaxCounterparties * MaxOutsideLines)
+)
+
+// The bounds of the polity module (spec-polity.md 8). Both are placeholders
+// (N-015, spec-polity.md 17.7).
+const (
+	// MaxJurisdictions is the most jurisdictions: the value of MaxRegions, since a
+	// jurisdiction that covers no region draws a warning and more is pointless.
+	MaxJurisdictions = MaxRegions
+	// MaxPolityDepth is the most levels of a chain of jurisdictions: a chain has at
+	// most this many entries and a jurisdiction at most this many less one
+	// ancestors.
+	MaxPolityDepth = 8
+)
+
+// The bounds of the storage module (spec-storage.md 12.2). All three are
+// placeholders (N-015, N-027).
+const (
+	// MaxRoom is the largest mass room and bulk room, of a base room, of a store
+	// class and of one dimension of a Capacity: 10^12, so that MaxWeight * MaxRoom
+	// is 10^18 and the largest room of an account (the base room of a cohort and
+	// MaxStoresPerAgent stores) is below int64.
+	MaxRoom = 1_000_000_000_000
+	// MaxStoresPerAgent is the most stores an agent owns, in a role row's Stores
+	// and by calls.
+	MaxStoresPerAgent = 8
+	// MaxStoreClasses is the most store classes.
+	MaxStoreClasses = 64
+)
+
+// The bounds of the settlements module (spec-settlements.md 8.1). All five are
+// placeholders (N-015, N-027).
+const (
+	// MaxSettlementClasses is the most settlement classes: a ranking of settlements
+	// is short, and each region holds one threshold per class.
+	MaxSettlementClasses = 16
+	// MaxClassFlags is the most distinct flag names over the classes of the module,
+	// so that the flags of a class fit one 64-bit word.
+	MaxClassFlags = 64
+	// MaxClassLimits is the most distinct limit names over the classes of the module,
+	// so that which limits a class carries fits one 64-bit word.
+	MaxClassLimits = 64
+	// MaxBandBP is the largest band, in basis points of an enter threshold: a leave
+	// threshold is at least half the enter threshold, so a region that has just
+	// reached a class is not a few households from losing it.
+	MaxBandBP = 5_000
+	// MaxThresholdBP is the largest scale of the enter thresholds of a region, in
+	// basis points: ten times, as MaxYieldBP.
+	MaxThresholdBP = 100_000
+)
+
+// The bounds of the technology module (spec-technology.md 9.2). All are
+// placeholders (N-015, N-027), chosen so that every product of spec-technology.md
+// 9.5 fits int64 or the checked 128-bit helper.
+const (
+	// MaxTechFields is the most technology fields: fields are authored by hand.
+	MaxTechFields = 64
+	// MaxFieldRecipes is the most recipes of one field.
+	MaxFieldRecipes = 64
+	// MaxTechBase is the largest Base of a field, in executions: 10^12, so that
+	// X + Base fits int64 with MaxExperience.
+	MaxTechBase = 1_000_000_000_000
+	// MaxDoublingBP is the largest gain per doubling of the cumulative work: a
+	// doubling doubles the table's yield at most.
+	MaxDoublingBP = 10_000
+	// MaxTechTrendBP is the largest trend a year: a year adds at most the table's
+	// yield again.
+	MaxTechTrendBP = 10_000
+	// MaxDiscoveryBP is the largest discovery rate: ten discoveries a year.
+	MaxDiscoveryBP = 100_000
+	// MaxGainBP is the largest cap of a field: a technique raises the table's
+	// yield at most elevenfold.
+	MaxGainBP = 100_000
+	// MaxStepBP is the largest gain of one discovery: the largest cap.
+	MaxStepBP = MaxGainBP
+	// MaxCatchUpBP is the largest share of the gap closed a year: the whole gap.
+	MaxCatchUpBP = 10_000
+	// MaxTechBP is the largest technology factor, in basis points: 10 000 plus the
+	// largest cap.
+	MaxTechBP = 10_000 + MaxGainBP
+	// MaxExperience is the most executions a cell counts, 2^50: unreachable in any
+	// run, it only keeps X + Base inside int64 (spec-technology.md 4.2.4).
+	MaxExperience = 1 << 50
+)
+
+// The bounds of the credit module (spec-credit.md 14). All three are placeholders
+// (N-015, N-027).
+const (
+	// MaxCreditRateBP is the largest yearly rate of a lender, of a borrower's limit
+	// and of an effective rate: ten times the principal a year. A rate above it is a
+	// typing error, and with MaxCreditTerm and MaxMoney the interest product fits 128
+	// bits.
+	MaxCreditRateBP = 100_000
+	// MaxCreditTerm is the longest term, shield, write-off, keep and slack, in ticks:
+	// ten years of daily ticks. spec-insurance.md reuses it for PayoutTicks.
+	MaxCreditTerm = 3_650
+	// MaxOpenClaims is the most open claims at once, the bound of Credit.MaxClaims.
+	MaxOpenClaims = 1_000_000
+)
+
+// The bounds of the insurance module (spec-insurance.md 13). All are placeholders
+// (N-015, N-027). Insurance.PayoutTicks reuses MaxCreditTerm.
+const (
+	// MaxValueCapBP is the largest cap on a unit's value, ten times the reference
+	// price: a larger cap is a typing error, and the product with MaxPrice fits int64.
+	MaxValueCapBP = 100_000
+	// MaxLoadingBound is the largest loading, ten times the fair premium; with
+	// MaxMoney, 10 000 and 10 000 the premium product fits 128 bits.
+	MaxLoadingBound = 100_000
+	// MaxStoreRateBound is the largest store rate for one tick: the whole sum insured.
+	MaxStoreRateBound = 10_000
+	// MaxCapBound is the largest cap on an underwriter's open liability, ten times
+	// its money: a leverage above it is a typing error.
+	MaxCapBound = 100_000
+	// MaxRuinBound is the largest ruin share, ten times the household's money.
+	MaxRuinBound = 100_000
+	// MaxOpenPolicies is the most policies open at once, the bound of
+	// Insurance.MaxPolicies.
+	MaxOpenPolicies = 1_000_000
+	// MaxCoverRequestsBound is the most requests in one plan: the loop of a plan.
+	MaxCoverRequestsBound = 64
+)
+
+// The bounds of the tenure module (spec-land.md 10). All are placeholders (N-015,
+// N-027).
+const (
+	// MaxRentStepBP is the largest step of the posted rent: a tick moves it by at
+	// most the configured rate.
+	MaxRentStepBP = 10_000
+	// MaxRentCeilingBP is the largest ceiling of the posted rent: ten times the
+	// configured rate.
+	MaxRentCeilingBP = 100_000
+	// MaxHoldings is the most term rows, and the most holding rows, of the module.
+	MaxHoldings = 4_096
+	// MaxTitleTransfers is the most entries of one call of TransferTitles.
+	MaxTitleTransfers = 1_024
+)
+
+// The bound of the risk module (spec-risk.md 12.2). It is a placeholder (N-015, N-027).
+const (
+	// MaxRiskRows is the most rows of each table of the module, the route rows and
+	// the store rows.
+	MaxRiskRows = 4_096
+)
+
+// The bounds of the infrastructure module (spec-infrastructure.md 12.2). All are
+// placeholders (N-015, N-027), chosen so that every product of the spec fits in 128
+// bits (spec-infrastructure.md 13.3).
+const (
+	// MaxFacilityClasses is the most facility classes: classes are authored by hand.
+	MaxFacilityClasses = 64
+	// MaxDurability is the largest Durability of a class. A unit is the author's, and a
+	// product with a capacity or a boost fits.
+	MaxDurability = 1_000_000
+	// MaxFacilityCapacity is the largest Capacity of a site class, the executions a
+	// whole facility serves for one principal in a tick.
+	MaxFacilityCapacity = 100_000
+	// MaxBoostBP is the largest BoostBP of a route or ground class: a facility can at
+	// most raise a factor elevenfold.
+	MaxBoostBP = 100_000
+	// MaxTotalBoostBP is the cap of the sum of the gains that apply to one pair or one
+	// endowment.
+	MaxTotalBoostBP = 200_000
+	// MaxRouteModes is the most transport modes one route class speeds.
+	MaxRouteModes = 8
+	// MaxRecipeNeeds is the most site classes one recipe needs.
+	MaxRecipeNeeds = 2
+	// MaxFacilities is the most facilities in the world at once: the list is scanned
+	// once a tick.
+	MaxFacilities = 100_000
+	// MaxFacilitiesPerAgent is the most facilities one owner other than an estate
+	// holds: a household does not own a city, and its view carries them.
+	MaxFacilitiesPerAgent = 64
+	// MaxInitialCount is the largest Count of an initial row: construction is bounded.
+	MaxInitialCount = 1_000
+	// MaxInitialRows is the most initial rows of the module.
+	MaxInitialRows = 1_024
+)
+
+// The bounds of the institutions module (spec-institutions.md 9). All are
+// placeholders (N-015, N-027).
+const (
+	// MaxBodies is the most bodies: bodies are authored by hand.
+	MaxBodies = 256
+	// MaxRights is the most rights.
+	MaxRights = 4_096
+	// MaxControls is the most controls and rate limits together, one namespace.
+	MaxControls = 4_096
+	// MaxBodyTrainees is the largest MaxTrainees of a body, the bound of a role's own
+	// (the skills module's, spec-institutions.md 9).
+	MaxBodyTrainees = 100
+)
+
+// The bounds of the fiscal module (spec-fiscal.md 11.4, 14). All are placeholders
+// (N-015, N-027). The module also reuses MaxFlowAmount, MaxFlowRateBP, MaxFlowScale,
+// MaxMoney, MaxWeight, MaxQuantity and MaxPrice.
+const (
+	// MaxFiscalFlows is the most fiscal flows of all six kinds together: the step loops
+	// over the active flows and their classes each tick, so its cost is bounded by the
+	// configuration, as MaxMoneyFlows is.
+	MaxFiscalFlows = 64
+	// MaxDutyBP is the largest RateBP of a duty: the whole value of a trade at a scale
+	// of 10 000. A scale above 10 000 can lift the applied rate above it.
+	MaxDutyBP = 10_000
+	// MaxLimitBP is the largest LimitBP of a standing order: ten times the effective
+	// reference price.
+	MaxLimitBP = 100_000
+)
+
+// The bounds of the hire form of the employment module (spec-employment.md 13).
+// Both are provisional placeholders (N-015, N-027).
+const (
+	// MaxEstablishment is the largest Employer.MaxHires: the hired executions of one
+	// employer in progress at once. With MaxQuantity and MaxPrice the product of a
+	// bill (wage, Duration, executions) fits int64 through the 128-bit helper, and
+	// an establishment above a thousand households is not one agent.
+	MaxEstablishment = 1_000
+	// MaxHireRecords is the largest Employment.MaxOpen: the hires open at once in a
+	// region, and so the Escrow accounts of the hires are at most this many (as
+	// MaxContracts).
+	MaxHireRecords = 1_000_000
+)
+
+// The bounds of the policy module (spec-policy.md 10). All are placeholders (N-015,
+// N-027). The module also reuses MaxMoney, MaxFlowScale, MaxEdgeFactorBP,
+// MaxTransitFactorBP and MaxLabelBytes, which are the owners'.
+const (
+	// MaxActors is the most policy actors: at most one per jurisdiction, and a pack has
+	// few authorities.
+	MaxActors = 64
+	// MaxLevers is the most levers of one actor.
+	MaxLevers = 32
+	// MaxScheduleSteps is the most steps of one actor's schedule.
+	MaxScheduleSteps = 256
+	// MaxPolicyEvery is the largest Every: ten years of a 365-tick year.
+	MaxPolicyEvery = 3_650
+	// MaxPolicyCycle is the largest Cycle of a schedule, in ticks.
+	MaxPolicyCycle = 3_650
+	// MaxScheduleTick is the largest At of a schedule step.
+	MaxScheduleTick = 1_000_000_000
+	// MaxLeverKeys is the most keys a single Against lever expands to.
+	MaxLeverKeys = 256
+	// MaxMoveBP is the largest Move of a reaction: basis points of a lever value per
+	// Span, so the product of an error and a move fits in 128 bits.
+	MaxMoveBP = 100_000
+)
+
+// The bounds of the saving module (spec-saving-and-investment.md 10.2). All are
+// placeholders (N-015, N-027), chosen so that every product of the spec fits in 128 bits
+// (spec-saving-and-investment.md 11.3).
+const (
+	// MaxSafetyTicks is the most SafetyTicks: a margin of ticks of upkeep, not a plan.
+	MaxSafetyTicks = 100
+	// MaxPrecautionShareBP is the most PrecautionShareBP: up to twice the worst hole;
+	// more is a hoard by design.
+	MaxPrecautionShareBP = 20_000
+	// MaxPrecautionCapTicks is the most PrecautionCapTicks: a few years of upkeep,
+	// below the largest effective window.
+	MaxPrecautionCapTicks = 1_000
+	// MaxHurdleBP is the most HurdleBP: a return of up to ten times the cost.
+	MaxHurdleBP = 100_000
+	// MaxHurdleSpreadBP is the most HurdleSpreadBP: the same width as MaxHurdleBP.
+	MaxHurdleSpreadBP = 100_000
+	// MaxCommitBandBP is the most CommitBandBP: half of the hurdle at most is given up.
+	MaxCommitBandBP = 5_000
+	// MaxPaybackTicks is the most PaybackTicks: a hundred years of a 365-tick year; the
+	// facility's own life binds earlier.
+	MaxPaybackTicks = 36_500
+	// MaxWorthRows is the most Worth rows of a role: a few classes per role.
+	MaxWorthRows = 16
+	// MaxWorthPerTick is the most PerTick of a Worth row, so that PerTick * PaybackTicks
+	// stays within MaxMoney.
+	MaxWorthPerTick = MaxMoney / MaxPaybackTicks
+	// MaxWorthCount is the most Count of a Worth row: a few facilities of a class per
+	// household; MaxFacilitiesPerAgent binds beyond it.
+	MaxWorthCount = 16
 )

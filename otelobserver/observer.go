@@ -60,6 +60,14 @@ type Observer struct {
 	// touched is set when a series changed since the last flush.
 	touched bool
 
+	// routeCover is the largest payout of each route cover in force, by policy, for the
+	// liability that its end takes off (events_stage3.go).
+	routeCover map[int64]int64
+
+	// trained marks the (region, role) cells that have shown training, for the gauges that
+	// read 0 once a queue is drained (snapshot_stage3.go).
+	trained map[[2]int]bool
+
 	sp        spans
 	inStep    bool
 	jobPairs  map[[2]int]int64 // (recipe, region) pairs RecordSnapshot has recorded in progress
@@ -88,7 +96,8 @@ func New(mp metric.MeterProvider, tp trace.TracerProvider, opts ...Option) (*Obs
 	if tp == nil {
 		tp = tracenoop.NewTracerProvider()
 	}
-	o := &Observer{clock: cfg.clock, tracer: tp.Tracer(scope), cells: map[cell]*state{}}
+	o := &Observer{clock: cfg.clock, tracer: tp.Tracer(scope), cells: map[cell]*state{},
+		routeCover: map[int64]int64{}, trained: map[[2]int]bool{}}
 	meter := mp.Meter(scope)
 	for i := range catalogue {
 		in, err := build(meter, &catalogue[i])

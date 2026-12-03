@@ -10,13 +10,21 @@ import (
 	"github.com/Whealinghold/economy-sim/internal/ledger"
 )
 
+// relocConfig is removalConfig with training for the weaver, so the in_traineeship
+// obligation is registered.
+func relocConfig() Config {
+	c := removalConfig()
+	c.Roles[1].TrainingTicks = 4
+	return c
+}
+
 // relocWorld is the two-region world of removalConfig: agents 2 and 3 are the
 // millers of home (region 0), 4 the weaver of home, 5 the miller of yonder
 // (region 1); 0 and 1 are the estates. It has no module, so the table of
 // obligations is empty unless a test adds one.
 func relocWorld(t *testing.T, opts ...Option) *World {
 	t.Helper()
-	return newMill(t, removalConfig(), append([]Option{WithSeed(exitSeed)}, opts...)...)
+	return newMill(t, relocConfig(), append([]Option{WithSeed(exitSeed)}, opts...)...)
 }
 
 // holdsShipment registers a fake obligation named open_shipment that agent 3
@@ -222,8 +230,10 @@ func TestSkipHas(t *testing.T) {
 func TestRelocationRegistry_AddTwiceIsAnInvariant(t *testing.T) {
 	t.Parallel()
 	w := relocWorld(t)
-	if n := len(w.bounds.rows); n != 0 {
-		t.Fatalf("obligations of a world with no module = %d, want 0", n)
+	// relocWorld's weaver has training, so the skill barriers register their
+	// obligation; no module is on.
+	if n := len(w.bounds.rows); n != 1 || w.bounds.rows[0].err.Obligation != "in_traineeship" {
+		t.Fatalf("obligations of a world with no module = %d, want only in_traineeship", n)
 	}
 	holdsShipment(w)
 	if msg := invariantMessage(func() { holdsShipment(w) }); msg == "" {
@@ -256,8 +266,8 @@ func TestRelocationRegistry_MalformedIsAnInvariant(t *testing.T) {
 			if msg := invariantMessage(func() { w.bounds.add(tc.reg, tc.held) }); msg == "" {
 				t.Errorf("add(%q) did not panic, want a violated invariant", tc.reg)
 			}
-			if n := len(w.bounds.rows); n != 0 {
-				t.Errorf("obligations after the refused add = %d, want 0", n)
+			if n := len(w.bounds.rows); n != 1 { // in_traineeship, registered by the skill barriers
+				t.Errorf("obligations after the refused add = %d, want 1", n)
 			}
 		})
 	}

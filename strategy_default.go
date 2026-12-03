@@ -7,6 +7,7 @@ import (
 	"github.com/Whealinghold/economy-sim/internal/beliefs"
 	"github.com/Whealinghold/economy-sim/internal/checked"
 	"github.com/Whealinghold/economy-sim/internal/household"
+	"github.com/Whealinghold/economy-sim/internal/room"
 )
 
 // DefaultStrategy is the strategy of a household: it works when its welfare
@@ -26,6 +27,7 @@ var _ Strategy = DefaultStrategy{}
 type tradeScratch struct {
 	rows []tradeRow
 	want wantScratch
+	room roomScratch
 }
 
 // reset returns n zeroed rows, growing the backing array only when it is short.
@@ -61,6 +63,11 @@ type tradeRow struct {
 	unitCost        int64
 	commodity       CommodityID
 	t4, q4          int64 // the want tier and the units bought in it (spec-demand.md 4.6)
+	// size, surplus, cut and discard are read with a limited agent only: the size of
+	// a unit, the units above Keep', the units the room took off the bid and the
+	// surplus units discarded to make room (spec-storage.md 6.2, 6.3).
+	size                  room.Pair
+	surplus, cut, discard int64
 }
 
 // tradeCtx is what the passes of Trade share. trip is the planned trip of a
@@ -71,8 +78,21 @@ type tradeCtx struct {
 	bp    beliefs.Params
 	rows  []tradeRow
 	rstar int
-	ws    *wantScratch
-	trip  []TripInput
+	// jobs is the executions the inputs of the planned recipe are bought for when a saving
+	// project is the planned recipe; 0 for every other plan, which buys InputJobs of each
+	// household of the weight (spec-saving-and-investment.md 5.6.4).
+	jobs int64
+	// pk is the saving pick of the call, set only for a view with a Saving group.
+	pk savingPick
+	// projectPlanned says the saving project is the planned recipe of this plan.
+	projectPlanned bool
+	// hire is the plan of an employer's hires for the next tick (spec-employment.md
+	// 9.2.1): n is 0 for every other agent.
+	hire plannedHire
+	ws   *wantScratch
+	trip []TripInput
+	// room is the room of a limited agent's Trade: nil for an agent with none.
+	room tradeRoom
 }
 
 // TripInput is one input of a trip that a strategy hands to
@@ -108,11 +128,20 @@ func beliefParamsOf(t *BeliefTunables) beliefs.Params {
 // random word.
 func (DefaultStrategy) Work(v *AgentView, _ *rand.Rand) JobRequest {
 	buf := workReportBuf{noList: true}
-	workReport(v, &buf)
-	if buf.chosen < 0 {
-		return JobRequest{NoJob: true}
+	if v.Saving != nil {
+		if req, ok := savingRequest(v); ok {
+			return req // the request of a chosen project, whatever the work share (H-7)
+		}
 	}
-	return JobRequest{Recipe: v.Recipes[buf.chosen].Recipe, Executions: buf.executions}
+	workReport(v, &buf)
+	req := JobRequest{NoJob: true}
+	if buf.chosen >= 0 {
+		req = JobRequest{Recipe: v.Recipes[buf.chosen].Recipe, Executions: buf.executions}
+	}
+	if v.Hireable || v.HasEmployer {
+		employmentWork(v, &buf, &req)
+	}
+	return req
 }
 
 // Revise applies the belief update of spec-beliefs.md 5 to the outcome with the
@@ -141,6 +170,9 @@ func (DefaultStrategy) Revise(o *OutcomeView, _ *rand.Rand) Belief {
 // overflows) and never a panic (D96).
 func (d DefaultStrategy) Trade(v *AgentView, rng *rand.Rand, p *TradePlan) {
 	d.TradeWith(v, rng, p, nil)
+	if v.Insurance != nil {
+		DefaultCover(v, p) // after the orders: the offer is sized from the bids the plan holds
+	}
 }
 
 // TradeWith is Trade with a planned trip in place of the planned recipe, the seam
@@ -170,12 +202,25 @@ func (DefaultStrategy) TradeWith(v *AgentView, rng *rand.Rand, p *TradePlan, tri
 	t.rstar = -1
 	if trip == nil {
 		t.rstar = t.plannedRecipe()
+		t.hire = v.plannedHire(cost)
 	}
+	if v.Saving != nil {
+		t.planProject(savings, cost) // a funded project is the planned recipe (H-6)
+	}
+	t.scaleToRoom(&sc.trade.room)
 	for i := range v.Commodities {
 		t.consider(i, rng)
 	}
+	t.discardForRoom(&sc.trade.room)
+	tier2 := t.tier2Cost() // before allocate lowers a limit to the money
+	if v.Saving != nil {
+		savings = t.savingTarget(tier2) // S* replaces the reserve in the spend cap and nowhere else (H-5)
+	}
 	t.allocate(cost, savings)
 	t.emit(p)
+	if v.Credit != nil {
+		DefaultCredit(v, p, tier2, t.plannedDuration())
+	}
 }
 
 // plannedRecipe is the index of the recipe the agent expects to run next
@@ -219,18 +264,12 @@ func (s *sum) add(x int64, ok bool) {
 // inputs and tools of the next job when it starts next tick (StartsIn is 1).
 // ok is false on overflow.
 func (t *tradeCtx) jobTerm(c CommodityID) (int64, bool) {
-	r, v := &t.v.Recipes[t.rstar], t.v
-	if v.StartsIn != 1 {
+	if t.v.StartsIn != 1 {
 		return 0, true
 	}
 	var j sum
-	for _, in := range r.Inputs {
-		if in.Commodity == c {
-			jobs, ok1 := checked.Mul(t.par.InputJobs, v.Weight)
-			n, ok2 := checked.Mul(jobs, in.Quantity)
-			j.add(n, ok1 && ok2)
-		}
-	}
+	t.ownInputs(&j, c)
+	t.hireInputs(&j, c)
 	if j.v > 0 {
 		// The work rule keeps the next tick's upkeep out of the inputs (7.1.6), so
 		// a job needs that upkeep in stock besides the inputs (N-313).
@@ -238,12 +277,46 @@ func (t *tradeCtx) jobTerm(c CommodityID) (int64, bool) {
 			j.add(u, ok)
 		}
 	}
-	for _, tl := range r.Tools {
-		if tl.Commodity == c {
-			j.add(v.Weight, true)
+	t.ownTools(&j, c)
+	t.hireTools(&j, c)
+	return j.v, !j.bad
+}
+
+// ownInputs adds to j the units of c the planned recipe needs for the weight (7.3);
+// nothing when no recipe is planned.
+func (t *tradeCtx) ownInputs(j *sum, c CommodityID) {
+	if t.rstar < 0 {
+		return
+	}
+	for _, in := range t.v.Recipes[t.rstar].Inputs {
+		if in.Commodity == c {
+			jobs, ok1 := t.inputJobs()
+			n, ok2 := checked.Mul(jobs, in.Quantity)
+			j.add(n, ok1 && ok2)
 		}
 	}
-	return j.v, !j.bad
+}
+
+// inputJobs is the executions of the planned recipe the inputs are bought for: the project's
+// m when a saving project is planned, InputJobs of each household of the weight otherwise.
+func (t *tradeCtx) inputJobs() (int64, bool) {
+	if t.jobs > 0 {
+		return t.jobs, true
+	}
+	return checked.Mul(t.par.InputJobs, t.v.Weight)
+}
+
+// ownTools adds to j the items of c the planned recipe needs as tools, one for each
+// household of the weight; nothing when no recipe is planned.
+func (t *tradeCtx) ownTools(j *sum, c CommodityID) {
+	if t.rstar < 0 {
+		return
+	}
+	for _, tl := range t.v.Recipes[t.rstar].Tools {
+		if tl.Commodity == c {
+			j.add(t.v.Weight, true)
+		}
+	}
 }
 
 // outputTerm returns OutTgt_c of the commodity for the planned recipe (7.3): the
@@ -266,11 +339,14 @@ func (t *tradeCtx) jobAndOutput(c CommodityID) (job, out int64, ok bool) {
 		job, ok = t.tripTerm(c)
 		return job, 0, ok
 	}
-	if t.rstar < 0 {
+	if t.rstar < 0 && t.hire.n < 1 {
 		return 0, 0, true
 	}
 	job, ok1 := t.jobTerm(c)
-	out, ok2 := t.outputTerm(c)
+	ok2 := true
+	if t.rstar >= 0 {
+		out, ok2 = t.outputTerm(c)
+	}
 	return job, out, ok1 && ok2
 }
 
@@ -317,13 +393,21 @@ func (t *tradeCtx) makes(c CommodityID) bool {
 // upkeepUnits returns U_c, the units of c the agent eats this tick, and whether
 // c is an upkeep commodity. ok is false on overflow.
 func (t *tradeCtx) upkeepUnits(c CommodityID) (u int64, isUpkeep, ok bool) {
+	ok = true
 	for _, row := range t.v.Upkeep {
 		if row.Commodity == c {
 			u, ok = checked.Mul(t.v.Weight, row.Quantity)
-			return u, true, ok
+			isUpkeep = true
+			break
 		}
 	}
-	return 0, false, true
+	for _, row := range t.v.Board { // the use of a trainer includes its trainees' upkeep (spec-agents.md 5.7)
+		if row.Commodity == c && ok {
+			u, ok = checked.Add(u, row.Quantity)
+			isUpkeep = true
+		}
+	}
+	return u, isUpkeep, ok
 }
 
 // purposeOf is the Purpose of an intent for c (7.3.6): an input of the planned
@@ -346,6 +430,9 @@ func (t *tradeCtx) purposeOf(c CommodityID, job int64, isUpkeep bool) Purpose {
 				return PurposeTool
 			}
 		}
+	}
+	if p, ok := t.hirePurpose(c, job); ok {
+		return p
 	}
 	if isUpkeep {
 		return PurposeUpkeep
@@ -384,7 +471,9 @@ func (t *tradeCtx) consider(i int, rng *rand.Rand) {
 	if !ok {
 		return
 	}
+	tg = t.roomTargets(tg, want)
 	gap, surplus, t1, t2, t3, t4 := household.Tiers(tg.Keep, c.Stock, tg.Reserve, job, want)
+	t.roomRow(r, c, surplus)
 	kind, ask := t.candidate(c, gap, surplus, max(c.Expiring, 0)-tg.Reserve)
 	if kind == noOrder {
 		return
@@ -438,12 +527,12 @@ func (t *tradeCtx) allocate(cost, savings int64) {
 	avail := max(t.v.Money, 0)
 	for i := range t.rows {
 		if r := &t.rows[i]; r.kind == bidOrder {
-			avail = r.combineTiers(avail, r.t1)
+			avail = t.buy(r, avail, r.t1)
 		}
 	}
 	for i := range t.rows {
 		if r := &t.rows[i]; r.kind == bidOrder {
-			avail = r.combineTiers(avail, r.t2)
+			avail = t.buy(r, avail, r.t2)
 		}
 	}
 	if spendCap, ok := household.SpendCap(household.Excess(avail, savings), cost, t.par); ok {
@@ -467,10 +556,11 @@ func (t *tradeCtx) buffer(avail, spendCap int64) (int64, int64) {
 		if !ok {
 			continue
 		}
-		q := min(want, min(avail, spendCap)/r.limit)
+		q := t.roomBound(r, min(want, min(avail, spendCap)/r.limit))
 		if q < 1 {
 			continue
 		}
+		t.roomTake(r, q)
 		r.qty, r.bought = r.qty+q, true
 		avail -= q * r.limit
 		spendCap -= q * r.limit
@@ -488,7 +578,7 @@ func (t *tradeCtx) emit(p *TradePlan) {
 		qty := r.qty
 		side := Bid
 		if r.kind == askOrder {
-			qty, side = r.ask, Ask
+			qty, side = r.ask-r.discard, Ask
 		}
 		if r.kind == noOrder || qty < 1 || qty > MaxQuantity || r.limit < 1 {
 			continue
@@ -502,4 +592,5 @@ func (t *tradeCtx) emit(p *TradePlan) {
 	if t.ws != nil {
 		p.WantFunded = append(p.WantFunded, t.ws.funded...)
 	}
+	t.roomPlan(p)
 }

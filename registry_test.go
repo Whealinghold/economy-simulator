@@ -38,36 +38,6 @@ type registryInput struct {
 var notBuilt = []string{
 	// The pointers of Modules: a module's change adds its field and deletes its
 	// entry here.
-	"Modules.Credit", "Modules.Fiscal",
-	"Modules.Infrastructure", "Modules.Institutions", "Modules.Insurance",
-	"Modules.Policy", "Modules.Polity",
-	"Modules.Risk", "Modules.Saving",
-	"Modules.Settlements", "Modules.Storage", "Modules.Technology",
-	"Modules.Tenure",
-	// Fields of FlowTarget that the targets of the stores and treasury kinds add.
-	"FlowTarget.Store", "FlowTarget.Jurisdiction",
-	// Fields that a module appends to the core types Recipe, Region and Role.
-	"Recipe.Builds", "Recipe.Needs", "Recipe.Repairs",
-	"Role.Ceiling", "Role.Cover", "Role.Credit",
-	"Role.Needs",
-	"Role.Saver",
-	// The fields of the hire form of the employment module, which the payroll form
-	// does not have (spec-employment.md 24.3).
-	"Employment.MaxOpen", "Employer.Recipes", "Employer.MaxHires",
-	"Employer.WorkerShareBP", "Employer.HireYieldBP",
-	// Scopes (Go type names) of the modules that are not built.
-	"Body", "Borrow", "Capacity", "ClassLimit", "Control", "CoverTerms", "Credit",
-	"CreditTerms", "Duty",
-	"FacilityBuild", "FacilityClass", "FacilityRepair", "Fiscal", "Holding",
-	"Infrastructure", "InitialFacility", "Institutions", "Insurance", "Insure",
-	"Jurisdiction", "Lend", "Lever", "Member",
-	"Payout", "Policy", "PolicyActor", "Polity", "ProjectWorth", "Purchase",
-	"RateLimit", "Reaction", "RegionSettlement",
-	"Release", "Right", "Risk", "RoleRoom", "RouteRisk",
-	"Saver", "Saving", "ScheduleStep", "SettlementClass",
-	"Settlements", "Storage", "StoreClass", "StoreRisk", "Tax", "TechField",
-	"Technology", "Tenure", "TenureTerm", "Toll", "Underwrite",
-	"Window",
 }
 
 // exemptFields are the fields of the built types that have no row by rule:
@@ -81,17 +51,20 @@ var exemptFields = map[string]bool{
 	"Config.Groups": true, "Config.Modules": true,
 	// The demand module: its pointer is the switch (spec-config.md 6.2.1), and the
 	// two taste lists are containers whose fields are the rows (spec-demand.md 9).
-	"Modules.Demand": true, "Modules.External": true, "Modules.MoneySupply": true, "Modules.Estates": true, "Modules.Resources": true, "Modules.Subsistence": true, "Modules.Population": true, "Modules.Transport": true, "Modules.Information": true, "Modules.Migration": true, "Modules.Merchants": true, "Modules.Employment": true, "Demand.Tastes": true, "Demand.RegionTastes": true,
+	"Modules.Demand": true, "Modules.External": true, "Modules.MoneySupply": true, "Modules.Estates": true, "Modules.Resources": true, "Modules.Subsistence": true, "Modules.Population": true, "Modules.Transport": true, "Modules.Information": true, "Modules.Migration": true, "Modules.Merchants": true, "Modules.Employment": true, "Modules.Polity": true, "Modules.Storage": true, "Modules.Settlements": true, "Modules.Credit": true, "Modules.Technology": true, "Modules.Tenure": true, "Modules.Institutions": true, "Modules.Fiscal": true, "Modules.Risk": true, "Modules.Infrastructure": true, "Modules.Insurance": true, "Modules.Saving": true, "Demand.Tastes": true, "Demand.RegionTastes": true,
 	"YieldProfile.HasAll": true,
 	// The Has flags of an Endowment row only spell in Go what the file says by writing the key.
 	"Endowment.HasCapacity": true, "Endowment.HasInitial": true, "Endowment.HasRegenScale": true,
+	// The Has flags of a TenureTerm row, and the Go form of the <holder> key of a Holding row
+	// (doc/specs/README.md, Parameter owners: the row Holder).
+	"TenureTerm.HasRent": true, "TenureTerm.HasClosed": true, "HolderRef.Kind": true, "HolderRef.Role": true,
 }
 
 // scopeAlias maps a scope of the owner table to the Go type that holds it, where
 // the table names the module and the type is called after its configuration
 // (spec-config.md 3.7.1: the scope Subsistence is the type SubsistenceConfig, as
 // Tenure is TenureConfig).
-var scopeAlias = map[string]string{"Subsistence": "SubsistenceConfig"}
+var scopeAlias = map[string]string{"Subsistence": "SubsistenceConfig", "Polity": "PolityConfig", "Tenure": "TenureConfig", "Policy": "PolicyConfig", "Lend": "LendTerms", "Borrow": "BorrowTerms", "Underwrite": "UnderwriteTerms", "Insure": "InsureTerms"}
 
 // readOwnerTable reads the parameter-owner table of doc/specs/README.md by a
 // plain text parse: the pipe rows under the heading "Parameter owners".
@@ -326,15 +299,22 @@ func TestParameterRegistry_StagedChecks(t *testing.T) {
 // Validate rejects, each with the reason (spec-config.md 9.2, check 5). A row
 // is here because no value is wrong, not because a test is missing.
 var noFailingCase = map[string]string{
-	"WorldParams.Spawner":  "a registered name: NewWorld checks it with the registrations (spec-config.md 7.1.4), Validate cannot",
-	"WorldParams.Clearing": "a registered name: NewWorld checks it with the registrations (spec-config.md 7.1.4), Validate cannot",
-	"Role.Strategy":        "a registered name: NewWorld checks it with the registrations (spec-config.md 7.1.4), Validate cannot",
-	"Role.Unskilled":       "a bool: both values are valid",
-	"Role.Closed":          "a bool: both values are valid",
-	"Role.Fixed":           "a bool: both values are valid",
-	"Recipe.Sited":         "a bool: both values are valid",
-	"Output.Discard":       "a bool: both values are valid",
-	"Commodity.Raw":        "a bool: both values are valid",
+	"WorldParams.Spawner":       "a registered name: NewWorld checks it with the registrations (spec-config.md 7.1.4), Validate cannot",
+	"WorldParams.Clearing":      "a registered name: NewWorld checks it with the registrations (spec-config.md 7.1.4), Validate cannot",
+	"Role.Strategy":             "a registered name: NewWorld checks it with the registrations (spec-config.md 7.1.4), Validate cannot",
+	"Role.Unskilled":            "a bool: both values are valid",
+	"Role.Closed":               "a bool: both values are valid",
+	"Role.Fixed":                "a bool: both values are valid",
+	"Recipe.Sited":              "a bool: both values are valid",
+	"Output.Discard":            "a bool: both values are valid",
+	"Commodity.Raw":             "a bool: both values are valid",
+	"TenureConfig.OwnUseExempt": "a bool: both values are valid",
+	"RouteRisk.Common":          "a bool: both values are valid",
+	"StoreRisk.Common":          "a bool: both values are valid",
+	"TenureTerm.Closed":         "a bool: both values are valid",
+	"Institutions.OwnUseBound":  "a bool: both values are valid",
+	"PolicyActor.Policy":        "a registered name: NewWorld checks it with the registrations (spec-policy.md 4.5.1), Validate cannot",
+	"Reaction.Raise":            "a bool: both values are valid",
 }
 
 // builtRows returns the rows of the owner table that are built and are not

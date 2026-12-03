@@ -256,21 +256,21 @@ func (w *World) SetTransitFactors(changes []TransitFactor) error {
 // MoneyFlowScaled, cause consumer, for each changed flow in flow ID order, and the
 // flow is skipped whole or scaled from the next P1.7.
 func (w *World) SetFlowScales(changes []FlowScale) error {
-	if err := w.enter("SetFlowScales", "money_supply", w.money != nil); err != nil {
+	if err := w.enter("SetFlowScales", "money_supply", w.money != nil || w.fiscal != nil); err != nil {
 		return err
 	}
 	keys, err := slotKeys(changes, func(i int, c FlowScale) (int64, error) {
-		at := slices.IndexFunc(w.money.flows, func(f flowState) bool { return f.flow.ID == c.Flow })
-		if at < 0 {
+		at, ok := w.flowKey(c.Flow)
+		if !ok {
 			return 0, argError(ErrUnknownFlow, c.Flow, "", entry("changes", i), "flow")
 		}
-		return int64(at), slotBP(i, c.BP, 0, MaxFlowScale, "MaxFlowScale")
+		return at, slotBP(i, c.BP, 0, MaxFlowScale, "MaxFlowScale")
 	}, "flow")
 	if err != nil {
 		return fmt.Errorf("SetFlowScales: %w", err)
 	}
 	for _, i := range inKeyOrder(keys) {
-		if err := w.setFlowScale(int(keys[i]), changes[i].BP, CauseConsumer); err != nil {
+		if err := w.setScaleOf(changes[i].Flow, changes[i].BP, CauseConsumer); err != nil {
 			invariant("a validated flow scale was refused: " + err.Error())
 		}
 	}
@@ -448,6 +448,19 @@ type SlotState struct {
 	CapacityScales []EndowmentScale
 	RegenScales    []EndowmentScale
 	OutsideShocks  []OutsideShock
+	RentScales     []EndowmentScale
+	RateScales     []RegionScale
+	// RouteRiskScales are the route scales of the risk module that differ from 10 000,
+	// in (From, To, Mode) order.
+	RouteRiskScales []RouteRiskScale
+	// StoreRiskScales are the store scales of the risk module that differ from 10 000,
+	// in (Region, Class) order.
+	StoreRiskScales []StoreRiskScale
+	// LegalLevels are the levels of the institutions module's controls and rate limits that
+	// differ from the configured ones, in ControlID order, and RightSuspensions the rights
+	// that are suspended, in RightID order.
+	LegalLevels      []LegalLevel
+	RightSuspensions []RightSuspension
 }
 
 // Slots returns a deep copy of the slots that hold a value other than their default
@@ -455,7 +468,7 @@ type SlotState struct {
 // world that was never shocked has an empty SlotState. It returns ErrInStep or
 // ErrWorldFailed, changes nothing and draws nothing. It reads the lists the owners
 // save, so a restored world reports what the original did. The one-off
-// AdjustEndowments holds no value and is not listed.
+// AdjustEndowments and AdjustTechnology hold no value and are not listed.
 func (w *World) Slots() (SlotState, error) {
 	if err := w.enter("Slots", "", false); err != nil {
 		return SlotState{}, err
@@ -472,6 +485,10 @@ func (w *World) Slots() (SlotState, error) {
 	w.populationSlots(&s)
 	w.endowmentSlots(&s)
 	w.outsideSlots(&s)
+	w.tenureSlots(&s)
+	w.creditSlots(&s)
+	w.riskSlots(&s)
+	w.orgSlots(&s)
 	return s, nil
 }
 
@@ -487,14 +504,14 @@ func (w *World) transitSlots(s *SlotState) {
 }
 
 func (w *World) flowSlots(s *SlotState) {
-	if w.money == nil {
-		return
-	}
-	for _, f := range w.money.flows {
-		if f.scale != wholeBP {
-			s.FlowScales = append(s.FlowScales, FlowScale{Flow: f.flow.ID, BP: f.scale})
+	if w.money != nil {
+		for _, f := range w.money.flows {
+			if f.scale != wholeBP {
+				s.FlowScales = append(s.FlowScales, FlowScale{Flow: f.flow.ID, BP: f.scale})
+			}
 		}
 	}
+	w.fiscalSlots(s)
 }
 
 func (w *World) populationSlots(s *SlotState) {

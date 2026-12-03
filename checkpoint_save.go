@@ -20,17 +20,6 @@ func (w *World) saveLedger(cw *codec.Writer) error {
 	return nil
 }
 
-// saveSkills is tag 10 as a zero-row skeleton: four counts of 0, for the trainees,
-// the trainers, the rows of the queue and the rows of the Warn run, in the order
-// of spec-checkpoint.md 4.2.8. The skills module keeps this as the prefix of its
-// layout, so a world with no row keeps its bytes (plan 2-2 D244).
-func (w *World) saveSkills(cw *codec.Writer) error {
-	for range 4 {
-		cw.Count(0)
-	}
-	return nil
-}
-
 // eachLive calls f for every live agent in ascending ID: the household agents
 // whose slot is not the zero agent of an estate or of a removed agent.
 func (w *World) eachLive(f func(a *agent)) {
@@ -39,6 +28,29 @@ func (w *World) eachLive(f func(a *agent)) {
 			f(a)
 		}
 	}
+}
+
+// saveStores is the block of tag 3 that follows the agent list when the storage module
+// is on (spec-storage.md 15.1): for each live agent in ascending ID, the number of
+// classes of which it owns a store and, for each, the class index and the count,
+// ascending by class index. Most agents own none and write one byte.
+func (w *World) saveStores(cw *codec.Writer) {
+	s := w.sto
+	w.eachLive(func(a *agent) {
+		n := 0
+		for c := range s.classes {
+			if s.count(a.id, c) > 0 {
+				n++
+			}
+		}
+		cw.Count(n)
+		for c := range s.classes {
+			if k := s.count(a.id, c); k > 0 {
+				cw.U(uint64(c))
+				cw.U(uint64(k))
+			}
+		}
+	})
 }
 
 // strategyName is the name an agent's strategy is saved under (spec-checkpoint.md
@@ -125,12 +137,12 @@ func writeSparseRows(cw *codec.Writer, vals []int64, writeKey func(i int)) {
 	}
 }
 
-// The kinds of an extension entry, the enumeration of spec-checkpoint.md 4.2.4. A
-// policy is 3 and has no registry yet, so it has no entry (plan 2-2 D255).
+// The kinds of an extension entry, the enumeration of spec-checkpoint.md 4.2.4.
 const (
 	extStrategy uint64 = iota
 	extSpawner
 	extClearing
+	extPolicy
 )
 
 // extEntry is one entry of tag 34: a registered extension that implements
@@ -160,6 +172,11 @@ func (w *World) statefulEntries() []extEntry {
 	for i, c := range w.reg.clearings.vals {
 		if st, ok := c.(Stateful); ok {
 			out = append(out, extEntry{extClearing, w.reg.clearings.names[i], st})
+		}
+	}
+	for i, p := range w.reg.policies.vals {
+		if st, ok := p.(Stateful); ok {
+			out = append(out, extEntry{extPolicy, w.reg.policies.names[i], st})
 		}
 	}
 	slices.SortFunc(out, func(a, b extEntry) int {

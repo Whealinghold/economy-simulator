@@ -9,6 +9,7 @@ import (
 	"github.com/Whealinghold/economy-sim/internal/checked"
 	"github.com/Whealinghold/economy-sim/internal/codec"
 	"github.com/Whealinghold/economy-sim/internal/occupation"
+	"github.com/Whealinghold/economy-sim/internal/skill"
 )
 
 // This file declares the surface of the spawner (spec-spawner.md 3): the
@@ -119,6 +120,20 @@ type RoleView struct {
 	// tick, after its household cap; 0 while the module is off
 	// (spec-population.md 4.1).
 	PopBirths int64
+	// QueueAhead is the applicants queued for the role in the region, who are ahead
+	// of a new applicant (spec-skill-barriers.md 4.5). Trainers is the trainers
+	// that can take a trainee, and MaxTrainees the most trainees one of them may
+	// hold. All three are 0 for a role with no training.
+	QueueAhead, Trainers, MaxTrainees int64
+	// Headroom is the households the role may still take in the region under its
+	// ceiling: the limit of the region's class less the households of the role,
+	// counted at the start of the region's entry step, and at least 0 (settlements
+	// module, spec-settlements.md 6.4.2). It is meaningful only when NoLimit is
+	// false. The world sets NoLimit for a role with no ceiling, and for every role
+	// while the module is off.
+	Headroom int64
+	// NoLimit is true when no ceiling bounds the role in the region.
+	NoLimit bool
 }
 
 // RegionAgent is one agent in a region as a spawner sees it. The name is not
@@ -154,13 +169,28 @@ type RegionAgent struct {
 	// births of RoleView.PopBirths) leaves the carry spent and the household count
 	// unmoved: DefaultSpawner plans both.
 	PopDeaths int64
+	// InTraineeship is true for a trainee, which may be neither switched nor
+	// applied, and for a trainer with trainees, which may not be switched
+	// (spec-skill-barriers.md 4.6.1).
+	InTraineeship bool
+	// Trainee is true for a trainee: its board comes from its trainer, so the
+	// failure ladder never reaches it (spec-spawner.md 5.2.3). A trainer is not
+	// one, and is subject to the ladder like any agent.
+	Trainee bool
+	// Queued is true for an agent that waits in a traineeship queue; it may not
+	// apply again (spec-skill-barriers.md 4.6.2).
+	Queued bool
+	// Surplus is the agent's observed income per tick above its own upkeep,
+	// floored at 0, the surplus it gives up while in training
+	// (spec-skill-barriers.md 4.5).
+	Surplus Money
 }
 
 // DecisionKind is the kind of a decision of a spawner.
 type DecisionKind int
 
-// The kinds of decision. A module appends its own (DecideApply, by the skills
-// module).
+// The kinds of decision. A module appends its own (DecideApply, by the skill
+// barriers).
 const (
 	// DecideRemove removes every household of an agent.
 	DecideRemove DecisionKind = iota
@@ -170,6 +200,11 @@ const (
 	DecideSwitch
 	// DecideEnter adds Households to a role in the region.
 	DecideEnter
+	// DecideApply joins the traineeship queue of Role for Agent, an agent of
+	// weight 1 (spec-skill-barriers.md 4.5). The world executes it from the
+	// queue's phase (plan 3-skl Phase 4); until then it is refused as an unknown
+	// kind.
+	DecideApply
 )
 
 // Decision is one step of a plan.
@@ -194,7 +229,7 @@ type Decisions struct {
 	List []Decision
 
 	regionCap, roleCap, cooldown, hysteresis, exitCap int64
-	noViableRole, stranded                            int64
+	noViableRole, stranded, roleCeiling               int64
 	noViableByRole                                    []int64
 }
 
@@ -203,7 +238,7 @@ type Decisions struct {
 func (d *Decisions) reset() {
 	d.List = d.List[:0]
 	d.regionCap, d.roleCap, d.cooldown, d.hysteresis, d.exitCap = 0, 0, 0, 0, 0
-	d.noViableRole, d.stranded = 0, 0
+	d.noViableRole, d.stranded, d.roleCeiling = 0, 0, 0
 	clear(d.noViableByRole)
 }
 
@@ -217,6 +252,7 @@ var _ Spawner = DefaultSpawner{}
 // Decide appends the default's plan for v to d, in the order of
 // spec-spawner.md 10.2: rung-3 reductions and removals, then the population
 // module's deaths, then the switches of rung 1 and of the review, then the
+// applications to a traineeship (spec-skill-barriers.md 4.5), then the
 // renewal entries, then the module's births (spec-population.md 4.8). It draws nothing and
 // reads nothing but v. The counts of d are added to, so the world resets d
 // before each region.
@@ -230,6 +266,7 @@ func (DefaultSpawner) Decide(v *RegionView, _ *rand.Rand, d *Decisions) {
 	c.exits()
 	c.popDeaths()
 	c.switches()
+	c.applies()
 	c.renewals()
 	c.popBirths()
 }
@@ -256,8 +293,11 @@ type decideScratch struct {
 	dests      []occupation.Dest
 	adm        []occupation.Admission
 	dc         []occupation.DestCount
+	train      []int
+	ahead      []int64
 	used       []int64
 	roleCap    []int64
+	room       []int64
 	regionUsed int64
 }
 
@@ -315,6 +355,7 @@ func (c *decider) prepare() {
 	s.lfl = regrow(s.lfl, nr)
 	s.used = regrow(s.used, nr)
 	s.roleCap = regrow(s.roleCap, nr)
+	s.room = regrow(s.room, nr)
 	c.d.noViableByRole = regrow(c.d.noViableByRole, nr)
 	s.regionUsed = 0
 	s.rank = s.rank[:0]
@@ -326,6 +367,7 @@ func (c *decider) prepare() {
 		sg.e, sg.v, sg.has, sg.viable = roleSignals(r, v.TicksPerYear, v.EntryRatio)
 		c.households = satAdd(c.households, r.Households)
 		s.roleCap[i] = satAllowance(r.Households, v.EntryShare)
+		s.room[i] = roomOf(r)
 		if c.open(i) && sg.has {
 			s.rank = append(s.rank, i)
 		}
@@ -363,7 +405,7 @@ func (c *decider) exits() {
 	s.leavers = s.leavers[:0]
 	for i := range v.Agents {
 		a := &v.Agents[i]
-		if !a.External && a.Unfed > 0 && occupation.Rung3(a.Privation, v.Tick, a.RoleSince, v.RemovePrivation) {
+		if !a.External && !a.Trainee && a.Unfed > 0 && occupation.Rung3(a.Privation, v.Tick, a.RoleSince, v.RemovePrivation) {
 			s.leavers = append(s.leavers, occupation.Leaver{
 				Ref: int(a.Agent), Privation: a.Privation, Weight: a.Weight,
 				Unfed: a.Unfed, Money: int64(a.Money), Upkeep: int64(a.Upkeep),
@@ -424,16 +466,118 @@ func (c *decider) switches() {
 			cause = CauseDistress
 		}
 		c.d.List = append(c.d.List, Decision{Kind: DecideSwitch, Agent: ag.Agent, Role: v.Roles[a.Admitted[0].Dest].Role, Cause: cause})
+		s.acted[a.Ref] = true // an agent that switches does not also apply
 	}
+}
+
+// applies appends the Apply decisions of the review (spec-spawner.md 6.2 with the
+// traineeship, spec-skill-barriers.md 4.5): an agent of weight 1 that is not
+// external, a trainee or a trainer with trainees, not queued, not acted on and
+// due for a review applies to the best role with a traineeship, by signal E and
+// then role order, for which the queue-discounted inequality holds. A role with
+// no trainer is never applied to. An Apply is no change of role, so it uses no
+// cap (6.3.0). The queue ahead counts the applications of this plan.
+func (c *decider) applies() {
+	v, s := c.v, c.s
+	s.train = s.train[:0]
+	for i := range v.Roles {
+		if r := &v.Roles[i]; !r.Closed && r.TrainingTicks > 0 && r.Trainers > 0 && s.sig[i].has {
+			s.train = append(s.train, i)
+		}
+	}
+	if len(s.train) == 0 {
+		return
+	}
+	slices.SortFunc(s.train, func(a, b int) int {
+		return cmp.Or(cmp.Compare(s.sig[b].e, s.sig[a].e), cmp.Compare(v.Roles[a].Role, v.Roles[b].Role), cmp.Compare(a, b))
+	})
+	s.ahead = regrow(s.ahead, len(v.Roles))
+	for i := range v.Roles {
+		s.ahead[i] = v.Roles[i].QueueAhead
+	}
+	for i := range v.Agents {
+		if c.mayApply(i) {
+			c.applyBest(&v.Agents[i])
+		}
+	}
+}
+
+// mayApply reports whether agent i can apply: weight 1, not external, not a trainee
+// or a trainer with trainees, not queued, not acted on and due for a review.
+func (c *decider) mayApply(i int) bool {
+	v, a := c.v, &c.v.Agents[i]
+	if a.External || c.s.acted[i] || a.Weight != 1 || a.InTraineeship || a.Queued {
+		return false
+	}
+	return occupation.ReviewDue(int64(a.Agent), v.Tick, v.ReviewTicks)
+}
+
+// applyBest appends the Apply of agent a to the best role, in the order of
+// s.train, for which the queue-discounted inequality holds.
+func (c *decider) applyBest(a *RegionAgent) {
+	v, s := c.v, c.s
+	var eo int64
+	ri := c.roleIdx(a.Role)
+	if ri >= 0 && s.sig[ri].has {
+		eo = s.sig[ri].e
+	}
+	for _, d := range s.train {
+		if d != ri && c.applyOK(a, d, eo) {
+			c.d.List = append(c.d.List, Decision{Kind: DecideApply, Agent: a.Agent, Role: v.Roles[d].Role, Cause: CauseReview})
+			s.ahead[d]++
+			return
+		}
+	}
+}
+
+// applyOK is the queue-discounted capital test of role index d for agent a, whose
+// own signal is eo (spec-skill-barriers.md 4.5, FR-SKL-005, 018, 019).
+func (c *decider) applyOK(a *RegionAgent, d int, eo int64) bool {
+	v := c.v
+	r := &v.Roles[d]
+	wait, ok := skill.Wait(c.s.ahead[d], r.TrainingTicks, places(r))
+	if !ok {
+		return false
+	}
+	ctrain, ok := skill.CTrain(r.TrainingTicks, int64(a.Surplus))
+	if !ok {
+		return false
+	}
+	return occupation.ApplyOK(occupation.ApplyParams{
+		ED: c.s.sig[d].e, EO: eo, ToolPrice: int64(r.ToolPrice), CTrain: ctrain,
+		CapitalReturn: r.CapitalReturn, Upkeep: int64(a.Upkeep), Year: v.TicksPerYear, QWait: wait,
+	})
 }
 
 // admit runs Admit on the candidates and adds its counts.
 func (c *decider) admit() {
 	s := c.s
 	var n occupation.Counts
-	s.adm, s.dc, n = occupation.Admit(s.adm, s.dc, s.cands, occupation.Limits{RegionCap: c.regionCap, RoleCap: s.roleCap}, &s.regionUsed, s.used)
+	s.adm, s.dc, n = occupation.Admit(s.adm, s.dc, s.cands, occupation.Limits{RegionCap: c.regionCap, RoleCap: s.roleCap, Room: s.room}, &s.regionUsed, s.used)
 	c.d.regionCap = satAdd(c.d.regionCap, n.RegionCap)
 	c.d.roleCap = satAdd(c.d.roleCap, n.RoleCap)
+	c.d.roleCeiling = satAdd(c.d.roleCeiling, n.Ceiling)
+}
+
+// roomOf is the room the ceiling of role r leaves, or -1 for no ceiling, the form
+// occupation.Limits.Room takes (spec-spawner.md 6.3.1).
+func roomOf(r *RoleView) int64 {
+	if r.NoLimit {
+		return -1
+	}
+	return max(r.Headroom, 0)
+}
+
+// fitRoom returns the households of n entering role index r that its ceiling
+// admits, lowers the room by them and counts the rest in RoleCeiling. A role with
+// no ceiling admits all of n.
+func (c *decider) fitRoom(r int, n int64) int64 {
+	take, cut := occupation.Fit(n, c.s.room[r])
+	if c.s.room[r] >= 0 {
+		c.s.room[r] -= take
+	}
+	c.d.roleCeiling = satAdd(c.d.roleCeiling, cut)
+	return take
 }
 
 // eligible reports whether agent i is a candidate this tick and the index of its
@@ -442,8 +586,8 @@ func (c *decider) admit() {
 func (c *decider) eligible(i int) (ri int, ok bool) {
 	v := c.v
 	a := &v.Agents[i]
-	if a.External || c.s.acted[i] || a.Weight <= 0 {
-		return 0, false
+	if a.External || a.InTraineeship || c.s.acted[i] || a.Weight <= 0 {
+		return 0, false // a trainee, and a trainer with trainees, may not be switched (spec-spawner.md 4)
 	}
 	if a.Privation < v.ChangePrivation && !occupation.ReviewDue(int64(a.Agent), v.Tick, v.ReviewTicks) {
 		return 0, false
@@ -600,7 +744,7 @@ func (c *decider) size(r int) {
 	switch {
 	case !ok || n <= 0:
 	case c.open(r) && s.sig[r].viable:
-		s.lfl[r] = n
+		s.lfl[r] = c.fitRoom(r, n)
 	case len(s.dests) == 0:
 		c.d.noViableRole = satAdd(c.d.noViableRole, n)
 		c.d.noViableByRole[r] = satAdd(c.d.noViableByRole[r], n)
@@ -614,26 +758,30 @@ func (c *decider) enter(r int, n int64) {
 	c.d.List = append(c.d.List, Decision{Kind: DecideEnter, Role: c.v.Roles[r].Role, Households: n, Cause: CauseRenewal})
 }
 
-// refusalReason maps a refusal of internal/occupation to its Reason. It is
-// total over the refusals of the slice; RefusalNone has no reason and gives "".
+// refusalReasons maps a refusal of internal/occupation to its Reason, indexed by
+// the refusal; it is never written. RefusalNone has no reason ("").
+var refusalReasons = [occupation.RefusalEnd]Reason{
+	occupation.UnknownAgent:     ReasonUnknownAgent,
+	occupation.UnknownRole:      ReasonUnknownRole,
+	occupation.ExternalAgent:    ReasonExternalAgent,
+	occupation.SameRole:         ReasonSameRole,
+	occupation.BadHouseholds:    ReasonBadHouseholds,
+	occupation.UnsupportedCause: ReasonUnsupportedCause,
+	occupation.OnJourney:        ReasonOnJourney,
+	occupation.InTraineeship:    ReasonInTraineeship,
+	occupation.NeedsWeightOne:   ReasonNeedsWeightOne,
+	occupation.NeedsTraineeship: ReasonNeedsTraineeship,
+	occupation.AlreadyQueued:    ReasonAlreadyQueued,
+}
+
+// refusalReason maps a refusal of internal/occupation to its Reason. It is total
+// over the refusals; RefusalNone, and a value outside the enumeration, have no
+// reason and give "".
 func refusalReason(r occupation.Refusal) Reason {
-	switch r {
-	case occupation.UnknownAgent:
-		return ReasonUnknownAgent
-	case occupation.UnknownRole:
-		return ReasonUnknownRole
-	case occupation.ExternalAgent:
-		return ReasonExternalAgent
-	case occupation.SameRole:
-		return ReasonSameRole
-	case occupation.BadHouseholds:
-		return ReasonBadHouseholds
-	case occupation.UnsupportedCause:
-		return ReasonUnsupportedCause
-	case occupation.OnJourney:
-		return ReasonOnJourney
+	if r < 0 || r >= occupation.RefusalEnd {
+		return ""
 	}
-	return ""
+	return refusalReasons[r]
 }
 
 // saveSpawner is tag 9 (spec-checkpoint.md 4.2; plan 2-2 D250): the sparse renewal
@@ -685,4 +833,15 @@ func (w *World) loadSpawner(rs *restoreCtx, r *codec.Reader) error {
 	readSparse(r, w.state.extinctRun, regions, roles, rs.tick)
 	readSparse(r, w.state.belowFloorRun, regions, roles, rs.tick)
 	return nil
+}
+
+// places is the places a region has for a role with a traineeship, the trainers
+// times the most trainees one may hold, n_max of spec-skill-barriers.md 4.9,
+// saturating.
+func places(r *RoleView) int64 {
+	n, ok := checked.Mul(r.Trainers, r.MaxTrainees)
+	if !ok {
+		return math.MaxInt64
+	}
+	return n
 }

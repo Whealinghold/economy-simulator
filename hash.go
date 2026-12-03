@@ -38,7 +38,7 @@ func encodeConfig(c Config) []byte {
 	e.nested(2, func(e *encoder) { pairsCalendar(e, c.Calendar) })
 	encodeList(e, 3, c.Commodities, pairsCommodity)
 	encodeList(e, 4, c.Recipes, func(e *encoder, r Recipe) {
-		pairsRecipe(e, r, c.Modules.Resources != nil)
+		pairsRecipe(e, r, recipeModules{resources: c.Modules.Resources != nil, infrastructure: c.Modules.Infrastructure != nil})
 	})
 	encodeList(e, 5, c.Yields, pairsYield)
 	encodeList(e, 6, c.Roles, func(e *encoder, r Role) {
@@ -255,11 +255,16 @@ func pairsTool(e *encoder, t Tool) {
 	e.num(2, t.WearPerUse)
 }
 
-// pairsRecipe writes the pairs of a Recipe: ids 1 to 9. Label is presentation
+// recipeModules says which modules that add a field to a Recipe are on.
+type recipeModules struct{ resources, infrastructure bool }
+
+// pairsRecipe writes the pairs of a Recipe: ids 1 to 12. Label is presentation
 // only and has no id. Draws (9) is written only while the resources module is on
-// (spec-config.md 8.2.3), so a draw in a configuration that fails validation for
-// want of the module changes no hash.
-func pairsRecipe(e *encoder, r Recipe, resources bool) {
+// and Needs (10), Builds (11) and Repairs (12) only while the infrastructure module
+// is on (spec-config.md 8.2.3), so a field in a configuration that fails validation
+// for want of its module changes no hash. A non-nil clause is written even when its
+// fields are zero.
+func pairsRecipe(e *encoder, r Recipe, on recipeModules) {
 	e.text(1, r.ID)
 	e.num(2, r.Duration)
 	encodeList(e, 3, r.Inputs, pairsItem)
@@ -268,8 +273,23 @@ func pairsRecipe(e *encoder, r Recipe, resources bool) {
 	e.flag(6, r.Sited)
 	e.flag(7, r.TraineeEligible)
 	e.num(8, r.TraineeYield)
-	if resources {
+	if on.resources {
 		encodeList(e, 9, r.Draws, pairsDraw)
+	}
+	if on.infrastructure {
+		e.texts(10, r.Needs)
+		if r.Builds != nil {
+			e.id(11)
+			e.text(1, r.Builds.Class)
+			e.text(2, r.Builds.Toward)
+			e.end()
+		}
+		if r.Repairs != nil {
+			e.id(12)
+			e.text(1, r.Repairs.Class)
+			e.num(2, r.Repairs.Units)
+			e.end()
+		}
 	}
 }
 
@@ -294,12 +314,15 @@ func pairsSeasonYield(e *encoder, s SeasonYield) {
 	e.num(2, s.BP)
 }
 
-// pairsRole writes the pairs of a Role: ids 1 to 24. Label is presentation only
+// pairsRole writes the pairs of a Role: ids 1 to 29. Label is presentation only
 // and has no id. Informed 19 is the information module's and is a pair only
 // while it is on (informationOn) and the flag is true; Fixed 20 is the migration
 // module's, on the same terms (migrationOn); MerchantFeeShare 21 and Merchant 22
 // are the merchants', pairs only when the block is non-nil; Hireable 23 is a pair
-// only when true and Employer 24 only when non-nil (the employment module's).
+// only when true and Employer 24 only when non-nil (the employment module's);
+// Credit 25 only when non-nil (the credit module's); Needs 26 and Ceiling 27
+// are text pairs; Cover 28 only when non-nil (the insurance module's); Saver 29 only
+// when non-nil (the saving module's).
 func pairsRole(e *encoder, r Role, informationOn, migrationOn bool) {
 	e.text(1, r.ID)
 	e.texts(2, r.Recipes)
@@ -329,8 +352,30 @@ func pairsRole(e *encoder, r Role, informationOn, migrationOn bool) {
 	}
 	e.flag(23, r.Hireable)
 	if r.Employer != nil {
-		e.id(24) // written even when PayrollBP is zero: a non-nil block is an employer role
-		e.num(1, r.Employer.PayrollBP)
+		e.id(24) // written even when every field is zero: a non-nil block is an employer role
+		pairsEmployer(e, *r.Employer)
+		e.end()
+	}
+	pairsRoleTerms(e, r)
+}
+
+// pairsRoleTerms writes ids 25 to 29 of a Role, after those of pairsRole.
+func pairsRoleTerms(e *encoder, r Role) {
+	if r.Credit != nil {
+		e.id(25) // written even when empty: a non-nil block is a credit role
+		pairsCreditTerms(e, *r.Credit)
+		e.end()
+	}
+	e.text(26, r.Needs)
+	e.text(27, r.Ceiling)
+	if r.Cover != nil {
+		e.id(28) // written even when empty: a non-nil block is a cover role
+		pairsCoverTerms(e, *r.Cover)
+		e.end()
+	}
+	if r.Saver != nil {
+		e.id(29) // written even when every field is zero: a non-nil block is a saver role
+		pairsSaver(e, *r.Saver)
 		e.end()
 	}
 }
@@ -469,7 +514,7 @@ func pairsModules(e *encoder, m Modules) {
 	pairsLaterModules(e, m)
 }
 
-// pairsLaterModules writes the pairs of the modules of ids 9, 10, 13 and 25 of
+// pairsLaterModules writes the pairs of the modules of ids 9, 10, 11, 12, 13 and 14 of
 // Modules, after those pairsModules writes (a continuation for the Lizard limit).
 func pairsLaterModules(e *encoder, m Modules) {
 	if m.Migration != nil {
@@ -482,8 +527,141 @@ func pairsLaterModules(e *encoder, m Modules) {
 		e.num(1, m.Merchants.MaxOpen)
 		e.end()
 	}
+	if m.Settlements != nil {
+		e.id(11)
+		pairsSettlements(e, *m.Settlements)
+		e.end()
+	}
+	if m.Storage != nil {
+		e.id(12)
+		pairsStorage(e, *m.Storage)
+		e.end()
+	}
 	if m.Employment != nil {
 		e.id(13)
+		pairsEmployment(e, *m.Employment)
+		e.end()
+	}
+	if m.Tenure != nil {
+		e.id(14)
+		pairsTenure(e, *m.Tenure)
+		e.end()
+	}
+	pairsLastModules(e, m)
+}
+
+// pairsEmployment writes the pairs of the employment module: Hire 1 only when
+// true and MaxOpen 2 only with Hire (spec-employment.md 24.5.1), so the payroll
+// form, which has neither, hashes as it did before the hire form.
+func pairsEmployment(e *encoder, m Employment) {
+	e.flag(1, m.Hire)
+	if m.Hire {
+		e.num(2, m.MaxOpen)
+	}
+}
+
+// pairsEmployer writes the pairs of an employer block: PayrollBP 1 only when
+// non-zero (every valid payroll block has it at least 1, so no payroll hash
+// moves), then the hire form's Recipes 2 (a set, sorted by canonical), MaxHires 3,
+// WorkerShareBP 4 and HireYieldBP 5.
+func pairsEmployer(e *encoder, b Employer) {
+	e.num(1, b.PayrollBP)
+	e.texts(2, b.Recipes)
+	e.num(3, b.MaxHires)
+	e.num(4, b.WorkerShareBP)
+	e.num(5, b.HireYieldBP)
+}
+
+// pairsLastModules writes the pairs of the modules of ids 15, 16, 17 and 18 of Modules,
+// after those pairsLaterModules writes, then those of pairsTailModules (a
+// continuation for the Lizard limit).
+func pairsLastModules(e *encoder, m Modules) {
+	if m.Credit != nil {
+		e.id(15)
+		pairsCredit(e, *m.Credit)
+		e.end()
+	}
+	if m.Risk != nil {
+		e.id(16)
+		pairsRisk(e, *m.Risk)
+		e.end()
+	}
+	if m.Infrastructure != nil {
+		e.id(17)
+		pairsInfrastructure(e, *m.Infrastructure)
+		e.end()
+	}
+	if m.Insurance != nil {
+		e.id(18)
+		pairsInsurance(e, *m.Insurance)
+		e.end()
+	}
+	pairsTailModules(e, m)
+}
+
+// pairsTailModules writes the pairs of the modules of ids 19, 20, 21, 22 and 23 of
+// Modules, after those pairsLastModules writes, then those of pairsEndModules (a
+// continuation for the Lizard limit).
+func pairsTailModules(e *encoder, m Modules) {
+	if m.Polity != nil {
+		e.id(19)
+		pairsPolity(e, *m.Polity)
+		e.end()
+	}
+	if m.Fiscal != nil {
+		e.id(20)
+		pairsFiscal(e, *m.Fiscal)
+		e.end()
+	}
+	if m.Institutions != nil {
+		e.id(21)
+		pairsInstitutions(e, *m.Institutions)
+		e.end()
+	}
+	if m.Policy != nil {
+		e.id(22)
+		pairsPolicy(e, *m.Policy)
+		e.end()
+	}
+	if m.Saving != nil {
+		e.id(23)
+		pairsSaving(e, *m.Saving)
+		e.end()
+	}
+	pairsEndModules(e, m)
+}
+
+// pairsSaving writes the pairs of a Saving: SafetyTicks 1, HurdleSpreadBP 2 and
+// CommitBandBP 3, each only when non-zero, so the pointer is the whole of a zero module's
+// contribution (spec-config.md 8.2.2).
+func pairsSaving(e *encoder, m Saving) {
+	e.num(1, m.SafetyTicks)
+	e.num(2, m.HurdleSpreadBP)
+	e.num(3, m.CommitBandBP)
+}
+
+// pairsSaver writes the pairs of a Saver block: PrecautionShareBP 1, PrecautionCapTicks 2,
+// HurdleBP 3, PaybackTicks 4, RepairBelowBP 5 and Worth 6, the rows in class-ID order (the
+// canonical copy sorts them). A ProjectWorth has Class 1, PerTick 2 and Count 3.
+func pairsSaver(e *encoder, b Saver) {
+	e.num(1, b.PrecautionShareBP)
+	e.num(2, b.PrecautionCapTicks)
+	e.num(3, b.HurdleBP)
+	e.num(4, b.PaybackTicks)
+	e.num(5, b.RepairBelowBP)
+	encodeList(e, 6, b.Worth, func(e *encoder, w ProjectWorth) {
+		e.text(1, w.Class)
+		e.num(2, w.PerTick)
+		e.num(3, w.Count)
+	})
+}
+
+// pairsEndModules writes the pairs of the modules of ids 24 and 25 of Modules, after
+// those pairsTailModules writes (a continuation for the Lizard limit).
+func pairsEndModules(e *encoder, m Modules) {
+	if m.Technology != nil {
+		e.id(24)
+		pairsTechnology(e, *m.Technology)
 		e.end()
 	}
 	if m.Estates != nil {
@@ -492,17 +670,362 @@ func pairsLaterModules(e *encoder, m Modules) {
 	}
 }
 
+// pairsInsurance writes the pairs of an Insurance: ValueCapBP 1, PayoutTicks 2,
+// MinSum 3, MaxPolicies 4, MaxCoverRequests 5 (spec-config.md 8.2.2). The module has
+// no list, so there is no canonical order.
+func pairsInsurance(e *encoder, m Insurance) {
+	e.num(1, m.ValueCapBP)
+	e.num(2, m.PayoutTicks)
+	e.num(3, m.MinSum)
+	e.num(4, m.MaxPolicies)
+	e.num(5, m.MaxCoverRequests)
+}
+
+// pairsCoverTerms writes the pairs of a CoverTerms: Underwrite 1 and Insure 2, each
+// written when non-nil even if every field is zero. An UnderwriteTerms has LoadingBP 1,
+// StoreRateBP 2, CoverBP 3, CapBP 4 and ShareBP 5; an InsureTerms has MinLossBP 1,
+// RuinShareBP 2, MaxLoadingBP 3, MinCoverBP 4, StoreShareBP 5 and MaxStoreRateBP 6.
+func pairsCoverTerms(e *encoder, c CoverTerms) {
+	if u := c.Underwrite; u != nil {
+		e.id(1)
+		e.num(1, u.LoadingBP)
+		e.num(2, u.StoreRateBP)
+		e.num(3, u.CoverBP)
+		e.num(4, u.CapBP)
+		e.num(5, u.ShareBP)
+		e.end()
+	}
+	if s := c.Insure; s != nil {
+		e.id(2)
+		e.num(1, s.MinLossBP)
+		e.num(2, s.RuinShareBP)
+		e.num(3, s.MaxLoadingBP)
+		e.num(4, s.MinCoverBP)
+		e.num(5, s.StoreShareBP)
+		e.num(6, s.MaxStoreRateBP)
+		e.end()
+	}
+}
+
+// pairsInfrastructure writes the pairs of an Infrastructure: Classes 1, in ID order,
+// and Initial 2, by key. A FacilityClass has ID 1, Kind 2, Durability 3, Decay 4,
+// WearPerUse 5, Capacity 6, BoostBP 7, Modes 8 (the mode IDs, sorted), Resource 9,
+// Store 10 and Needs 11 (Label is presentation only and has no id); an
+// InitialFacility has Region 1, Class 2, Toward 3, Role 4 and Count 5
+// (spec-config.md 8.2.2). A field at zero is not written, so decay = 0 in a file and
+// no decay hash alike.
+func pairsInfrastructure(e *encoder, m Infrastructure) {
+	encodeList(e, 1, m.Classes, func(e *encoder, c FacilityClass) {
+		e.text(1, c.ID)
+		e.text(2, c.Kind)
+		e.num(3, c.Durability)
+		e.num(4, c.Decay)
+		e.num(5, c.WearPerUse)
+		e.num(6, c.Capacity)
+		e.num(7, c.BoostBP)
+		e.texts(8, c.Modes)
+		e.text(9, c.Resource)
+		e.text(10, c.Store)
+		e.text(11, c.Needs)
+	})
+	encodeList(e, 2, m.Initial, func(e *encoder, r InitialFacility) {
+		e.text(1, r.Region)
+		e.text(2, r.Class)
+		e.text(3, r.Toward)
+		e.text(4, r.Role)
+		e.num(5, r.Count)
+	})
+}
+
+// pairsInstitutions writes the pairs of an Institutions: Bodies 1, Rights 2, Controls
+// 3, RateLimits 4, OwnUseBound 5. A Body has ID 1, Roles 2, Regions 3, Jurisdictions 4
+// (each the sorted IDs), Places 5, MaxTrainees 6 and Needs 7; a Right has ID 1, Body 2,
+// Activity 3, Subject 4, Region 5, Jurisdiction 6 and Who 7; a Control has ID 1,
+// Commodity 2, Region 3, Jurisdiction 4, CapBP 5 and FloorBP 6; a RateLimit has ID 1,
+// Region 2, Jurisdiction 3 and CapBP 4 (Label is presentation only and has no id). The
+// four lists are in ID order. The legal levels and the right suspensions of the slots
+// are state and are not hashed (spec-institutions.md 7.1, FR-ORG-038).
+func pairsInstitutions(e *encoder, m Institutions) {
+	encodeList(e, 1, m.Bodies, func(e *encoder, b Body) {
+		e.text(1, b.ID)
+		e.texts(2, b.Roles)
+		e.texts(3, b.Regions)
+		e.texts(4, b.Jurisdictions)
+		e.num(5, b.Places)
+		e.num(6, b.MaxTrainees)
+		e.text(7, b.Needs)
+	})
+	encodeList(e, 2, m.Rights, func(e *encoder, r Right) {
+		e.text(1, r.ID)
+		e.text(2, r.Body)
+		e.text(3, r.Activity)
+		e.text(4, r.Subject)
+		e.text(5, r.Region)
+		e.text(6, r.Jurisdiction)
+		e.text(7, r.Who)
+	})
+	encodeList(e, 3, m.Controls, func(e *encoder, c Control) {
+		e.text(1, c.ID)
+		e.text(2, c.Commodity)
+		e.text(3, c.Region)
+		e.text(4, c.Jurisdiction)
+		e.num(5, c.CapBP)
+		e.num(6, c.FloorBP)
+	})
+	encodeList(e, 4, m.RateLimits, func(e *encoder, l RateLimit) {
+		e.text(1, l.ID)
+		e.text(2, l.Region)
+		e.text(3, l.Jurisdiction)
+		e.num(4, l.CapBP)
+	})
+	e.flag(5, m.OwnUseBound)
+}
+
+// pairsPolicy writes the pairs of a PolicyConfig: Actors 1, in ID order. A PolicyActor
+// has ID 1, Jurisdiction 2, Policy 3 (the name only, spec-policy.md 3.1.3), Every 4,
+// ReadsRegions 5, Levers 6, Schedule 7, Cycle 8 and Rules 9 (Label is presentation only
+// and has no id); a Lever has ID 1, Kind 2, Flow 3, From 4, To 5, Mode 6, Against 7, Min
+// 8, Max 9, MaxStep 10 and MayClose 11; a ScheduleStep has Lever 1, At 2, BP 3 and
+// Closed 4; a Reaction has Lever 1, Gauge 2, Commodity 3, MaxAge 4, Target 5, Deadband 6,
+// Span 7, Move 8 and Raise 9 (spec-config.md 8.2.2). The lists are in the canonical
+// order, and a region, flow, mode, jurisdiction or commodity is written by its ID
+// string, so a reordering of the regions does not change the hash of a lever.
+func pairsPolicy(e *encoder, m PolicyConfig) {
+	encodeList(e, 1, m.Actors, func(e *encoder, a PolicyActor) {
+		e.text(1, a.ID)
+		e.text(2, a.Jurisdiction)
+		e.text(3, a.Policy)
+		e.num(4, a.Every)
+		e.flag(5, a.ReadsRegions)
+		encodeList(e, 6, a.Levers, pairsLever)
+		encodeList(e, 7, a.Schedule, func(e *encoder, s ScheduleStep) {
+			e.text(1, s.Lever)
+			e.num(2, s.At)
+			e.num(3, s.BP)
+			e.flag(4, s.Closed)
+		})
+		e.num(8, a.Cycle)
+		encodeList(e, 9, a.Rules, func(e *encoder, r Reaction) {
+			e.text(1, r.Lever)
+			e.text(2, string(r.Gauge))
+			e.text(3, r.Commodity)
+			e.num(4, r.MaxAge)
+			e.num(5, r.Target)
+			e.num(6, r.Deadband)
+			e.num(7, r.Span)
+			e.num(8, r.Move)
+			e.flag(9, r.Raise)
+		})
+	})
+}
+
+// pairsLever writes the pairs of a Lever (see pairsPolicy).
+func pairsLever(e *encoder, l Lever) {
+	e.text(1, l.ID)
+	e.text(2, string(l.Kind))
+	e.text(3, l.Flow)
+	e.text(4, l.From)
+	e.text(5, l.To)
+	e.text(6, l.Mode)
+	e.text(7, l.Against)
+	e.num(8, l.Min)
+	e.num(9, l.Max)
+	e.num(10, l.MaxStep)
+	e.flag(11, l.MayClose)
+}
+
+// pairsTechnology writes the pairs of a Technology: Fields 1, in ID order. A
+// TechField has ID 1, Recipes 2 (the recipe IDs, sorted), CapBP 3, Base 4,
+// DoublingBP 5, TrendBP 6, DiscoveryBP 7, StepBP 8, CatchUpBP 9 and Reach 10
+// (Label is presentation only and has no id, spec-technology.md 12.3).
+func pairsTechnology(e *encoder, t Technology) {
+	encodeList(e, 1, t.Fields, func(e *encoder, f TechField) {
+		e.text(1, f.ID)
+		e.texts(2, f.Recipes)
+		e.num(3, f.CapBP)
+		e.num(4, f.Base)
+		e.num(5, f.DoublingBP)
+		e.num(6, f.TrendBP)
+		e.num(7, f.DiscoveryBP)
+		e.num(8, f.StepBP)
+		e.num(9, f.CatchUpBP)
+		e.num(10, f.Reach)
+	})
+}
+
+// pairsStorage writes the pairs of a Storage: Base 1, Roles 2, Classes 3. A
+// Capacity has Mass 1 and Bulk 2; a RoleRoom has Role 1, Base 2 and Stores 3, the
+// class IDs in class order; a StoreClass has ID 1, Mass 2, Bulk 3 and Needs 4
+// (Label is presentation only and has no id). A Base is a pointer: it is written
+// when it is non-nil even if both fields are zero, so an unlimited role and one with
+// a zero base room differ. The lists are in canonical order, the rows by role and
+// the classes by ID.
+func pairsStorage(e *encoder, s Storage) {
+	pairsBase(e, 1, s.Base)
+	encodeList(e, 2, s.Roles, func(e *encoder, r RoleRoom) {
+		e.text(1, r.Role)
+		pairsBase(e, 2, r.Base)
+		e.texts(3, r.Stores)
+	})
+	encodeList(e, 3, s.Classes, func(e *encoder, c StoreClass) {
+		e.text(1, c.ID)
+		e.num(2, c.Mass)
+		e.num(3, c.Bulk)
+		e.text(4, c.Needs)
+	})
+}
+
+// pairsBase writes a Capacity pointer under id: nothing for nil, else the id, the
+// pairs Mass 1 and Bulk 2 and the terminator, even when both are zero.
+func pairsBase(e *encoder, id uint16, c *Capacity) {
+	if c == nil {
+		return
+	}
+	e.id(id)
+	e.num(1, c.Mass)
+	e.num(2, c.Bulk)
+	e.end()
+}
+
+// pairsSettlements writes the pairs of a Settlements: Classes 1, BandBP 2, Dwell 3,
+// Regions 4. A SettlementClass has ID 1, Enter 2, Flags 3 and Limits 4 (Label is
+// presentation only and has no id); a ClassLimit has Name 1 and Value 2; a
+// RegionSettlement has Region 1, ThresholdBP 2 and Floor 3. The classes are written
+// in canonical order, by Enter, each class's flags and limits by name and the rows
+// by region, so two configurations of equal content hash alike.
+func pairsSettlements(e *encoder, s Settlements) {
+	encodeList(e, 1, s.Classes, func(e *encoder, c SettlementClass) {
+		e.text(1, c.ID)
+		e.num(2, c.Enter)
+		e.texts(3, c.Flags)
+		encodeList(e, 4, c.Limits, func(e *encoder, l ClassLimit) {
+			e.text(1, l.Name)
+			e.num(2, l.Value)
+		})
+	})
+	e.num(2, s.BandBP)
+	e.num(3, s.Dwell)
+	encodeList(e, 4, s.Regions, func(e *encoder, r RegionSettlement) {
+		e.text(1, r.Region)
+		e.num(2, r.ThresholdBP)
+		e.text(3, r.Floor)
+	})
+}
+
+// pairsCredit writes the pairs of a Credit: MinPrincipal 1, ShieldTicks 2,
+// WriteOffTicks 3, MaxClaims 4 (spec-config.md 8.2.2). The rate scales of
+// SetRateScales are state and are not hashed.
+func pairsCredit(e *encoder, c Credit) {
+	e.num(1, c.MinPrincipal)
+	e.num(2, c.ShieldTicks)
+	e.num(3, c.WriteOffTicks)
+	e.num(4, c.MaxClaims)
+}
+
+// pairsCreditTerms writes the pairs of a CreditTerms: Lend 1 and Borrow 2, each
+// written when non-nil even if every field is zero, so a lender of rate 0 and a
+// role with no block differ, and so do a lender and a borrower. A LendTerms has
+// RateBP 1, MaxTermTicks 2, KeepTicks 3, ShareBP 4; a BorrowTerms has MaxRateBP 1,
+// MaxDebtTicks 2, SlackTicks 3.
+func pairsCreditTerms(e *encoder, t CreditTerms) {
+	if l := t.Lend; l != nil {
+		e.id(1)
+		e.num(1, l.RateBP)
+		e.num(2, l.MaxTermTicks)
+		e.num(3, l.KeepTicks)
+		e.num(4, l.ShareBP)
+		e.end()
+	}
+	if b := t.Borrow; b != nil {
+		e.id(2)
+		e.num(1, b.MaxRateBP)
+		e.num(2, b.MaxDebtTicks)
+		e.num(3, b.SlackTicks)
+		e.end()
+	}
+}
+
+// pairsTenure writes the pairs of a TenureConfig: Terms 1, Holdings 2, RentStepBP 3,
+// RentFloorBP 4, RentCeilingBP 5, OwnUseExempt 6, MaxHolderShareBP 7 (spec-config.md
+// 8.2.2). A TenureTerm has Region 1, Resource 2, HasRent 3, Rent 4, HasClosed 5 and
+// Closed 6; a Holding has Region 1, Resource 2, Holder 3 and ShareBP 4; a HolderRef
+// has Kind 1 and Role 2. The lists are written in canonical order, and the pointer
+// is written even when the module is empty, so a module that is on differs from one
+// that is off.
+func pairsTenure(e *encoder, t TenureConfig) {
+	encodeList(e, 1, t.Terms, func(e *encoder, r TenureTerm) {
+		e.text(1, r.Region)
+		e.text(2, r.Resource)
+		e.flag(3, r.HasRent)
+		e.num(4, r.Rent)
+		e.flag(5, r.HasClosed)
+		e.flag(6, r.Closed)
+	})
+	encodeList(e, 2, t.Holdings, func(e *encoder, h Holding) {
+		e.text(1, h.Region)
+		e.text(2, h.Resource)
+		e.nested(3, func(e *encoder) {
+			e.text(1, h.Holder.Kind)
+			e.text(2, h.Holder.Role)
+		})
+		e.num(4, h.ShareBP)
+	})
+	e.num(3, t.RentStepBP)
+	e.num(4, t.RentFloorBP)
+	e.num(5, t.RentCeilingBP)
+	e.flag(6, t.OwnUseExempt)
+	e.num(7, t.MaxHolderShareBP)
+}
+
+// pairsRisk writes the pairs of a Risk: Routes 1, Stores 2 (spec-config.md 8.2.2). A
+// RouteRisk has From 1, To 2, Mode 3, StrikeBP 4, SeverityBP 5 and Common 6; a
+// StoreRisk has Region 1, Class 2, StrikeBP 3, SeverityBP 4 and Common 5. The lists
+// are written in canonical order, and the pointer is written even when the module is
+// empty, so a module that is on differs from one that is off.
+func pairsRisk(e *encoder, r Risk) {
+	encodeList(e, 1, r.Routes, func(e *encoder, row RouteRisk) {
+		e.text(1, row.From)
+		e.text(2, row.To)
+		e.text(3, row.Mode)
+		e.num(4, row.StrikeBP)
+		e.num(5, row.SeverityBP)
+		e.flag(6, row.Common)
+	})
+	encodeList(e, 2, r.Stores, func(e *encoder, row StoreRisk) {
+		e.text(1, row.Region)
+		e.text(2, row.Class)
+		e.num(3, row.StrikeBP)
+		e.num(4, row.SeverityBP)
+		e.flag(5, row.Common)
+	})
+}
+
+// pairsPolity writes the pairs of a PolityConfig: Jurisdictions 1, Members 2.
+// Jurisdiction has ID 1, Parent 2, Seat 3, StartMoney 4 (Label is presentation
+// only and has no id); Member has Region 1, Jurisdiction 2. The lists are written
+// in canonical order, the jurisdictions by ID and the members by region. The
+// pointer is written even when empty, so a module that is on and empty differs
+// from one that is off.
+func pairsPolity(e *encoder, p PolityConfig) {
+	encodeList(e, 1, p.Jurisdictions, func(e *encoder, j Jurisdiction) {
+		e.text(1, j.ID)
+		e.text(2, j.Parent)
+		e.text(3, j.Seat)
+		e.num(4, int64(j.StartMoney))
+	})
+	encodeList(e, 2, p.Members, func(e *encoder, m Member) {
+		e.text(1, m.Region)
+		e.text(2, m.Jurisdiction)
+	})
+}
+
 // pairsMoneyFlow writes the pairs of a MoneyFlow: ID 1, Kind 2, Target 3, Amount
 // 4, Level 5, RateBP 6, Exempt 7, Per 8, Start 9, Until 10, Limit 11, NotIncome 12.
 // Label is presentation only and has no id.
 func pairsMoneyFlow(e *encoder, f MoneyFlow) {
 	e.text(1, f.ID)
 	e.text(2, f.Kind)
-	e.nested(3, func(e *encoder) {
-		e.text(1, f.Target.Kind)
-		e.text(2, f.Target.Region)
-		e.text(3, f.Target.Role)
-	})
+	e.nested(3, func(e *encoder) { pairsFlowTarget(e, f.Target) })
 	e.num(4, f.Amount)
 	e.num(5, f.Level)
 	e.num(6, f.RateBP)
@@ -512,6 +1035,17 @@ func pairsMoneyFlow(e *encoder, f MoneyFlow) {
 	e.num(10, f.Until)
 	e.num(11, f.Limit)
 	e.flag(12, f.NotIncome)
+}
+
+// pairsFlowTarget writes the pairs of a FlowTarget: Kind 1, Region 2, Role 3, Store 4
+// and Jurisdiction 5 (spec-config.md 8.2.2). Jurisdiction is written only when it is
+// not empty, so the hash of a money flow does not move.
+func pairsFlowTarget(e *encoder, t FlowTarget) {
+	e.text(1, t.Kind)
+	e.text(2, t.Region)
+	e.text(3, t.Role)
+	e.text(4, t.Store)
+	e.text(5, t.Jurisdiction)
 }
 
 // pairsDemand writes the pairs of a Demand: Wants 1, Tastes 2, RegionTastes 3.

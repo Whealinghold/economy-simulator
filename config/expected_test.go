@@ -330,6 +330,25 @@ var allWarm = []string{
 	"overlay/migration.toml",
 	"all/merchants.toml",
 	"overlay/estates.toml",
+	// Stage 3, in the order of the Needs column of doc/roadmap-v1.md (SKL, SET, STO, EMP, LND, POL, CRD,
+	// RSK, CAP, INS, FIS, ORG, PLC, SAV, TEC). The layers of overlay/ are the module plans' as they are;
+	// those of all/ are retargeted to five (all/risk.toml: the routes of five's edges; all/fiscal.toml: the
+	// payout `stipend` renamed, the faucet owns that flow ID).
+	"overlay/skill.toml",
+	"overlay/settlements.toml",
+	"all/storage.toml",
+	"overlay/employment-hire.toml",
+	"overlay/tenure.toml",
+	"overlay/polity-governed.toml",
+	"overlay/credit.toml",
+	"all/risk.toml", "overlay/risk-store.toml",
+	"overlay/infrastructure.toml",
+	"overlay/cover.toml", "overlay/cover-store.toml",
+	"overlay/fiscal.toml", "all/fiscal.toml",
+	"overlay/institutions.toml",
+	"overlay/policy.toml",
+	"overlay/saving.toml",
+	"overlay/technology.toml",
 }
 
 var allCold = slices.DeleteFunc(slices.Clone(allWarm), func(l string) bool { return l == "warm-five.toml" })

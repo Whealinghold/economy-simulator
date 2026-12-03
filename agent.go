@@ -91,6 +91,11 @@ type Directive struct {
 	// the fallback's intent: the directive's own intent for a held commodity
 	// stays.
 	Hold []CommodityID
+	// Borrow and Lend replace the fallback's request and offer of the credit round
+	// (spec-credit.md 10.5); they need the module on and a role with a block of that
+	// kind.
+	Borrow *CreditRequest
+	Lend   *CreditOffer
 	// Sticky keeps the directive after the tick it applies to.
 	Sticky bool
 }
@@ -318,8 +323,7 @@ func (w *World) saveAgents(cw *codec.Writer) error {
 	}
 	cw.Count(int(w.live.agents))
 	w.eachLive(func(a *agent) { w.saveAgent(cw, a, names) })
-	// Excluded from coverage (testing.md 9.5): agentTails is empty until the storage
-	// and institutions modules append to it, and their change tests the loop.
+	// The module blocks of tag 3 after the agent list, in module order (agentTails).
 	for _, t := range agentTails {
 		if t.present(&w.cfg) {
 			t.save(w, cw)
@@ -364,6 +368,9 @@ func (w *World) saveAgent(cw *codec.Writer, a *agent, names []string) {
 		cw.U(unsigned(arrives))
 	}
 	saveDirective(cw, a.directive)
+	if w.cfg.Modules.Credit != nil && a.directive != nil {
+		saveDirectiveCredit(cw, a.directive)
+	}
 }
 
 // saveDirective writes the directive of an agent: whether there is one and, when
@@ -627,6 +634,21 @@ func (w *World) loadAgent(rs *restoreCtx, r *codec.Reader, names []string, prev 
 	return rec.id
 }
 
+// loadDirectiveJob reads the optional job request of a directive record.
+func (w *World) loadDirectiveJob(r *codec.Reader) *JobRequest {
+	if !r.B() {
+		return nil
+	}
+	j := &JobRequest{NoJob: r.B()}
+	if j.NoJob { // the other fields are ignored and written as 0, even in a world with no recipe
+		r.Bounded("recipe", 0)
+		r.Bounded("executions", 0)
+	} else {
+		j.Recipe, j.Executions = RecipeID(r.Index(uint64(len(w.cfg.Recipes)))), r.Bounded("executions", math.MaxInt64)
+	}
+	return j
+}
+
 // loadDirective reads saveDirective's bytes: whether there is a directive, its
 // optional job request, intents, discards, holds and Sticky. Every amount is
 // checked against its bound (R13), which also refuses the number a negative one
@@ -635,17 +657,9 @@ func (w *World) loadDirective(r *codec.Reader) *Directive {
 	if !r.B() {
 		return nil
 	}
-	nc, nr := uint64(len(w.cfg.Commodities)), uint64(len(w.cfg.Recipes))
+	nc := uint64(len(w.cfg.Commodities))
 	d := &Directive{}
-	if r.B() {
-		d.Job = &JobRequest{NoJob: r.B()}
-		if d.Job.NoJob { // the other fields are ignored and written as 0, even in a world with no recipe
-			r.Bounded("recipe", 0)
-			r.Bounded("executions", 0)
-		} else {
-			d.Job.Recipe, d.Job.Executions = RecipeID(r.Index(nr)), r.Bounded("executions", math.MaxInt64)
-		}
-	}
+	d.Job = w.loadDirectiveJob(r)
 	for range r.Count(8) {
 		if r.Err() != nil {
 			return nil
@@ -670,6 +684,9 @@ func (w *World) loadDirective(r *codec.Reader) *Directive {
 		d.Hold = append(d.Hold, CommodityID(r.Index(nc)))
 	}
 	d.Sticky = r.B()
+	if w.cfg.Modules.Credit != nil {
+		loadDirectiveCredit(r, d)
+	}
 	return d
 }
 
@@ -740,6 +757,38 @@ type AgentState struct {
 	HasJourney     bool
 	JourneyTo      RegionID
 	JourneyArrives int64
+
+	// Room is the room group of the storage module: the room, load, pledge and free
+	// room of the account and its stores; the zero value while the module is off
+	// and for an agent whose role has no base room.
+	Room RoomState
+
+	// HasCredit says Credit is set: the credit module is on and the agent's role has
+	// a block. Credit is what the agent owes and is owed (spec-credit.md 10.1).
+	HasCredit bool
+	Credit    CreditState
+
+	// Insurance is the insurance group: the agent's open route policies and, for an
+	// underwriter, its open liability (spec-insurance.md 16.3.1); the zero value while the
+	// insurance module is off. It is not named Cover, which is the own-use field above.
+	Insurance CoverState
+
+	// Facilities are the facilities the agent owns in every region, in ascending ID,
+	// at most MaxFacilitiesPerAgent; empty while the infrastructure module is off
+	// (spec-infrastructure.md 11.4).
+	Facilities []FacilityState
+
+	// Membership is the membership group of the institutions module: the zero value, no
+	// membership, while the module is off (spec-integration.md 4.7.2).
+	Membership Membership
+
+	// HasEmployer says the agent is a worker on a hire and Employer is the agent that
+	// hired it; Hired is the executions the agent has open as an employer. All are
+	// zero while the hire form of the employment module is off (spec-employment.md
+	// 6, spec-integration.md 4.7.2).
+	HasEmployer bool
+	Employer    AgentID
+	Hired       int64
 }
 
 // HoldingState is a commodity an agent holds: its units and the units of them that
@@ -794,6 +843,9 @@ func (w *World) Agent(id AgentID) (AgentState, error) {
 		return AgentState{}, fmt.Errorf("Agent: agent %d: %w", id, err)
 	}
 	w.fillJob(&st, a)
+	if w.sto != nil {
+		w.fillRoomState(&st, a)
+	}
 	w.fillBeliefs(&st, a)
 	if d := a.directive.mailbox(); d != nil {
 		st.HasDirective, st.Directive = true, *d
@@ -802,6 +854,11 @@ func (w *World) Agent(id AgentID) (AgentState, error) {
 		st.Rumours, st.RumoursTick = slices.Clone(rv.rumours), rv.tick
 	}
 	w.fillModuleGroups(&st, a)
+	w.fillCreditState(&st, a)
+	w.fillInsuranceState(&st, a)
+	w.fillFacilityState(&st, a)
+	w.fillMembership(&st, a)
+	w.fillHireState(&st, a)
 	return st, nil
 }
 

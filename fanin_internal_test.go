@@ -85,9 +85,12 @@ func TestFanIns_AreCompositionsOfTheExpectedCalls(t *testing.T) {
 		fn   string
 		want []string
 	}{
-		{"fillAgentView", []string{"fillCore", "fillWants", "fillEndowments", "fillTransport", "fillRumours", "recordRumours", "fillMerchantView", "fillView"}},
-		{"checkTradePlan", []string{"normalisePlan", "checkDiscards", "checkWants", "checkMerchantPlan"}},
-		{"removeAgent", []string{"Tick", "regionOf", "hasJob", "abandonJob", "dropTraveller", "dropJourney", "dropContracts", "Errorf", "receive", "Errorf", "mustClose", "Close", "deliver", "deliver", "pool", "dropAgent", "dropAgent", "drop", "dropExternal", "logRemoval", "forget"}},
+		{"fillAgentView", []string{"fillCore", "fillEarlyGroups", "fillView", "fillLateGroups"}},
+		{"fillEarlyGroups", []string{"fillWants", "fillEndowments", "fillTransport", "fillTradeOnly"}},
+		{"fillLateGroups", []string{"fillBoard", "fillRoomView", "fillTenure", "isHire", "fillEmployment", "fillView", "fillView"}}, // the last two are the infrastructure module's (spec-infrastructure.md 9.1) and the saving module's (spec-saving-and-investment.md 5.2)
+		{"checkTradePlan", []string{"normalisePlan", "checkDiscards", "checkWants", "checkMerchantPlan", "checkRoomPlan", "checkCreditPlan", "checkCoverPlan"}},
+		{"removeAgent", []string{"Tick", "regionOf", "dropAgent", "hasJob", "abandonJob", "dropTraveller", "dropJourney", "dropContracts", "Errorf", "dropAgent", "dropHires", "dropClaims", "dropPolicies", "dropFacilities", "receive", "Errorf", "mustClose", "Close", "deliver", "deliver", "pool", "dropModules", "logRemoval", "forget"}},
+		{"dropModules", []string{"dropAgent", "dropAgent", "drop", "dropExternal", "dropStorage"}},
 		{"relocationRefusal", []string{"refusal"}},
 		{"tradableItems", []string{"demandItems", "subsistenceItems"}},
 	} {

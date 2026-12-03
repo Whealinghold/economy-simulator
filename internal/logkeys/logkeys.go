@@ -108,6 +108,14 @@ const (
 	// for a recipient or region, and the amount actually applied.
 	Due     = "due"
 	Applied = "applied"
+	// Cut and Headroom are counts of households (the sum of weights): those a fiscal
+	// flow paid less than their due because the treasury was short, and those it paid
+	// less than the share left them because the recipient had no room.
+	Cut      = "cut"
+	Headroom = "headroom"
+	// Exempt is a count of trades of a duty that are in no base, because the payer side
+	// is a pseudo-agent.
+	Exempt = "exempt"
 	// Births and Deaths are counts of households born and of households that died.
 	Births = "births"
 	Deaths = "deaths"
@@ -160,4 +168,153 @@ const (
 	Nodes          = "nodes"
 	Counterparties = "counterparties"
 	Drift          = "drift"
+)
+
+// Jurisdictions and Governed are counts of jurisdictions and of governed
+// jurisdictions in the construction summary, in the line of the polity module.
+const (
+	Jurisdictions = "jurisdictions"
+	Governed      = "governed"
+)
+
+// The keys of the settlements module (spec-settlements.md 10.3): a class (an
+// int64 SettlementClassID) and the two ends and the target of a change, and a count
+// of classes in the construction summary.
+const (
+	SettlementClass       = "settlement_class"
+	FromSettlementClass   = "from_settlement_class"
+	ToSettlementClass     = "to_settlement_class"
+	TargetSettlementClass = "target_settlement_class"
+	SettlementClasses     = "settlement_classes"
+)
+
+// StoreClass is a store class ID, and StoreClasses a count of store classes in the
+// construction summary, in the lines of the storage module.
+const (
+	StoreClass   = "store_class"
+	StoreClasses = "store_classes"
+)
+
+// Trainer is the agent ID of a trainee's trainer, and Served the ticks of a
+// traineeship served, in the line "traineeship ended" of the skill barriers.
+const (
+	Trainer = "trainer"
+	Served  = "served"
+)
+
+// Field is a technology field ID, Fields a count of technology fields in the
+// construction summary, and Gain a technology gain in basis points, in the lines
+// of the technology module.
+const (
+	Field  = "field"
+	Fields = "fields"
+	Gain   = "gain"
+)
+
+// The keys of the credit module (spec-credit.md 16.2): a claim ID and a count of
+// claims, a yearly rate in basis points and a term in ticks (int64), money in
+// minor units (int64) for the principal of a claim, the amount owed, the owed on
+// overdue claims and the amount lost, and counts of lenders and of borrowers in the
+// construction summary. The key amount stays the line of a refused transfer.
+const (
+	Claim     = "claim"
+	Claims    = "claims"
+	Rate      = "rate"
+	Term      = "term"
+	Principal = "principal"
+	Owed      = "owed"
+	Arrears   = "arrears"
+	Lost      = "lost"
+	Lenders   = "lenders"
+	Borrowers = "borrowers"
+)
+
+// The keys of the infrastructure module (spec-infrastructure.md 14.3): a facility ID
+// (int64), a facility class ID (string), the counts of facilities and of facility
+// classes in the construction summary, and the condition of a facility in units of its
+// durability (int64).
+const (
+	Facility        = "facility"
+	FacilityClass   = "facility_class"
+	Facilities      = "facilities"
+	FacilityClasses = "facility_classes"
+	Condition       = "condition"
+)
+
+// Executions is a count of executions of a recipe (int64), in the Debug line of the
+// infrastructure module for a build or repair that did nothing at its completion.
+const Executions = "executions"
+
+// Rent is money per unit of an endowment, in minor units (int64), and Share a share
+// in basis points (int64), as the share of a title or of a strike, in the lines of
+// the tenure module.
+const (
+	Rent  = "rent"
+	Share = "share"
+)
+
+// Rows is a count of risk rows (route and store rows), in the construction summary
+// of the risk module (spec-risk.md 14.3).
+const Rows = "rows"
+
+// The keys of the institutions module (spec-institutions.md 11.3): the ID of a body, of
+// a right and of a control, the activity a right gates, the places of a body and the
+// households waiting for one, and the counts of bodies, rights and controls in the
+// construction summary. The reason value not_member is a log-only reason of this
+// module, in the rule table's row for reason.
+const (
+	Body     = "body"
+	Right    = "right"
+	Control  = "control"
+	Activity = "activity"
+	Places   = "places"
+	Waiting  = "waiting"
+	Bodies   = "bodies"
+	Rights   = "rights"
+	Controls = "controls"
+)
+
+// The keys of the fiscal module (spec-fiscal.md 16.2): a jurisdiction ID string, and
+// the count of fiscal flows in the construction summary.
+const (
+	Authority   = "authority"
+	FiscalFlows = "fiscal_flows"
+)
+
+// The key of the employment module's hire form (spec-employment.md 15.2.3): a count of
+// positions posted by employers.
+const Vacancies = "vacancies"
+
+// The keys of the policy module (spec-policy.md 12.2): the ID of a policy actor, of one
+// of its levers and of the reading a rule used, the counts of entries a policy returned
+// and of settings changed, and the counts of actors and levers in the construction
+// summary.
+const (
+	Actor   = "actor"
+	Lever   = "lever"
+	Reading = "reading"
+	Entries = "entries"
+	Changed = "changed"
+	Actors  = "actors"
+	Levers  = "levers"
+)
+
+// The keys of the saving module (spec-saving-and-investment.md 12.2): the goal and the
+// buffer of a household, money in minor units (int64), in the two Debug lines
+// "project chosen" and "project declined".
+const (
+	Goal   = "goal"
+	Buffer = "buffer"
+)
+
+// The keys of the insurance module (spec-insurance.md 15.2): a cover policy ID and its
+// sum, premium and payout in minor units, and the counts of underwriters and of insured
+// agents in the construction summary.
+const (
+	CoverPolicy  = "cover_policy"
+	Sum          = "sum"
+	Premium      = "premium"
+	Payout       = "payout"
+	Underwriters = "underwriters"
+	Insured      = "insured"
 )
