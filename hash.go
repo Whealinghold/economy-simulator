@@ -356,6 +356,11 @@ func pairsRole(e *encoder, r Role, informationOn, migrationOn bool) {
 		pairsEmployer(e, *r.Employer)
 		e.end()
 	}
+	pairsRoleTerms(e, r)
+}
+
+// pairsRoleTerms writes ids 25 to 29 of a Role, after those of pairsRole.
+func pairsRoleTerms(e *encoder, r Role) {
 	if r.Credit != nil {
 		e.id(25) // written even when empty: a non-nil block is a credit role
 		pairsCreditTerms(e, *r.Credit)

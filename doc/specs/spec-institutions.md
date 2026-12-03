@@ -822,7 +822,7 @@ slot of the shape of `spec-integration.md` 5.1: a slice of entries, one per key,
 event per changed key in key order, between ticks only, never configuration, not hashed.
 
 | Call | Entry (key; value) | Value bound; default | Needs | Owner | Read by the tick at | Event (at the call) | Saved by |
-|------|--------------------|----------------------|-------|-------|---------------------|---------------------|----------|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | `SetLegalLevels` | `LegalLevel{Control; CapBP, FloorBP}` | goods: `CapBP` and `FloorBP` 0 to `MaxBasisPoints`, 0 none, `FloorBP` at most `CapBP` when both set; a rate limit: `CapBP` 0 to `MaxCreditRateBP`, `FloorBP` 0; the configured levels | institutions | this spec 6, 7.2 | the admission of the market (P3.2, P3.4, P3.5), of the contract round (P3.3) and of the credit round (P3.3b); **the resolved ranges are rebuilt at the call** | `LegalLevelSet` (new), one per changed key in ascending `ControlID` | this spec 12, by `ControlID`, sparse; **not hashed** |
 | `SetRightSuspensions` | `RightSuspension{Right; Suspended}` | a bool; false | institutions | this spec 5.4.3, 7.2 | P2.5 (and EMP's formation), P3.2(c), P7.1(a); **the resolved rights are rebuilt at the call** | `RightSuspensionSet` (new), one per changed key in ascending `RightID` | this spec 12, by `RightID`, sparse; **not hashed** |
 

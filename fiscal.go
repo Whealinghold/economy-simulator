@@ -200,6 +200,14 @@ func newFiscal(c *Config, p *polity) *fiscalState {
 		f.target = s.resolve(c, f.authority, o.Target)
 		f.resource = payoutResource(c, o)
 	}
+	s.addOrders(c, m)
+	s.numberReasons(money)
+	s.agg = make([]fiscalAgg, len(s.flows)*s.regions)
+	return s
+}
+
+// addOrders appends the standing orders: the purchases, then the releases.
+func (s *fiscalState) addOrders(c *Config, m *Fiscal) {
 	s.orders[0] = len(s.flows)
 	for i, o := range m.Purchases {
 		f := s.add(c, fkPurchase, i, o.ID, o.Authority, o.Window)
@@ -210,9 +218,6 @@ func newFiscal(c *Config, p *polity) *fiscalState {
 		f.order = newOrder(c, o.Commodity, o.Quantity, o.LimitBP, o.Reserve)
 	}
 	s.orders[1] = len(s.flows)
-	s.numberReasons(money)
-	s.agg = make([]fiscalAgg, len(s.flows)*s.regions)
-	return s
 }
 
 // payoutResource is the index of the commodity a payout gives, or -1 for money. A name

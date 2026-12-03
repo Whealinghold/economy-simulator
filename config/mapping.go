@@ -1072,6 +1072,13 @@ func (l *loader) role(id string, t *tbl) economysim.Role {
 		es.finish()
 		r.Employer = &e
 	}
+	roleTerms(t, &r)
+	t.text("label", &r.Label)
+	return r
+}
+
+// roleTerms reads the keys of a role from needs to cover.
+func roleTerms(t *tbl, r *economysim.Role) {
 	t.text("needs", &r.Needs)
 	t.text("ceiling", &r.Ceiling)
 	if cs := t.sub("credit"); cs != nil {
@@ -1086,8 +1093,6 @@ func (l *loader) role(id string, t *tbl) economysim.Role {
 		r.Cover = coverTerms(cs)
 		cs.finish()
 	}
-	t.text("label", &r.Label)
-	return r
 }
 
 // region reads one [region.<id>] table over DefaultRegion, and appends the

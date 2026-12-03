@@ -1231,7 +1231,7 @@ order of `spec-checkpoint.md` 4.2 after the last later-stage module present (the
 `spec-checkpoint.md` 4.2):
 
 | Item | Content | Order |
-|------|---------|-------|
+| --- | --- | --- |
 | cells | per cell: `Experience`, `Advance`, `CatchUp` (three varints) | ascending (`RegionID`, `TechFieldID`); the count is `R * F` from the configuration and is not written |
 | fields | per field: `TrendCarry` | ascending `TechFieldID` |
 

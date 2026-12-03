@@ -137,11 +137,8 @@ func (w *World) finishScratch() {
 	w.welfare = newWelfareScratch(&w.cfg, len(w.agents))
 }
 
-// allocate builds what the agents and the first step need and the constructor
-// has not: the estates' agent slots, the market table, the counters, the
-// scratch of D154 and the per-region tables.
-func (w *World) allocate() {
-	regions, roles := len(w.cfg.Regions), len(w.cfg.Roles)
+// allocateModules builds the state of each module, in the order their seams need.
+func (w *World) allocateModules(regions int) {
 	w.demand = newDemandState(&w.cfg)
 	w.money = newMoneyFlows(&w.cfg, w.ledger)
 	w.res = newResourcesState(&w.cfg)
@@ -186,6 +183,14 @@ func (w *World) allocate() {
 	w.org = newInstitutions(&w.cfg, w.polity, w.set, w.outside)
 	w.tec = newTechnology(&w.cfg, w.outside, &w.geo, w.rnd.seed)
 	w.policy = newPolicy(&w.cfg, w.polity, w.geo.g, w.reg.policies, w.outside)
+}
+
+// allocate builds what the agents and the first step need and the constructor
+// has not: the estates' agent slots, the market table, the counters, the
+// scratch of D154 and the per-region tables.
+func (w *World) allocate() {
+	regions, roles := len(w.cfg.Regions), len(w.cfg.Roles)
+	w.allocateModules(regions)
 	w.firstHousehold = regions + w.external.counterpartyCount() + w.polity.treasuryCount()
 	if w.external != nil {
 		w.external.assignAgents(regions)
