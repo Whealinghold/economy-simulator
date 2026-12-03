@@ -64,6 +64,7 @@ func (o *Observer) RecordSnapshot(s economysim.Snapshot) {
 	if slices.Contains(s.Modules, "transport") {
 		o.recordTransport(n, s)
 	}
+	o.recordStage3(n, s)
 }
 
 // recordJobs records the executions in progress by recipe and region, and 0 for

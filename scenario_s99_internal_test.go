@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// TestScenarioS99_EmployerAndWorkerRemovedMidJob is EMP-S3 (plan-3-emp.md Phase 8, built
+// TestScenarioS99_EmployerAndWorkerRemovedMidJob is EMP-S3 (plan 3-emp (removed; see git history) Phase 8, built
 // with PR 4 because it is the exit check of the interruptions): two farms each hire a
 // hand for a job of 3 ticks; after the first working tick the worker of the first hire
 // is removed and the employer of the second is removed. Exact, for seeds 1 to 10 with

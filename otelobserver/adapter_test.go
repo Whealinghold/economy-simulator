@@ -6,6 +6,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -50,7 +51,8 @@ var closedSets = map[string][]string{
 	"economysim.belief_limit": {"conflict", "clamped"},
 	"economysim.work_decline": {"rest", "no_recipe"},
 	"economysim.cause": {"insolvent", "starved", "consumer", "population", "transport", "migration", "delivered", "short",
-		"payer_removed", "deliverer_removed"},
+		"payer_removed", "deliverer_removed",
+		"repaid", "written_off", "debtor_removed", "forgiven", "removal", "decay", "use", "role_changed", "owner_removed"},
 	"economysim.entry_limit": {"unfunded", "no_viable_role", "region_cap", "role_cap", "role_ceiling", "cooldown",
 		"hysteresis", "exit_cap", "refused", "stranded"},
 	"economysim.kind":    {"faucet", "sink"},
@@ -69,6 +71,23 @@ var closedSets = map[string][]string{
 	"economysim.contract_failure": {"no_taker", "payer_funds", "too_many", "dispatch_refused"},
 	"economysim.contract_request": {"offer", "take"},
 	"economysim.direction":        {"from", "to"},
+	"economysim.room_limit":       {"start_cut", "start_refused", "bid_cut", "bid_rejected", "shipment_refused"},
+	"economysim.tier":             {"own", "commons", "let"},
+	"economysim.credit_limit":     {"in_arrears", "exposure", "too_many_claims", "overflow"},
+	"economysim.facility_limit":   {"cut", "voided"},
+	"economysim.risk_kind":        {"route", "store"},
+	"economysim.clamp":            {"cash", "hold", "stock"},
+	"economysim.activity":         {"produce", "sell", "buy", "train"},
+	"economysim.project":          {"build", "repair"},
+	"economysim.bar":              {"no_return", "standing", "unreachable", "survival"},
+	"economysim.entry_outcome":    {"applied", "unchanged", "not_held", "duplicate", "no_close"},
+	"economysim.policy_cut":       {"clamped", "stepped"},
+	"economysim.policy_hold":      {"in_band", "no_reading"},
+	"economysim.cover_kind":       {"route", "store"},
+	"economysim.cover_loss":       {"dropped", "cut"},
+	"economysim.cover_limit":      {"in_arrears", "exposure", "no_risk", "no_offer", "below_minimum", "funds", "too_many", "overflow"},
+	"economysim.dimension":        {"mass", "bulk"},
+	"economysim.fiscal_limit":     {"short", "headroom", "cut"},
 }
 
 // openReasonCap is the intern cap of spec-observability.md 6.5.1 for an open
@@ -81,7 +100,10 @@ func allowed(n economysim.Names) map[string][]string {
 		"economysim.commodity": n.Commodities, "economysim.region": n.Regions, "economysim.region.from": n.Regions,
 		"economysim.region.to": n.Regions, "economysim.node": n.Regions, "economysim.role": n.Roles,
 		"economysim.recipe": n.Recipes, "economysim.want": n.Wants, "economysim.resource": n.Resources,
-		"economysim.mode": n.Modes,
+		"economysim.mode":        n.Modes,
+		"economysim.store_class": n.StoreClasses, "economysim.facility_class": n.FacilityClasses, "economysim.body": n.Bodies,
+		"economysim.right": n.Rights, "economysim.control": n.Controls, "economysim.field": n.TechFields,
+		"economysim.actor": testActors(),
 	}
 	for k, v := range closedSets {
 		m[k] = v
@@ -273,12 +295,12 @@ var (
 		"AgentRelocated", "MoneyFlowLimited", "EndowmentChanged", "EndowmentAdjusted", "OwnUseChanged",
 		"PopulationChanged", "ShipmentDispatched", "ShipmentArrived", "RumoursServed", "MigrationStarted",
 		"MigrationReviewed", "MerchantsPlanned", "ContractFormed", "ContractSettled", "OutsideTraded", "ShipmentRejected",
-		"ContractRound", "PayrollPaid"}
+		"ContractRound", "PayrollPaid",
+		"LoanFormed", "LoanEnded", "CreditSettled", "CreditRound", "CoverFormed", "CoverEnded", "CoverRound", "CoverSettled", "HireFormed", "HireEnded", "LabourRound", "RentPaid", "TitleTransferred", "SettlementClassChanged", "RoomLimited", "FacilityChanged", "FacilityLimited", "StoreLoss", "FiscalFlowApplied", "TreasuryOrdered", "RightRefused", "PriceControlled", "PolicyDecided", "SavingPlanned", "TechnologyAdvanced", "TechnologyAdjusted"}
 	ignoredEvents = []string{"EstateOpened", "EdgeStatusChanged", "ReliefPaid", "MoneyFlowEnded", "MoneyFlowScaled",
 		"PopulationScaled", "TransitFactorChanged", "OutsideEnded", "OutsideShocked", "YieldShocked",
-		"TraineeshipStarted", "TraineeshipCompleted", "TraineeshipEnded", "StoreChanged", "RoomLimited", "TechnologyAdvanced", "TechnologyAdjusted", "LoanEnded", "LoanPassed", "CreditSettled", "LoanFormed", "CreditRound", "CreditRateScaled",
-		"SettlementClassChanged", "SettlementHeld", "TitleTransferred", "RentScaled", "RentPaid", "FacilityChanged", "FacilityLimited", "HireFormed", "HireEnded", "LabourRound", "RouteRiskScaled", "MembershipChanged", "RightRefused", "PriceControlled",
-		"LegalLevelSet", "RightSuspensionSet", "StoreLoss", "StoreRiskScaled", "FiscalFlowApplied", "TreasuryOrdered", "PolicyDecided", "CoverFormed", "CoverRound", "SavingPlanned", "CoverEnded", "CoverSettled"}
+		"TraineeshipStarted", "TraineeshipCompleted", "TraineeshipEnded", "StoreChanged", "LoanPassed", "CreditRateScaled",
+		"SettlementHeld", "RentScaled", "RouteRiskScaled", "MembershipChanged", "LegalLevelSet", "RightSuspensionSet", "StoreRiskScaled"}
 )
 
 // TestAdapter_ExhaustiveOverEvents verifies that every event type is on the
@@ -315,4 +337,14 @@ func TestAdapter_ExhaustiveOverEvents(t *testing.T) {
 			t.Errorf("ignored %T recorded %v, want only the step duration", e, got)
 		}
 	}
+}
+
+// testActors are the decimal IDs a policy actor is named by: the names table of an
+// event carries no actor names (events_stage3.go), and there are at most MaxActors.
+func testActors() []string {
+	out := make([]string, economysim.MaxActors)
+	for i := range out {
+		out[i] = strconv.Itoa(i)
+	}
+	return out
 }

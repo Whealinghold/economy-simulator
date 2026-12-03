@@ -72,4 +72,5 @@ func (o *Observer) seed(s economysim.Snapshot) {
 		o.set(m2(iMarketClearingPrice, ix(m.State.Commodity), ix(m.State.Region)), int64(m.State.Price))
 	}
 	o.seedStage2(s)
+	o.seedStage3(s)
 }

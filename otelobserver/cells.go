@@ -29,7 +29,8 @@ var closed = map[string][]string{
 	keyBound:       {"floor", "ceiling"},
 	keyBeliefLimit: {"conflict", "clamped"},
 	keyWorkDecline: {"rest", "no_recipe"},
-	keyCause:       {"insolvent", "starved", "consumer", "population", "transport", "migration", "delivered", "short", "payer_removed", "deliverer_removed"},
+	keyCause: {"insolvent", "starved", "consumer", "population", "transport", "migration", "delivered", "short", "payer_removed", "deliverer_removed",
+		"repaid", "written_off", "debtor_removed", "forgiven", "removal", "decay", "use", "role_changed", "owner_removed"},
 	keyEntryLimit: {"unfunded", "no_viable_role", "region_cap", "role_cap", "role_ceiling",
 		"cooldown", "hysteresis", "exit_cap", "refused", "stranded"},
 	keyKind:    {"faucet", "sink"},
@@ -48,6 +49,23 @@ var closed = map[string][]string{
 	keyContractFailure: {"no_taker", "payer_funds", "too_many", "dispatch_refused"},
 	keyContractRequest: {"offer", "take"},
 	keyDirection:       {"from", "to"},
+	keyRoomLimit:       {"start_cut", "start_refused", "bid_cut", "bid_rejected", "shipment_refused"},
+	keyTier:            {"own", "commons", "let"},
+	keyCreditLimit:     {"in_arrears", "exposure", "too_many_claims", "overflow"},
+	keyFacilityLimit:   {"cut", "voided"},
+	keyRiskKind:        {"route", "store"},
+	keyClamp:           {"cash", "hold", "stock"},
+	keyActivity:        {"produce", "sell", "buy", "train"},
+	keyProject:         {"build", "repair"},
+	keyBar:             {"no_return", "standing", "unreachable", "survival"},
+	keyEntryOutcome:    {"applied", "unchanged", "not_held", "duplicate", "no_close"},
+	keyPolicyCut:       {"clamped", "stepped"},
+	keyPolicyHold:      {"in_band", "no_reading"},
+	keyCoverKind:       {"route", "store"},
+	keyCoverLoss:       {"dropped", "cut"},
+	keyCoverLimit:      {"in_arrears", "exposure", "no_risk", "no_offer", "below_minimum", "funds", "too_many", "overflow"},
+	keyDimension:       {"mass", "bulk"},
+	keyFiscalLimit:     {"short", "headroom", "cut"},
 }
 
 // The places of the causes that the instruments of the earlier modules use.
@@ -236,6 +254,7 @@ func (o *Observer) reason(s string) int32 {
 // recorded again at every TickEnded, so that a series whose event was silent in
 // a tick is not stale (spec-observability.md 6.3.6).
 var heldGauge = [nInstruments]bool{
+	iRentRate: true, iTechnologyGain: true, iSettlementClass: true,
 	iMarketClearingPrice: true, iBeliefCentre: true, iBeliefAtBound: true,
 	iEndowmentStock: true, iHouseholdOwnUse: true, iExternalPrice: true,
 }

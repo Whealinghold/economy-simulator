@@ -25,7 +25,7 @@ const s107Ticks = 60
 // pass the requests, and nothing is drawn from a stock that is not there; the audit of
 // P8.4 holds money and goods (rent moves money between accounts and creates none). The
 // reference pack collapses (N-352), so what it draws and whether any unit is let is
-// reported and not asserted (spec-reference-chain.md 4.5, D12 of plan-3-lnd.md).
+// reported and not asserted (spec-reference-chain.md 4.5, D12 of plan 3-lnd, removed; see git history).
 //
 // Requirement: FR-LND-007, FR-LND-011, FR-LND-017, FR-LND-037, FR-LND-045
 func TestScenarioS107_TitlesOnARefillingEndowment(t *testing.T) {

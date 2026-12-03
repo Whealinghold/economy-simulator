@@ -27,7 +27,7 @@ func (o *Observer) Observe(e economysim.Event) {
 func (o *Observer) dispatch(e economysim.Event) {
 	switch {
 	case o.observeLifecycle(e), o.observeMarket(e), o.observeProduction(e), o.observeAgents(e),
-		o.observeFlows(e), o.observeResources(e), o.observeTransport(e), o.observeMigration(e):
+		o.observeFlows(e), o.observeResources(e), o.observeTransport(e), o.observeMigration(e), o.observeStage3(e):
 	}
 }
 
@@ -125,6 +125,8 @@ func (o *Observer) reset(n economysim.Names) {
 	o.flushCells(false) // levels back to 0; held gauges of the old world are not recorded again
 	o.names = newNames(n)
 	o.jobPairs = nil
+	o.routeCover = map[int64]int64{}
+	o.trained = map[[2]int]bool{}
 	o.hot = newHot(&o.names)
 	o.cells = map[cell]*state{}
 	o.unfed = newUnfed(len(n.Regions), len(n.Roles))

@@ -18,6 +18,12 @@ import (
 // world with WithObserver.
 func e2e(t *testing.T, extra ...economysim.Option) (*economysim.World, *harness, *tracetest.SpanRecorder) {
 	t.Helper()
+	return e2eWith(t, miniConfig(), extra...)
+}
+
+// e2eWith is e2e for a given configuration.
+func e2eWith(t *testing.T, cfg economysim.Config, extra ...economysim.Option) (*economysim.World, *harness, *tracetest.SpanRecorder) {
+	t.Helper()
 	reader := sdkmetric.NewManualReader()
 	rec := tracetest.NewSpanRecorder()
 	obs, err := otelobserver.New(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)),
@@ -26,7 +32,7 @@ func e2e(t *testing.T, extra ...economysim.Option) (*economysim.World, *harness,
 		t.Fatalf("New() error = %v, want nil", err)
 	}
 	opts := append([]economysim.Option{economysim.WithSeed(5), economysim.WithObserver(obs)}, extra...)
-	w, err := economysim.NewWorld(miniConfig(), opts...)
+	w, err := economysim.NewWorld(cfg, opts...)
 	if err != nil {
 		t.Fatalf("NewWorld() error = %v, want nil", err)
 	}

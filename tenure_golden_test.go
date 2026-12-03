@@ -15,7 +15,7 @@ import (
 
 // packFiveTenure is the warm five with the binding resources overlay and the tenure overlay
 // layered last: the module-alone pack of the tenure module (spec-reference-chain.md 4.5,
-// D10 and D12 of plan-3-lnd.md). Pack one with the same overlays charges no rent in 400
+// D10 and D12 of plan 3-lnd, removed; see git history). Pack one with the same overlays charges no rent in 400
 // ticks (the growers draw on their own entitlements and the pool's let units lie idle), so
 // the golden moves to the first pack that does, as the plan says: the five, whose binding
 // stock makes the commons short and lets units.
@@ -107,7 +107,7 @@ func TestPositionHash_TenureGolden(t *testing.T) {
 	checkModuleGolden(t, "tenure", "five.positions.txt", []byte(strings.Join(lines, "\n")+"\n"))
 }
 
-// TestGolden_TenureProbeExercisesRent verifies decision D12 of plan-3-lnd.md: the golden
+// TestGolden_TenureProbeExercisesRent verifies decision D12 of plan 3-lnd (removed; see git history): the golden
 // run of the module charges rent. It runs the golden pack and fails when no RentPaid has
 // LetUnits above 0 and Paid above 0, because a golden that never let a unit would not see
 // the rent circuit, the tiers' third tier or the transfer. The pack collapses
